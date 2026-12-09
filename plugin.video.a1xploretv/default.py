@@ -19,6 +19,7 @@ if ADDON_PATH not in sys.path:
 from lib.a1 import A1Client, A1Error
 from lib.config import Settings
 from lib.generator import generate_all
+from lib.i18n import localized
 from lib.iptvsimple import INSTANCE_NAME as IPTV_INSTANCE_NAME
 from lib.iptvsimple import configure as configure_iptvsimple
 from lib.state import State
@@ -29,17 +30,17 @@ STATE = State()
 CLIENT = A1Client(SETTINGS, STATE)
 
 MENU = [
-    "Generate playlist & EPG now",
-    "Configure IPTV Simple Client",
-    "Show account / device status",
-    "Recreate session",
-    "Open settings",
+    localized(30100),
+    localized(30101),
+    localized(30102),
+    localized(30103),
+    localized(30104),
 ]
 
 
 def _progress_dialog():
     dialog = xbmcgui.DialogProgressBG()
-    dialog.create("A1 Xplore TV", "Starting...")
+    dialog.create("A1 Xplore TV", localized(30105))
 
     def update(done, total, text):
         percent = int((done / float(total)) * 100) if total else 0
@@ -50,7 +51,7 @@ def _progress_dialog():
 
 def do_generate():
     if not SETTINGS.get("username") or not SETTINGS.get("password"):
-        xbmcgui.Dialog().ok("A1 Xplore TV", "Enter your A1 username and password in the add-on settings first.")
+        xbmcgui.Dialog().ok("A1 Xplore TV", localized(30106))
         ADDON.openSettings()
         return
     dialog, progress = _progress_dialog()
@@ -60,18 +61,18 @@ def do_generate():
         if SETTINGS.get_bool("auto_configure_iptvsimple", True):
             try:
                 configure_iptvsimple(stats["m3u_path"], stats["epg_path"], SETTINGS)
-                note = "\n\nIPTV Simple: configured the \"%s\" instance." % IPTV_INSTANCE_NAME
+                note = "\n\n" + localized(30108) % IPTV_INSTANCE_NAME
             except Exception as exc:
                 log("IPTV Simple configuration failed: %s" % exc, xbmc.LOGERROR)
-                note = "\n\nIPTV Simple configuration failed:\n%s" % exc
+                note = "\n\n" + localized(30109) % exc
         xbmcgui.Dialog().ok(
             "A1 Xplore TV",
-            "Generated %d channels and %d programmes.\n\n%s\n%s%s\n\nIf channels do not appear, restart Kodi."
+            localized(30107)
             % (stats["channels"], stats["events"], stats["m3u_path"], stats["epg_path"], note),
         )
     except Exception as exc:
         log("generation failed: %s" % exc, xbmc.LOGERROR)
-        xbmcgui.Dialog().ok("A1 Xplore TV", "Generation failed:\n%s" % exc)
+        xbmcgui.Dialog().ok("A1 Xplore TV", localized(30110) % exc)
     finally:
         dialog.close()
 
@@ -81,42 +82,41 @@ def do_configure():
     m3u_path = os.path.join(profile, "playlist.m3u")
     epg_path = os.path.join(profile, "epg.xml")
     if not os.path.exists(m3u_path) or not os.path.exists(epg_path):
-        xbmcgui.Dialog().ok("A1 Xplore TV", "Generate the playlist and EPG first.")
+        xbmcgui.Dialog().ok("A1 Xplore TV", localized(30111))
         return
     try:
         path = configure_iptvsimple(m3u_path, epg_path, SETTINGS)
         xbmcgui.Dialog().ok(
             "A1 Xplore TV",
-            "IPTV Simple Client configured.\n\nInstance: %s\n%s\n\nKodi reloaded PVR IPTV Simple. If no channels appear, restart Kodi."
-            % (IPTV_INSTANCE_NAME, path),
+            localized(30112) % (IPTV_INSTANCE_NAME, path),
         )
     except Exception as exc:
         log("IPTV Simple configuration failed: %s" % exc, xbmc.LOGERROR)
-        xbmcgui.Dialog().ok("A1 Xplore TV", "Configuration failed:\n%s" % exc)
+        xbmcgui.Dialog().ok("A1 Xplore TV", localized(30113) % exc)
 
 
 def do_status():
     last = int(STATE.get("last_generated") or 0)
-    last_text = time_text(last) if last else "never"
+    last_text = time_text(last) if last else localized(30125)
     lines = [
-        "Device: %s" % (STATE.get("device_id") or "not registered"),
-        "User: %s" % (STATE.get("user_id") or "-"),
-        "Profile: %s" % (STATE.get("profile_id") or "-"),
-        "Channel list: %s" % (STATE.get("channel_list_id") or "-"),
-        "Session expires: %s" % (time_text(int(STATE.get("timeout") or 0)) if STATE.get("timeout") else "-"),
-        "Last generated: %s" % last_text,
-        "Channels: %s" % (STATE.get("channel_count") or 0),
-        "Programmes: %s" % (STATE.get("event_count") or 0),
+        localized(30115) % (STATE.get("device_id") or localized(30126)),
+        localized(30116) % (STATE.get("user_id") or "-"),
+        localized(30117) % (STATE.get("profile_id") or "-"),
+        localized(30118) % (STATE.get("channel_list_id") or "-"),
+        localized(30119) % (time_text(int(STATE.get("timeout") or 0)) if STATE.get("timeout") else "-"),
+        localized(30120) % last_text,
+        localized(30121) % (STATE.get("channel_count") or 0),
+        localized(30122) % (STATE.get("event_count") or 0),
         "",
         "M3U: %s" % (STATE.get("m3u_path_display") or os.path.join(profile_dir(), "playlist.m3u")),
         "EPG: %s" % (STATE.get("epg_path_display") or os.path.join(profile_dir(), "epg.xml")),
     ]
-    xbmcgui.Dialog().textviewer("A1 Xplore TV status", "\n".join(lines))
+    xbmcgui.Dialog().textviewer(localized(30114), "\n".join(lines))
 
 
 def do_recreate_session():
     if not SETTINGS.get("username") or not SETTINGS.get("password"):
-        xbmcgui.Dialog().ok("A1 Xplore TV", "Enter your A1 username and password in the add-on settings first.")
+        xbmcgui.Dialog().ok("A1 Xplore TV", localized(30106))
         ADDON.openSettings()
         return
     try:
@@ -126,12 +126,12 @@ def do_recreate_session():
         CLIENT.ensure_session()
         xbmcgui.Dialog().ok(
             "A1 Xplore TV",
-            "Session recreated.\n\nDevice: %s\nUser: %s"
-            % (STATE.get("device_id") or "not registered", STATE.get("user_id") or "-"),
+            localized(30127)
+            % (STATE.get("device_id") or localized(30126), STATE.get("user_id") or "-"),
         )
     except Exception as exc:
         log("session recreation failed: %s" % exc, xbmc.LOGERROR)
-        xbmcgui.Dialog().ok("A1 Xplore TV", "Could not recreate the session:\n%s" % exc)
+        xbmcgui.Dialog().ok("A1 Xplore TV", localized(30128) % exc)
 
 
 def time_text(epoch):
@@ -155,7 +155,7 @@ def do_play(handle, params):
     channel_id = (params.get("channel_id") or [None])[0]
     event_id = (params.get("event_id") or [None])[0]
     if not channel_id and not event_id:
-        xbmcgui.Dialog().ok("A1 Xplore TV", "Missing channel_id or event_id")
+        xbmcgui.Dialog().ok("A1 Xplore TV", localized(30129))
         xbmcplugin.setResolvedUrl(handle, False, xbmcgui.ListItem())
         return
     try:
@@ -169,7 +169,7 @@ def do_play(handle, params):
             start_offset = 0
         url = info.get("url")
         if not url:
-            raise A1Error("A1 returned an empty stream URL")
+            raise A1Error(localized(30130))
 
         li = xbmcgui.ListItem(path=url, offscreen=True)
         li.setMimeType("application/dash+xml")
@@ -222,11 +222,11 @@ def do_play(handle, params):
                 import inputstreamhelper
                 helper = inputstreamhelper.Helper("mpd", drm="com.widevine.alpha")
                 if not helper.check_inputstream():
-                    raise A1Error("InputStream Adaptive / Widevine is not available")
+                    raise A1Error(localized(30131))
             except ImportError:
                 log("inputstreamhelper is not installed; trying playback anyway")
             except Exception as exc:
-                raise A1Error("Widevine setup failed: %s" % exc)
+                raise A1Error(localized(30132) % exc)
 
         log("resolving %s playback for %s" % ("catchup" if event_id else "live", event_id or channel_id))
         xbmcplugin.setResolvedUrl(handle, True, li)

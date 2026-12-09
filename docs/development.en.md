@@ -20,6 +20,7 @@ The reverse-engineered A1 API reference is in
 | `tools/regroup.py` | Recompute channel groups from an existing EPG. |
 | `tools/package.py` | Build an installable add-on zip. |
 | `tools/repo.py` | Build the Kodi repository tree for GitHub Pages. |
+| `tools/i18n.py` | Check the translations against the strings the code uses. |
 | `requirements.txt` | Python dependencies for development tools. |
 | `.env.example` | Development environment template. |
 | `dist/` | Generated release archives (git-ignored). |
@@ -69,6 +70,28 @@ ones are:
 | `A1_REQUEST_DELAY_MS` | `100` | Delay between EPG requests. |
 | `A1_CATCHUP_TRIM_PREROLL` | `true` | Start catch-up at programme start. |
 | `A1_LOGO_WHITE` | `true` | Request white channel logos; `false` uses A1's black ones. |
+
+## Localization
+
+Add-on strings live in `plugin.video.a1xploretv/resources/language/`:
+`resource.language.en_gb` is the base and the fallback, `resource.language.bg_bg`
+is the Bulgarian translation. Kodi picks the language from its UI language, so a
+Bulgarian Kodi shows Bulgarian menus and settings and any other language shows
+English.
+
+Code reads strings with `localized(<id>)` from `lib/i18n.py`. Outside Kodi (the
+tools in `tools/`) the same function returns the English text.
+
+| Range | Content |
+|---|---|
+| `30000–30099` | Settings (`resources/settings.xml`). |
+| `30100–30199` | Menu and dialogs. |
+| `30200–30299` | PVR channel groups. |
+| `30300–30399` | Errors shown in a dialog. |
+
+`python3 tools/i18n.py` verifies that every used id exists in both files; CI runs
+the same check. To add a language, copy `resource.language.en_gb` to
+`resource.language.<lang>` and translate the `msgstr` values.
 
 ## Tools
 
