@@ -12,6 +12,7 @@ import shutil
 import time
 import xml.etree.ElementTree as ET
 
+from .i18n import localized
 from .util import KODI, atomic_write, ensure_dir, log, translate_path
 
 try:
@@ -127,10 +128,7 @@ def configure(m3u_path, epg_path, settings, base_dir=None):
         directory = base_dir
     else:
         if not _pvr_installed():
-            raise RuntimeError(
-                "PVR IPTV Simple Client is not installed. Install it from "
-                "Kodi's add-on repository, then run auto-configure again."
-            )
+            raise RuntimeError(localized(30134))
         directory = _instances_dir()
 
     ensure_dir(directory)

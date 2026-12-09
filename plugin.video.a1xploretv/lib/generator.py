@@ -6,6 +6,7 @@ import os
 import time
 from xml.sax.saxutils import escape, quoteattr
 
+from .i18n import localized
 from .util import atomic_write, ensure_dir, log, profile_dir
 
 XMLTV_DAYS_MAX = 14
@@ -80,57 +81,61 @@ def _rating_value(meta):
     return None
 
 
+_BROAD_GROUPS = [
+    (localized(30200), ("за възрастни", "adult", "еротик")),
+    (localized(30201), ("анимация", "анимацион", "детски", "kids", "family")),
+    (localized(30202), ("музика", "music", "концерт")),
+    (localized(30203), ("спорт", "футбол", "тенис", "боен", "баскет", "волей", "формула", "борба", "мотор", "автомоб")),
+    (localized(30204), ("новини", "информационно", "актуални", "икономика", "политика", "новинар")),
+    (localized(30205), ("филм", "драма", "криминален", "трилър", "фантастика",
+                        "приключенски", "биографичен", "романтична", "комедия", "екшън")),
+    (localized(30206), ("документален", "история", "исторически", "животни", "природа",
+                        "пътуване", "туризъм", "религия", "култура", "наука", "медицина",
+                        "образование", "селско", "военен", "социално", "право", "престъпност",
+                        "риболов", "лов")),
+    (localized(30207), ("забавление", "реалити", "тв шоу", "кулинарно", "игра", "хоби")),
+]
+
+
 def broad_group(genre):
     """Collapse A1's very granular EPG genres into a small PVR group set."""
     text = str(genre or "").strip().lower()
     if not text:
         return None
-    rules = [
-        ("За възрастни", ("за възрастни", "adult", "еротик")),
-        ("Детски", ("анимация", "анимацион", "детски", "kids", "family")),
-        ("Музика", ("музика", "music", "концерт")),
-        ("Спорт", ("спорт", "футбол", "тенис", "боен", "баскет", "волей", "формула", "борба", "мотор", "автомоб")),
-        ("Новини", ("новини", "информационно", "актуални", "икономика", "политика", "новинар")),
-        ("Филми", ("филм", "драма", "криминален", "трилър", "фантастика",
-                   "приключенски", "биографичен", "романтична", "комедия", "екшън")),
-        ("Документални", ("документален", "история", "исторически", "животни", "природа",
-                          "пътуване", "туризъм", "религия", "култура", "наука", "медицина",
-                          "образование", "селско", "военен", "социално", "право", "престъпност",
-                          "риболов", "лов")),
-        ("Забавление", ("забавление", "реалити", "тв шоу", "кулинарно", "игра", "хоби")),
-    ]
-    for group, needles in rules:
+    for group, needles in _BROAD_GROUPS:
         if any(needle in text for needle in needles):
             return group
-    return "Други"
+    return localized(30208)
 
 
 _IGNORED_GENRE_NEEDLES = ("реклам", "телепазар", "продажб", "търговск")
 
 # A1 has no channel category. These are known channels whose content mix makes
 # the airtime heuristic misleading (general-interest, kids, music, motorsport).
+# Values are broad-group string ids (see resources/language).
 CHANNEL_GROUP_OVERRIDES = {
-    "231": "Общи",   # BNT1 HD
-    "105": "Общи",   # БНТ 2
-    "165": "Общи",   # bTV HD
-    "154": "Общи",   # NOVA HD
-    "8": "Общи",     # BULGARIA ON AIR HD
-    "36": "Общи",    # MAX One
-    "187": "Общи",   # TV Shumen
-    "50": "Музика",  # MTV Europe
-    "60": "Музика",  # DM SAT
-    "153": "Спорт",  # AutoMotorSport HD
-    "44": "Документални",  # Рыбалка и охота
-    "24": "Документални",  # Viasat Explore HD
-    "114": "Детски",  # Da Vinci
-    "103": "Детски", "210": "Детски", "72": "Детски", "65": "Детски",
-    "67": "Детски", "68": "Детски", "70": "Детски", "73": "Детски",
-    "77": "Детски",
+    "231": 30209,   # BNT1 HD
+    "105": 30209,   # БНТ 2
+    "165": 30209,   # bTV HD
+    "154": 30209,   # NOVA HD
+    "8": 30209,     # BULGARIA ON AIR HD
+    "36": 30209,    # MAX One
+    "187": 30209,   # TV Shumen
+    "50": 30202,    # MTV Europe
+    "60": 30202,    # DM SAT
+    "153": 30203,   # AutoMotorSport HD
+    "44": 30206,    # Рыбалка и охота
+    "24": 30206,    # Viasat Explore HD
+    "114": 30201,   # Da Vinci
+    "103": 30201, "210": 30201, "72": 30201, "65": 30201,
+    "67": 30201, "68": 30201, "70": 30201, "73": 30201,
+    "77": 30201,
 }
 
 
 def channel_group_override(channel_id):
-    return CHANNEL_GROUP_OVERRIDES.get(str(channel_id))
+    group_id = CHANNEL_GROUP_OVERRIDES.get(str(channel_id))
+    return localized(group_id) if group_id else None
 
 
 def _event_seconds(event):
@@ -144,8 +149,8 @@ def _event_seconds(event):
 def choose_group(events, broad=True, min_share=35):
     """Pick a channel group from its past-week airtime, ignoring ads.
 
-    Broad mode collapses granular genres and returns "Общи" when no broad
-    group has enough airtime share to be representative.
+    Broad mode collapses granular genres and returns the general group when no
+    broad group has enough airtime share to be representative.
     """
     now = datetime.datetime.now(datetime.timezone.utc)
     totals = collections.Counter()
@@ -171,7 +176,7 @@ def choose_group(events, broad=True, min_share=35):
     top, top_seconds = totals.most_common(1)[0]
     share = (top_seconds * 100.0) / total
     if broad and share < max(0, min(100, int(min_share))):
-        return "Общи"
+        return localized(30209)
     return top
 
 
@@ -258,7 +263,7 @@ def build_m3u(channels, settings):
             number = index
         is_radio = str(channel.get("kind") or "TV").upper() == "RADIO"
         radio = ' radio="true"' if is_radio else ""
-        channel_group = "Radio" if is_radio else _clean_m3u(channel.get("_group") or fallback_group)
+        channel_group = localized(30210) if is_radio else _clean_m3u(channel.get("_group") or fallback_group)
         catchup_source = (
             "plugin://plugin.video.a1xploretv/play?event_id={catchup-id}"
         )
@@ -373,7 +378,7 @@ def generate_all(client, settings, progress=None):
     ))
 
     if progress:
-        progress(total, total, "Writing playlist and XMLTV")
+        progress(total, total, localized(30133))
 
     profile = profile_dir()
     ensure_dir(profile)

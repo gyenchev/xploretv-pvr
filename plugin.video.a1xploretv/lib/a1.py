@@ -8,6 +8,7 @@ import uuid
 
 import requests
 
+from .i18n import localized
 from .util import log, read_query
 
 AUTH_BASE = "https://web.a1xploretv.bg:8843/ext_dev_facade/auth"
@@ -151,7 +152,7 @@ class A1Client:
         }})
         created = (result.get("data") or {}).get("createDevice") or {}
         if not created.get("success"):
-            raise A1Error("A1 device registration failed")
+            raise A1Error(localized(30301))
         try:
             self._gql_raw(read_query("logout.graphql"), None)
         except A1Error:
@@ -163,7 +164,7 @@ class A1Client:
         username = self.settings.get("username")
         password = self.settings.get("password")
         if not username or not password:
-            raise A1Error("Set the A1 username and password in the add-on settings")
+            raise A1Error(localized(30300))
 
         device_id = self.state.get("device_id")
         if not device_id:
@@ -241,7 +242,7 @@ class A1Client:
         result = self.graphql(query)
         items = (((result.get("data") or {}).get("me") or {}).get("household") or {}).get("profiles", {}).get("items") or []
         if not items:
-            raise A1Error("A1 returned no household profiles")
+            raise A1Error(localized(30304))
         profile_id = str(items[0]["id"])
         self.state.set("profile_id", profile_id)
         log("using A1 profile %s" % profile_id)
@@ -345,7 +346,7 @@ class A1Client:
         })
         info = (((result.get("data") or {}).get("playChannel") or {}).get("playbackInfo"))
         if not info:
-            raise A1Error("A1 returned no playback info for channel %s" % channel_id)
+            raise A1Error(localized(30302) % channel_id)
         self._remember_playback(info, "live")
         return info
 
@@ -357,7 +358,7 @@ class A1Client:
         })
         info = (((result.get("data") or {}).get("catchupEvent") or {}).get("playbackInfo"))
         if not info:
-            raise A1Error("A1 returned no playback info for event %s" % event_id)
+            raise A1Error(localized(30303) % event_id)
         self._remember_playback(info, "catchup")
         return info
 
