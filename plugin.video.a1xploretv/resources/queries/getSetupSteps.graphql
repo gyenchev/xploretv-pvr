@@ -1,0 +1,18 @@
+query getSetupSteps {
+  me {
+    id
+    household {
+      id
+      profiles {
+        id
+        items {
+          id
+          name
+          kind
+          protection
+        }
+      }
+      maxNumberOfUnmanagedDevices
+    }
+  }
+}

@@ -1,0 +1,25 @@
+mutation catchupEvent($input: CatchupEventInput!) {
+  catchupEvent(input: $input) {
+    playbackInfo {
+      url
+      streamStart
+      streamEnd
+      sessionId
+      event {
+        id
+        startOverTVBeforeTime
+        startOverTVAfterTime
+        channel {
+          id
+        }
+      }
+      heartbeat {
+        ... on HttpHeartbeat {
+          url
+          interval
+          includeAuthHeaders
+        }
+      }
+    }
+  }
+}

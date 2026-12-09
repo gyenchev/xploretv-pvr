@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate sources
+        run: |
+          python3 -m py_compile \
+            plugin.video.a1xploretv/default.py \
+            plugin.video.a1xploretv/service.py \
+            plugin.video.a1xploretv/lib/*.py \
+            tools/*.py
+          python3 -c "import xml.etree.ElementTree as ET; [ET.parse(p) for p in ('plugin.video.a1xploretv/addon.xml', 'plugin.video.a1xploretv/resources/settings.xml')]; print('XML OK')"
+
+      - name: Build add-on zip
+        run: python3 tools/package.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin.video.a1xploretv
+          path: dist/*.zip

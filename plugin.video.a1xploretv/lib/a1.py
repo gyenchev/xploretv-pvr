@@ -1,0 +1,416 @@
+# -*- coding: utf-8 -*-
+"""A1 Xplore TV REST + GraphQL client."""
+import base64
+import json
+import socket
+import time
+import uuid
+
+import requests
+
+from .util import log, read_query
+
+AUTH_BASE = "https://web.a1xploretv.bg:8843/ext_dev_facade/auth"
+GRAPHQL_URL = "https://web.a1xploretv.bg:8443/sdsmiddleware/Mtel/graphql/4.0"
+LICENSE_URL = "https://wvps.a1xploretv.bg:8063/?deviceId={device_id}"
+
+SESSION_ERROR = "0x02000000"
+CONCURRENCY_ERROR = "0x02000704"
+
+DEVICE_NOT_FOUND = ("errClDevNotFound", "errHoushNotEnabled")
+TOKEN_ERRORS = ("errExpiredSecToken", "errSecTokenCustom")
+
+# Old releases wrote this static name. Treat it as "use the automatic name".
+LEGACY_DEVICE_NAME = "Kodi A1 PVR"
+
+
+def _local_ip():
+    """Best-effort non-loopback IPv4 address of this machine."""
+    candidates = []
+    try:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            # No packet is sent; this only selects the outgoing interface.
+            sock.connect(("8.8.8.8", 80))
+            candidates.append(sock.getsockname()[0])
+        finally:
+            sock.close()
+    except OSError:
+        pass
+    try:
+        candidates.append(socket.gethostbyname(socket.gethostname()))
+    except OSError:
+        pass
+    for address in candidates:
+        if address and not address.startswith("127."):
+            return address
+    return ""
+
+
+def default_device_name():
+    """Return ``KodiPVR (<hostname>)``, falling back to the local IP."""
+    try:
+        hostname = socket.gethostname().strip()
+    except OSError:
+        hostname = ""
+    if hostname and hostname.lower() not in ("localhost", "localhost.localdomain"):
+        return "KodiPVR (%s)" % hostname[:60]
+    address = _local_ip()
+    if address:
+        return "KodiPVR (%s)" % address
+    return "KodiPVR"
+
+
+class A1Error(Exception):
+    def __init__(self, message, code=None, debug=None):
+        super(A1Error, self).__init__(message)
+        self.code = code
+        self.debug = debug
+
+
+class A1Client:
+    def __init__(self, settings, state):
+        self.settings = settings
+        self.state = state
+        self.session = requests.Session()
+        self.session.headers.update({
+            "User-Agent": "Kodi A1 PVR/0.1",
+            "Accept": "application/json",
+        })
+
+    # ------------------------------------------------------------------ auth
+
+    def _headers(self):
+        return {
+            "SDSEVO_USER_ID": str(self.state.get("user_id", "")),
+            "SDSEVO_DEVICE_ID": str(self.state.get("device_id", "")),
+            "SDSEVO_SESSION_ID": str(self.state.get("session_id", "")),
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+
+    def _rest(self, action, params, method="POST"):
+        url = AUTH_BASE + "/" + action
+        headers = {"Content-Type": "application/json"}
+        if method == "GET":
+            response = self.session.get(url, params=params, headers=headers, timeout=30)
+        else:
+            response = self.session.post(url, params=params, data=b"", headers=headers, timeout=30)
+        try:
+            payload = response.json()
+        except ValueError:
+            raise A1Error("A1 returned a non-JSON response (%s)" % response.status_code)
+        if isinstance(payload, dict) and payload.get("error_code"):
+            raise A1Error(
+                payload.get("message") or payload.get("error_code"),
+                payload.get("error_code"),
+                payload.get("category"),
+            )
+        return payload
+
+    def login(self, device_id):
+        payload = self._rest("Login", {
+            "devId": device_id,
+            "user": self.settings.get("username"),
+            "pwd": self.settings.get("password"),
+            "rqT": "true",
+        })
+        timeout = int(time.time()) + int(payload.get("exp_period") or 1800000) // 1000
+        self.state.update({
+            "user_id": str(payload.get("user_id")),
+            "session_id": payload.get("token"),
+            "timeout": timeout,
+        })
+        if payload.get("device_id"):
+            self.state.set("device_id", payload["device_id"])
+        log("logged in as user %s, device %s" % (self.state.get("user_id"), self.state.get("device_id")))
+        return payload
+
+    def _register_device(self):
+        name = (self.settings.get("device_name") or "").strip()
+        if not name or name == LEGACY_DEVICE_NAME:
+            name = default_device_name()
+        log("registering new A1 device %s as %s" % (self.state.get("device_id"), name))
+        registration = self._rest("Login", {
+            "devId": "",
+            "user": self.settings.get("username"),
+            "pwd": self.settings.get("password"),
+            "rqT": "true",
+        })
+        self.state.update({
+            "user_id": str(registration.get("user_id")),
+            "session_id": registration.get("token"),
+            "timeout": int(time.time()) + 1800,
+        })
+        device_id = self.state.get("device_id")
+        query = read_query("createDevice.graphql")
+        result = self._gql_raw(query, {"input": {
+            "clientGeneratedDeviceId": device_id,
+            "deviceType": self.settings.get("device_type") or "LINUX",
+            "name": name,
+        }})
+        created = (result.get("data") or {}).get("createDevice") or {}
+        if not created.get("success"):
+            raise A1Error("A1 device registration failed")
+        try:
+            self._gql_raw(read_query("logout.graphql"), None)
+        except A1Error:
+            pass
+        self.state.clear_session()
+        self.login(device_id)
+
+    def ensure_session(self):
+        username = self.settings.get("username")
+        password = self.settings.get("password")
+        if not username or not password:
+            raise A1Error("Set the A1 username and password in the add-on settings")
+
+        device_id = self.state.get("device_id")
+        if not device_id:
+            device_id = str(uuid.uuid4())
+            self.state.set("device_id", device_id)
+
+        if self.state.get("session_id") and self.state.get("user_id"):
+            timeout = int(self.state.get("timeout") or 0)
+            if timeout > int(time.time()):
+                return
+            try:
+                self.keep_alive()
+                return
+            except A1Error as exc:
+                log("session refresh failed: %s" % exc)
+                self.state.clear_session()
+
+        try:
+            self.login(device_id)
+        except A1Error as exc:
+            if exc.code in DEVICE_NOT_FOUND or exc.code in TOKEN_ERRORS:
+                self._register_device()
+            else:
+                raise
+
+    def keep_alive(self):
+        if not self.state.get("session_id"):
+            raise A1Error("No session")
+        result = self._gql_raw(read_query("keepAlive.graphql"), None)
+        timeout = ((result.get("data") or {}).get("keepSessionAlive") or {}).get("sessionTimeout")
+        if not timeout:
+            raise A1Error("A1 did not return a session timeout")
+        self.state.set("timeout", int(time.time()) + int(timeout))
+        log("session keep-alive: %ss" % timeout)
+
+    # --------------------------------------------------------------- graphql
+
+    def _gql_raw(self, query, variables=None):
+        headers = self._headers()
+        body = json.dumps({"query": query, "variables": variables}).encode("utf-8")
+        response = self.session.post(GRAPHQL_URL, data=body, headers=headers, timeout=90)
+        try:
+            payload = response.json()
+        except ValueError:
+            raise A1Error("A1 GraphQL returned a non-JSON response (%s)" % response.status_code)
+        errors = payload.get("errors") or []
+        if errors:
+            first = errors[0]
+            raise A1Error(
+                first.get("message") or "A1 GraphQL error",
+                first.get("errorCode"),
+                first.get("debugMessage"),
+            )
+        return payload
+
+    def graphql(self, query, variables=None, retry=True):
+        self.ensure_session()
+        try:
+            return self._gql_raw(query, variables)
+        except A1Error as exc:
+            if retry and exc.code == SESSION_ERROR:
+                log("A1 session rejected; logging in again")
+                self.state.clear_session()
+                self.ensure_session()
+                return self._gql_raw(query, variables)
+            raise
+
+    # --------------------------------------------------------------- content
+
+    def get_profile_id(self):
+        profile_id = self.state.get("profile_id")
+        if profile_id:
+            return str(profile_id)
+        query = read_query("getSetupSteps.graphql")
+        result = self.graphql(query)
+        items = (((result.get("data") or {}).get("me") or {}).get("household") or {}).get("profiles", {}).get("items") or []
+        if not items:
+            raise A1Error("A1 returned no household profiles")
+        profile_id = str(items[0]["id"])
+        self.state.set("profile_id", profile_id)
+        log("using A1 profile %s" % profile_id)
+        return profile_id
+
+    def get_channel_list_id(self):
+        channel_list_id = self.state.get("channel_list_id")
+        if channel_list_id:
+            return str(channel_list_id)
+        try:
+            result = self.graphql(read_query("getInitialChannelLists.graphql"))
+            channel_list_id = ((result.get("data") or {}).get("initialChannelList") or {}).get("id")
+        except A1Error as exc:
+            log("initialChannelList failed: %s" % exc)
+            channel_list_id = None
+        channel_list_id = str(channel_list_id or "59-6")
+        self.state.set("channel_list_id", channel_list_id)
+        return channel_list_id
+
+    def _logo_flavour(self):
+        """White logos for dark skins (default) or A1's black originals."""
+        return "INVERTED" if self.settings.get_bool("logo_white", True) else "NORMAL"
+
+    def get_channels(self):
+        channel_list_id = self.get_channel_list_id()
+        query = read_query("channelList.graphql")
+        channels = []
+        after = None
+        for _ in range(20):
+            variables = {
+                "channelListId": channel_list_id,
+                "first": 1000,
+                "after": after,
+                "logoWidth": 180,
+                "logoHeight": 80,
+                "logoFlavour": self._logo_flavour(),
+            }
+            result = self.graphql(query, variables)
+            connection = (((result.get("data") or {}).get("channelList") or {}).get("channels") or {})
+            for edge in connection.get("edges") or []:
+                node = edge.get("node")
+                if node:
+                    channels.append(node)
+            page = connection.get("pageInfo") or {}
+            if not page.get("hasNextPage") or not page.get("endCursor"):
+                break
+            after = page["endCursor"]
+        log("A1 returned %d channels" % len(channels))
+        return channels
+
+    def get_guide(self, channel_id, start_date, days):
+        query = read_query("channelGuide.graphql")
+        variables = {
+            "channelId": str(channel_id),
+            "channelLogoFlavour": self._logo_flavour(),
+            "channelLogoHeight": 80,
+            "channelLogoWidth": 280,
+            "startDate": start_date.isoformat().replace("+00:00", "Z"),
+            "thumbnailHeight": 280,
+            "timeslotDurations": [86400] * int(days),
+            "shortDescriptionMaxLength": 500,
+            "backgroundHeight": 780,
+            "backgroundWidth": 1920,
+        }
+        result = self.graphql(query, variables)
+        channel = (result.get("data") or {}).get("channel") or {}
+        events = []
+        seen = set()
+        for block in channel.get("events") or []:
+            for item in block.get("items") or []:
+                event_id = str(item.get("id") or "")
+                if event_id and event_id not in seen:
+                    seen.add(event_id)
+                    events.append(item)
+        return channel, events
+
+    # -------------------------------------------------------------- playback
+
+    def _play(self, query_name, payload, retry=True):
+        self.ensure_session()
+        query = read_query(query_name)
+        try:
+            result = self._gql_raw(query, payload)
+        except A1Error as exc:
+            if retry and exc.code == SESSION_ERROR:
+                self.state.clear_session()
+                self.ensure_session()
+                return self._play(query_name, payload, retry=False)
+            if retry and exc.code == CONCURRENCY_ERROR:
+                log("A1 concurrent session limit hit; stopping previous session")
+                self.stop_playback(self.state.get("playback_session_id"))
+                return self._play(query_name, payload, retry=False)
+            raise
+        return result
+
+    def play_channel(self, channel_id):
+        if self.settings.get_bool("stop_previous_session", True):
+            self.stop_playback(self.state.get("playback_session_id"))
+        result = self._play("playChannel.graphql", {
+            "input": {"channelId": str(channel_id), "replaceSessionId": None}
+        })
+        info = (((result.get("data") or {}).get("playChannel") or {}).get("playbackInfo"))
+        if not info:
+            raise A1Error("A1 returned no playback info for channel %s" % channel_id)
+        self._remember_playback(info, "live")
+        return info
+
+    def catchup_event(self, event_id):
+        if self.settings.get_bool("stop_previous_session", True):
+            self.stop_playback(self.state.get("playback_session_id"))
+        result = self._play("catchupEvent.graphql", {
+            "input": {"eventId": str(event_id), "replaceSessionId": None}
+        })
+        info = (((result.get("data") or {}).get("catchupEvent") or {}).get("playbackInfo"))
+        if not info:
+            raise A1Error("A1 returned no playback info for event %s" % event_id)
+        self._remember_playback(info, "catchup")
+        return info
+
+    def _remember_playback(self, info, kind):
+        heartbeat = info.get("heartbeat") or {}
+        start_offset = 0
+        if kind == "catchup":
+            start_offset = int(((info.get("event") or {}).get("startOverTVBeforeTime")) or 0)
+        self.state.update({
+            "playback_session_id": info.get("sessionId"),
+            "playback_heartbeat_url": heartbeat.get("url"),
+            "playback_heartbeat_interval": int(heartbeat.get("interval") or 240),
+            "playback_heartbeat_include_auth": bool(heartbeat.get("includeAuthHeaders")),
+            "playback_started": int(time.time()),
+            "playback_last_heartbeat": 0,
+            "playback_kind": kind,
+            "playback_start_offset": start_offset,
+        })
+
+    def stop_playback(self, session_id=None):
+        session_id = session_id or self.state.get("playback_session_id")
+        if not session_id:
+            return
+        try:
+            self.graphql(read_query("stopPlayback.graphql"), {"input": {"sessionId": str(session_id)}})
+        except A1Error as exc:
+            log("stopPlayback failed (ignored): %s" % exc)
+        finally:
+            if str(session_id) == str(self.state.get("playback_session_id")):
+                self.state.clear_playback()
+
+    def heartbeat(self):
+        url = self.state.get("playback_heartbeat_url")
+        if not url:
+            return False
+        try:
+            response = self.session.get(url, headers=self._headers(), timeout=20)
+            ok = response.status_code < 400
+            if ok:
+                self.state.set("playback_last_heartbeat", int(time.time()))
+            return ok
+        except Exception as exc:
+            log("heartbeat failed: %s" % exc)
+            return False
+
+    def license_url(self):
+        device_id = str(self.state.get("device_id") or "")
+        device_hash = base64.b64encode(device_id.encode("utf-8")).decode("ascii")
+        return LICENSE_URL.format(device_id=device_hash)
+
+    def logout(self):
+        try:
+            self.graphql(read_query("logout.graphql"))
+        except A1Error as exc:
+            log("logout failed: %s" % exc)
+        self.state.clear_session()

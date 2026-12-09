@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<settings>
+  <category label="Account">
+    <setting id="username" type="text" label="A1 username (e-mail)" default=""/>
+    <setting id="password" type="text" option="hidden" label="A1 password" default="" enable="!eq(-1,)"/>
+    <setting id="device_name" type="text" label="Device name (empty = KodiPVR (hostname/IP))" default=""/>
+    <setting id="device_type" type="text" label="Device type" default="LINUX"/>
+    <setting id="account_info" type="text" label="Device / profile status" default="Not registered yet" enable="false"/>
+  </category>
+
+  <category label="Playlist &amp; EPG">
+    <setting id="auto_generate" type="bool" label="Generate automatically" default="true"/>
+    <setting id="refresh_hours" type="number" label="Refresh interval (hours)" default="12"/>
+    <setting id="epg_past_days" type="number" label="EPG days in the past" default="7"/>
+    <setting id="epg_future_days" type="number" label="EPG days in the future" default="2"/>
+    <setting id="catchup_days" type="number" label="Catch-up days in M3U" default="7"/>
+    <setting id="logo_white" type="bool" label="White channel logos (off = black)" default="true"/>
+    <setting id="include_unsubscribed" type="bool" label="Include unsupported / unsubscribed channels" default="false"/>
+    <setting id="include_radio" type="bool" label="Include radio channels (if provided by A1)" default="false"/>
+    <setting id="allow_adult" type="bool" label="Include adult-rated channels / programmes" default="false"/>
+    <setting id="catchup_help" type="lsep" label="Live rewind is limited to A1's 1-hour stream buffer. Use EPG catch-up for older programmes."/>
+    <setting id="channel_filter" type="text" label="Only these channel IDs (comma-separated, empty = all)" default=""/>
+    <setting id="group_title" type="text" label="Fallback channel group name" default="A1 Xplore TV"/>
+    <setting id="group_by_genre" type="bool" label="Group channels by EPG genre" default="true"/>
+    <setting id="group_broad" type="bool" label="Use broad groups (News, Sport, Movies, ...)" default="true"/>
+    <setting id="group_min_share" type="number" label="Minimum dominant airtime share (%)" default="35"/>
+    <setting id="request_delay_ms" type="number" label="Delay between EPG requests (ms)" default="100"/>
+  </category>
+
+  <category label="Playback">
+    <setting id="max_bandwidth" type="number" label="Max bandwidth (bit/s, 0 = auto)" default="0"/>
+    <setting id="stop_previous_session" type="bool" label="Stop previous playback session" default="true"/>
+    <setting id="heartbeat" type="bool" label="Send playback heartbeat" default="true"/>
+    <setting id="catchup_trim_preroll" type="bool" label="Start catch-up at programme start (skip pre-roll)" default="true"/>
+  </category>
+
+  <category label="IPTV Simple Client">
+    <setting id="auto_configure_iptvsimple" type="bool" label="Configure IPTV Simple automatically" default="true"/>
+    <setting id="m3u_path_display" type="text" label="Generated M3U path" default="" enable="false"/>
+    <setting id="epg_path_display" type="text" label="Generated XMLTV path" default="" enable="false"/>
+  </category>
+</settings>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.a1xploretv"
+       name="A1 Xplore TV PVR"
+       version="0.1.0"
+       provider-name="xploretv-kodi">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+    <import addon="script.module.requests"/>
+    <import addon="inputstream.adaptive" version="20.0.0"/>
+    <import addon="script.module.inputstreamhelper" version="0.4.0"/>
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="default.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.service" library="service.py"/>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_gb">A1 Xplore TV for Kodi PVR</summary>
+    <summary lang="bg_bg">A1 Xplore TV за Kodi PVR</summary>
+    <description lang="en_gb">Generates an M3U playlist and XMLTV guide for PVR IPTV Simple Client, with live and catch-up playback through Kodi's inputstream.adaptive.</description>
+    <description lang="bg_bg">Генерира M3U плейлист и XMLTV програма за PVR IPTV Simple Client, с живо и архивно възпроизвеждане през inputstream.adaptive.</description>
+    <disclaimer lang="en_gb">Unofficial. This is not an official A1 add-on. All content rights remain with A1 Bulgaria.</disclaimer>
+    <disclaimer lang="bg_bg">Неофициално. Това не е официална приставка на A1. Всички права върху съдържанието остават на A1 България.</disclaimer>
+    <source>https://github.com/gyenchev/xploretv-pvr</source>
+    <platform>all</platform>
+    <assets>
+      <icon>resources/icon.png</icon>
+      <fanart>resources/fanart.jpg</fanart>
+    </assets>
+  </extension>
+</addon>

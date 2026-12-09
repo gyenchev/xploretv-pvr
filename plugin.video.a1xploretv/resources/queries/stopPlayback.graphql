@@ -1,0 +1,5 @@
+mutation stopPlayback($input: StopPlaybackInput!) {
+  stopPlayback(input: $input) {
+    success
+  }
+}

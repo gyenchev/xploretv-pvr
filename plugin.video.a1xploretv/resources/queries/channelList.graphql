@@ -1,0 +1,37 @@
+query channelList($channelListId: ID!, $first: Int, $after: String, $logoWidth: Int!, $logoHeight: Int!, $logoFlavour: ImageFlavour) {
+  channelList(id: $channelListId) {
+    id
+    name
+    kind
+    channels(first: $first, after: $after) {
+      totalCount
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+      edges {
+        cursor
+        node {
+          id
+          title
+          defaultNumber
+          kind
+          parentalRating {
+            title
+            description
+            rank
+            adult
+          }
+          userInfo {
+            subscribed
+          }
+          logo(width: $logoWidth, height: $logoHeight, flavour: $logoFlavour) {
+            url
+            width
+            height
+          }
+        }
+      }
+    }
+  }
+}

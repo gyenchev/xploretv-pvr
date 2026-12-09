@@ -1,0 +1,19 @@
+mutation playChannel($input: PlayChannelInput!) {
+  playChannel(input: $input) {
+    playbackInfo {
+      sessionId
+      url
+      channel {
+        id
+        kind
+      }
+      heartbeat {
+        ... on HttpHeartbeat {
+          url
+          interval
+          includeAuthHeaders
+        }
+      }
+    }
+  }
+}

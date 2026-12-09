@@ -1,0 +1,79 @@
+name: Release add-on
+
+# Triggered manually from Actions -> Release add-on -> Run workflow.
+# Uses the version from plugin.video.a1xploretv/addon.xml. If that version is
+# already released, it bumps the manifest first and commits the bump. It then
+# builds the zip, creates the v<version> tag and release, and uploads the zip.
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump when the current version is already released
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      draft:
+        description: Create the release as a draft
+        type: boolean
+        default: false
+      prerelease:
+        description: Mark the release as a pre-release
+        type: boolean
+        default: false
+      overwrite:
+        description: Replace an existing tag and release for the current version
+        type: boolean
+        default: false
+      dry_run:
+        description: Build the zip and show the release notes without publishing
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate sources
+        run: |
+          python3 -m py_compile \
+            plugin.video.a1xploretv/default.py \
+            plugin.video.a1xploretv/service.py \
+            plugin.video.a1xploretv/lib/*.py \
+            tools/*.py
+          python3 -c "import xml.etree.ElementTree as ET; [ET.parse(p) for p in ('plugin.video.a1xploretv/addon.xml', 'plugin.video.a1xploretv/resources/settings.xml')]; print('XML OK')"
+
+      - name: Build and preview release
+        if: ${{ inputs.dry_run }}
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: python3 tools/release.py --dry-run --bump "$BUMP"
+
+      - name: Build and publish release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRAFT: ${{ inputs.draft }}
+          PRERELEASE: ${{ inputs.prerelease }}
+          OVERWRITE: ${{ inputs.overwrite }}
+          BUMP: ${{ inputs.bump }}
+        run: |
+          python3 tools/release.py \
+            --draft "$DRAFT" \
+            --prerelease "$PRERELEASE" \
+            --overwrite "$OVERWRITE" \
+            --bump "$BUMP"
