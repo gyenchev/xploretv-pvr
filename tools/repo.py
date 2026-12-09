@@ -82,38 +82,37 @@ def index_html(plugin_version, repo_id, repo_version):
 </head>
 <body>
 <h1>A1 Xplore TV — хранилище за Kodi</h1>
-<p>Неофициално хранилище с добавки за Kodi за A1 Xplore TV.</p>
+<p>Неофициално хранилище за добавката A1 Xplore TV PVR. Текуща версия:
+<code>%(plugin_version)s</code>.</p>
+<h2>Инсталиране</h2>
 <ol>
-<li>Изтеглете <a href="%(repo)s.zip">%(repo)s.zip</a>.</li>
+<li>Изтеглете <code>%(repo)s.zip</code> от списъка с файлове по-долу.</li>
 <li>В Kodi отворете <strong>Добавки &rarr; Инсталиране от zip файл</strong> и изберете файла.</li>
-<li>Отворете <strong>Добавки &rarr; Инсталиране от хранилище &rarr; A1 Xplore TV Repository</strong>.</li>
+<li>След това отворете <strong>Добавки &rarr; Инсталиране от хранилище &rarr; A1 Xplore TV Repository &rarr; Видео добавки</strong> и инсталирайте <strong>A1 Xplore TV PVR</strong>.</li>
 </ol>
-<p>Текуща версия на добавката: <code>%(plugin_version)s</code>.</p>
-<ul>
-<li><a href="addons.xml">addons.xml</a></li>
-<li><a href="%(repo)s/%(repo)s-%(repo_version)s.zip">%(repo)s-%(repo_version)s.zip</a></li>
-</ul>
-<hr>
 <h2>English</h2>
-<p>Unofficial Kodi add-on repository for A1 Xplore TV.</p>
+<p>Unofficial repository for the A1 Xplore TV PVR add-on. Current version:
+<code>%(plugin_version)s</code>.</p>
 <ol>
-<li>Download <a href="%(repo)s.zip">%(repo)s.zip</a>.</li>
+<li>Download <code>%(repo)s.zip</code> from the file list below.</li>
 <li>In Kodi open <strong>Add-ons &rarr; Install from zip file</strong> and pick the file.</li>
-<li>Open <strong>Add-ons &rarr; Install from repository &rarr; A1 Xplore TV Repository</strong>.</li>
+<li>Then open <strong>Add-ons &rarr; Install from repository &rarr; A1 Xplore TV Repository &rarr; Video add-ons</strong> and install <strong>A1 Xplore TV PVR</strong>.</li>
 </ol>
-<p>Current add-on version: <code>%(plugin_version)s</code>.</p>
+<h2>Файлове / Files</h2>
 <ul>
+<li><a href="%(repo)s.zip">%(repo)s.zip</a></li>
 <li><a href="addons.xml">addons.xml</a></li>
-<li><a href="%(repo)s/%(repo)s-%(repo_version)s.zip">%(repo)s-%(repo_version)s.zip</a></li>
+<li><a href="addons.xml.md5">addons.xml.md5</a></li>
+<li><a href="plugin.video.a1xploretv/plugin.video.a1xploretv-%(plugin_version)s.zip">plugin.video.a1xploretv-%(plugin_version)s.zip</a></li>
 </ul>
-<p><a href="%(source)s">Source on GitHub</a></p>
+<p>Source: https://github.com/gyenchev/xploretv-pvr</p>
+<p>Repository add-on: <code>%(repo)s %(repo_version)s</code></p>
 </body>
 </html>
 """ % {
         "repo": repo_id,
         "plugin_version": plugin_version,
         "repo_version": repo_version,
-        "source": SOURCE_URL,
     }
 
 
