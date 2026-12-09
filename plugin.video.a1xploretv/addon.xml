@@ -19,7 +19,7 @@
     <description lang="en_gb">Generates an M3U playlist and XMLTV guide for PVR IPTV Simple Client, with live and catch-up playback through Kodi's inputstream.adaptive.</description>
     <description lang="bg_bg">Генерира M3U плейлист и XMLTV програма за PVR IPTV Simple Client, с живо и архивно възпроизвеждане през inputstream.adaptive.</description>
     <disclaimer lang="en_gb">Unofficial. This is not an official A1 add-on. All content rights remain with A1 Bulgaria.</disclaimer>
-    <disclaimer lang="bg_bg">Неофициално. Това не е официална приставка на A1. Всички права върху съдържанието остават на A1 България.</disclaimer>
+    <disclaimer lang="bg_bg">Неофициално. Това не е официална добавка на A1. Всички права върху съдържанието остават на A1 България.</disclaimer>
     <source>https://github.com/gyenchev/xploretv-pvr</source>
     <license>GPL-3.0-or-later</license>
     <platform>all</platform>

@@ -1,7 +1,9 @@
-# Documentation
+> [Български](README.md) · [English](README.en.md)
 
-| Document | Contents |
+# Документация
+
+| Документ | Съдържание |
 |---|---|
-| [Add-on user guide](../plugin.video.a1xploretv/README.md) | Installation, every setting, playback behaviour, troubleshooting and limitations. |
-| [A1 API reference](a1-xploretv-api.md) | Reverse-engineered A1 REST/GraphQL endpoints, authentication, queries and playback sessions. |
-| [Development and releases](development.md) | Local setup, tools, validation and release checklist. |
+| [Ръководство за добавката](../plugin.video.a1xploretv/README.md) | Инсталиране, всички настройки, поведение при възпроизвеждане, отстраняване на проблеми и ограничения. |
+| [Справочник за A1 API](a1-xploretv-api.md) | Реверсивно инженерство на A1 REST/GraphQL endpoint-и, удостоверяване, заявки и сесии за възпроизвеждане. |
+| [Разработка и releases](development.md) | Локална настройка, инструменти, валидация и списък за проверка преди release. |

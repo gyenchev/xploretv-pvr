@@ -15,9 +15,9 @@
   </extension>
   <extension point="xbmc.addon.metadata">
     <summary lang="en_gb">A1 Xplore TV PVR add-on repository</summary>
-    <summary lang="bg_bg">Хранилище за A1 Xplore TV PVR приставката</summary>
+    <summary lang="bg_bg">Хранилище за добавката A1 Xplore TV PVR</summary>
     <description lang="en_gb">Installs and updates the unofficial A1 Xplore TV PVR add-on.</description>
-    <description lang="bg_bg">Инсталира и обновява неофициалната A1 Xplore TV PVR приставка.</description>
+    <description lang="bg_bg">Инсталира и обновява неофициалната добавка A1 Xplore TV PVR.</description>
     <disclaimer lang="en_gb">Unofficial. This repository is not affiliated with A1 Bulgaria.</disclaimer>
     <disclaimer lang="bg_bg">Неофициално. Това хранилище не е свързано с A1 България.</disclaimer>
     <platform>all</platform>

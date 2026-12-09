@@ -1,67 +1,68 @@
-# A1 Xplore TV API reference
+> [Български](a1-xploretv-api.md) · [English](a1-xploretv-api.en.md)
 
-Reverse-engineered from the A1 Xplore TV service and verified by live calls
-against the production service. This document describes the A1 service; the
-implementation notes describe how the unofficial add-on in this repository uses
-it.
+# Справочник за API на A1 Xplore TV
 
-## TL;DR
+Създаден чрез реверсивно инженерство на услугата A1 Xplore TV и проверен с реални заявки
+към продукционната услуга. Този документ описва услугата A1; бележките по
+реализацията описват как неофициалната добавка в това хранилище я използва.
 
-* **Auth** = two REST endpoints (`Login`, `CheckToken`) on port 8843, parameters in the query string.
-  A device-bound login yields `user_id` + a `token`; the client-generated UUID is the device id.
-* **Everything else** = one GraphQL endpoint on port 8443, authenticated by three headers:
+## Накратко
+
+* **Удостоверяване** = две REST крайни точки (`Login`, `CheckToken`) на порт 8843, параметрите се подават в query string.
+  Обвързаното с устройство влизане връща `user_id` + `token`; UUID, генериран от клиента, е идентификаторът на устройството.
+* **Всичко останало** = една GraphQL крайна точка на порт 8443, удостоверявана с три хедъра:
   `SDSEVO_USER_ID`, `SDSEVO_DEVICE_ID`, `SDSEVO_SESSION_ID`.
-* **Bootstrap** = `me.household.profiles.items[0].id` → `profileId`; `initialChannelList.id` →
-  channel list id (`59-6`).
-* **Playback** = a mutation (`playChannel` / `catchupEvent`) returns a short-lived DASH MPD URL plus a
-  session id; Widevine license requests go to a proxy keyed by `base64(device_id)`.
-* **Not implemented in this add-on:** VOD playback, recordings, reminders, favourites and PIN
-  handling. The API operations for those features are documented for completeness only.
+* **Първоначално зареждане** = `me.household.profiles.items[0].id` → `profileId`; `initialChannelList.id` →
+  идентификатор на списъка с канали (`59-6`).
+* **Възпроизвеждане** = мутация (`playChannel` / `catchupEvent`) връща краткоживущ DASH MPD URL плюс
+  идентификатор на сесия; заявките за лиценз към Widevine отиват към прокси, адресирано чрез `base64(device_id)`.
+* **Не е реализирано в тази добавка:** възпроизвеждане на VOD, записи, напомняния, любими и работа с PIN.
+  API операциите за тези функции са документирани само за пълнота.
 
 ---
 
-## 1. Hosts / endpoints
+## 1. Хостове / крайни точки
 
-| Purpose | Method | URL |
+| Предназначение | Метод | URL |
 |---|---|---|
-| Login / token check (REST facade) | `POST` / `GET` | `https://web.a1xploretv.bg:8843/ext_dev_facade/auth/{Login,CheckToken}` |
-| Content GraphQL | `POST` | `https://web.a1xploretv.bg:8443/sdsmiddleware/Mtel/graphql/4.0` |
-| Playback heartbeat | `GET` | `https://web.a1xploretv.bg:8843/ext_dev_facade/assetMgmt/MediaSessionHB?...` |
-| Widevine license proxy | `POST` | `https://wvps.a1xploretv.bg:8063/?deviceId=<base64(uuid)>` |
+| Влизане / проверка на токен (REST фасада) | `POST` / `GET` | `https://web.a1xploretv.bg:8843/ext_dev_facade/auth/{Login,CheckToken}` |
+| GraphQL за съдържание | `POST` | `https://web.a1xploretv.bg:8443/sdsmiddleware/Mtel/graphql/4.0` |
+| Heartbeat при възпроизвеждане | `GET` | `https://web.a1xploretv.bg:8843/ext_dev_facade/assetMgmt/MediaSessionHB?...` |
+| Прокси за лицензи Widevine | `POST` | `https://wvps.a1xploretv.bg:8063/?deviceId=<base64(uuid)>` |
 
-TLS is used on all hosts. The service is a Zappware "SDS Evolution" middleware (`sdsmiddleware-Mtel`,
-server header `Comms-Server/1.0`).
+Всички хостове използват TLS. Услугата е middleware „SDS Evolution“ на Zappware (`sdsmiddleware-Mtel`,
+сървърен хедър `Comms-Server/1.0`).
 
 ---
 
-## 2. Identities & stored state
+## 2. Идентичности и запазено състояние
 
-| Value | Where it comes from | Example / format |
+| Стойност | Откъде идва | Пример / формат |
 |---|---|---|
-| `username` / `password` | add-on settings (`.env` for development tools) | e-mail + password |
-| `device_id` | **client generated UUID v4** | `00000000-0000-4000-8000-000000000000` |
-| `user_id` | `Login` response | `1000001` (integer, but used as string) |
-| `session_id` | `Login` response field `token` | opaque base64-ish string containing `\|` and `=` |
+| `username` / `password` | настройки на добавката (`.env` за инструментите за разработка) | имейл + парола |
+| `device_id` | **UUID v4, генериран от клиента** | `00000000-0000-4000-8000-000000000000` |
+| `user_id` | отговор на `Login` | `1000001` (цяло число, но се използва като низ) |
+| `session_id` | поле `token` в отговора на `Login` | непрозрачен низ, подобен на base64, съдържащ `\|` и `=` |
 | `profile_id` | `getSetupSteps` → `me.household.profiles.items[0].id` | `100000` |
-| `playback_session_id` | `playChannel` / `catchupEvent` playback info | `EXAMPLE_SESSION_ID` |
+| `playback_session_id` | информация за възпроизвеждане от `playChannel` / `catchupEvent` | `EXAMPLE_SESSION_ID` |
 
-This add-on persists these in `state.json` in its Kodi profile directory:
+Тази добавка ги запазва в `state.json` в профилната директория на Kodi:
 `user_id`, `session_id`, `device_id`, `profile_id`, `channel_list_id`, `timeout`,
-`playback_session_id`, `playback_kind` and `playback_start_offset`.
+`playback_session_id`, `playback_kind` и `playback_start_offset`.
 
-`timeout` is stored as an **absolute Unix epoch second** at which the session should be refreshed
-(`now + sessionTimeout` from `keepSessionAlive`).
+`timeout` се пази като **абсолютна Unix епоха в секунди**, в която сесията трябва да бъде обновена
+(`now + sessionTimeout` от `keepSessionAlive`).
 
-The API-relevant settings are `username`, `password`, `device_name`, `device_type`,
-`max_bandwidth` and `allow_adult`. See
-[`plugin.video.a1xploretv/README.md`](../plugin.video.a1xploretv/README.md) for the
-complete settings reference.
+Настройките, свързани с API, са `username`, `password`, `device_name`, `device_type`,
+`max_bandwidth` и `allow_adult`. Вижте
+[`plugin.video.a1xploretv/README.md`](../plugin.video.a1xploretv/README.md) за
+пълния справочник на настройките.
 
 ---
 
-## 3. Authentication flow (REST facade)
+## 3. Процес на удостоверяване (REST фасада)
 
-### 3.1 Login
+### 3.1 Влизане
 
 ```
 POST https://web.a1xploretv.bg:8843/ext_dev_facade/auth/Login?devId=<uuid>&user=<email>&pwd=<password>&rqT=true
@@ -69,16 +70,16 @@ Content-Type: application/json
 (empty body)
 ```
 
-**All parameters go in the query string, not the body.** The body is empty. `rqT=true` requests a
-token. `devId` may be an empty string during device registration.
+**Всички параметри се подават в query string, а не в тялото.** Тялото е празно. `rqT=true` заявява
+токен. По време на регистрация на устройство `devId` може да е празен низ.
 
-`Login` also sets an HTTP cookie:
+`Login` също задава HTTP бисквитка:
 
 ```
 Set-Cookie: webfw-1-auth=<token-like-value>; Path=/; Max-Age=1800
 ```
 
-Success (`HTTP 200`):
+Успех (`HTTP 200`):
 
 ```json
 {
@@ -89,10 +90,10 @@ Success (`HTTP 200`):
 }
 ```
 
-`exp_period` is in milliseconds (1 800 000 = 30 min). The returned `token` is the
-`SDSEVO_SESSION_ID` used for GraphQL.
+`exp_period` е в милисекунди (1 800 000 = 30 min). Върнатият `token` е
+`SDSEVO_SESSION_ID`, използван за GraphQL.
 
-Failure is also **HTTP 200** with a JSON error object:
+Неуспехът също е **HTTP 200** с JSON обект за грешка:
 
 ```json
 {
@@ -102,24 +103,24 @@ Failure is also **HTTP 200** with a JSON error object:
 }
 ```
 
-Known `error_code` values used by the add-on:
+Известни стойности на `error_code`, използвани от добавката:
 
-| `error_code` | Meaning / handling |
+| `error_code` | Значение / обработка |
 |---|---|
-| `errClDevNotFound` | device UUID unknown → register the device |
-| `errHoushNotEnabled` | household/device not enabled → register the device |
-| `errExpiredSecToken` | token expired → login again |
-| `errSecTokenCustom` | token invalid → login again |
+| `errClDevNotFound` | UUID на устройството е неизвестен → регистрирайте устройството |
+| `errHoushNotEnabled` | домакинството/устройството не е активирано → регистрирайте устройството |
+| `errExpiredSecToken` | токенът е изтекъл → влезте отново |
+| `errSecTokenCustom` | токенът е невалиден → влезте отново |
 
-### 3.2 Device registration
+### 3.2 Регистрация на устройство
 
 1. `Login?devId=<new-uuid>...` → `errClDevNotFound`.
-2. `Login?devId=...` **with empty `devId`** → returns a *registration-mode* `token` + `user_id`
-   (`device_id` is `""`).
-3. Call GraphQL `createDevice` with the registration token.
-4. If the response contains `reauthenticate: true` (as observed), call `logout`, then `Login` again
-   with the real `devId=<uuid>` to obtain a device-bound token. If it is `false`, the add-on keeps
-   the registration-mode token.
+2. `Login?devId=...` **с празен `devId`** → връща `token` в *режим на регистрация* + `user_id`
+   (`device_id` е `""`).
+3. Извикайте GraphQL `createDevice` с токена за регистрация.
+4. Ако отговорът съдържа `reauthenticate: true` (както се наблюдава), извикайте `logout`, след което отново `Login`
+   с истинския `devId=<uuid>`, за да получите токен, обвързан с устройството. Ако е `false`, добавката запазва
+   токена в режим на регистрация.
 
 `createDevice` (GraphQL):
 
@@ -129,7 +130,7 @@ mutation createDevice($input: CreateDeviceInput!) {
 }
 ```
 
-Variables:
+Променливи:
 
 ```json
 {
@@ -141,46 +142,46 @@ Variables:
 }
 ```
 
-`CreateDeviceInput` (schema): `clientGeneratedDeviceId: String!`, `deviceType: DeviceType!`,
-`name: String!`, `languageId: ID` (optional).
-`DeviceType` includes `LINUX`, `ANDROID_STB`, `ANDROID_PHONE`, `IOS_PHONE`, `MACOS`, `WINDOWS_PC`, …
-`name` comes from the add-on's `device_name` setting; when it is empty the
-add-on generates `KodiPVR (<hostname>)` or `KodiPVR (<IP address>)`.
-`deviceType` comes from `device_type` (default `LINUX`).
+`CreateDeviceInput` (схема): `clientGeneratedDeviceId: String!`, `deviceType: DeviceType!`,
+`name: String!`, `languageId: ID` (незадължително).
+`DeviceType` включва `LINUX`, `ANDROID_STB`, `ANDROID_PHONE`, `IOS_PHONE`, `MACOS`, `WINDOWS_PC`, …
+`name` идва от настройката `device_name` на добавката; когато е празна,
+добавката генерира `KodiPVR (<hostname>)` или `KodiPVR (<IP address>)`.
+`deviceType` идва от `device_type` (по подразбиране `LINUX`).
 
-Response:
+Отговор:
 
 ```json
 { "data": { "createDevice": { "success": true, "reauthenticate": true,
   "__typename": "CreateDevicePayload" } } }
 ```
 
-The device can later be deleted with `deleteDevice(input: {id})`; the payload is
-`{ household { id maxNumberOfUnmanagedDevices } }`. Observed household limit:
+По-късно устройството може да бъде изтрито с `deleteDevice(input: {id})`; резултатът е
+`{ household { id maxNumberOfUnmanagedDevices } }`. Наблюдаван лимит за домакинството:
 `maxNumberOfUnmanagedDevices: 5`.
 
-### 3.3 Token check
+### 3.3 Проверка на токен
 
 ```
 GET https://web.a1xploretv.bg:8843/ext_dev_facade/auth/CheckToken?devId=<uuid>&token=<urlencoded-token>&apply=true
 Content-Type: application/json
 ```
 
-The token **must be URL-encoded** (it contains `|`, `+`, `/`, `=`). The add-on uses
-`urllib.parse.urlencode`, so this is handled automatically.
+Токенът **трябва да е URL-кодиран** (съдържа `|`, `+`, `/`, `=`). Добавката използва
+`urllib.parse.urlencode`, така че това се обработва автоматично.
 
-Success:
+Успех:
 
 ```json
 { "status": "OK" }
 ```
 
-Failure returns the standard `{ "error_code", "category", "message" }` object.
-The add-on calls this only when `now > timeout`; on the four error codes above it re-authenticates.
+Неуспехът връща стандартния обект `{ "error_code", "category", "message" }`.
+Добавката извиква това само когато `now > timeout`; при четирите кода за грешка по-горе тя се удостоверява наново.
 
-### 3.4 Session keep-alive
+### 3.4 Поддържане на сесията активна
 
-`keepSessionAlive` is a GraphQL mutation with no variables:
+`keepSessionAlive` е GraphQL мутация без променливи:
 
 ```graphql
 mutation keepAlive { keepSessionAlive { sessionTimeout } }
@@ -190,11 +191,11 @@ mutation keepAlive { keepSessionAlive { sessionTimeout } }
 { "data": { "keepSessionAlive": { "sessionTimeout": 810 } } }
 ```
 
-`sessionTimeout` is in seconds. The add-on stores `now + sessionTimeout` and only calls
-`keepSessionAlive` when that time has passed. `CheckToken` and `keepSessionAlive` are both used in
-the same run: `CheckToken` first, then `keepSessionAlive` if the stored timeout has passed.
+`sessionTimeout` е в секунди. Добавката запазва `now + sessionTimeout` и извиква
+`keepSessionAlive` само когато това време е изтекло. `CheckToken` и `keepSessionAlive` се използват и двете в
+едно изпълнение: първо `CheckToken`, после `keepSessionAlive`, ако запазеният таймаут е изтекъл.
 
-### 3.5 Logout
+### 3.5 Изход
 
 ```graphql
 mutation logout { logout }
@@ -204,12 +205,12 @@ mutation logout { logout }
 { "data": { "logout": true } }
 ```
 
-Note: in our test, an already issued token still worked briefly after `logout`; treat token
-lifetime as server-controlled.
+Забележка: при нашия тест вече издаден токен продължи да работи кратко след `logout`; считайте живота
+на токена за контролиран от сървъра.
 
 ---
 
-## 4. GraphQL envelope
+## 4. GraphQL обвивка
 
 ```
 POST https://web.a1xploretv.bg:8443/sdsmiddleware/Mtel/graphql/4.0
@@ -220,13 +221,13 @@ SDSEVO_DEVICE_ID: <device UUID>
 SDSEVO_SESSION_ID: <token>
 ```
 
-Body:
+Тяло:
 
 ```json
 { "query": "...graphql document...", "variables": { } }
 ```
 
-The three `SDSEVO_*` headers are **mandatory**. Without them:
+Трите хедъра `SDSEVO_*` са **задължителни**. Без тях:
 
 ```
 HTTP 401
@@ -235,7 +236,7 @@ HTTP 401
   "debugMessage":"No device id was supplied for authentication against the SDS Evolution backend."}]}
 ```
 
-GraphQL/session errors normally come back with **HTTP 200** and an `errors` array:
+Грешките на GraphQL/сесията обикновено идват с **HTTP 200** и масив `errors`:
 
 ```json
 {
@@ -249,24 +250,24 @@ GraphQL/session errors normally come back with **HTTP 200** and an `errors` arra
 }
 ```
 
-Validation errors (`0x01010002`) include `locations` and a `debugMessage` such as
+Грешките при валидация (`0x01010002`) включват `locations` и `debugMessage` от вида на
 `Validation error of type FieldUndefined: Field 'success' in type 'DeleteDevicePayload' is undefined`.
-The add-on does not check HTTP status; it parses JSON and raises `errors[0].message`.
+Добавката не проверява HTTP статуса; тя парсва JSON и предизвиква изключение с `errors[0].message`.
 
-Responses use a relay-style shape: every node normally carries `__typename`, `id`, `expiry`
-(`Cacheable` interface). Lists are connections with `edges { cursor node }`, `pageInfo`, `totalCount`.
+Отговорите следват формата в стил Relay: всеки възел обикновено носи `__typename`, `id`, `expiry`
+(интерфейс `Cacheable`). Списъците са връзки (connections) с `edges { cursor node }`, `pageInfo`, `totalCount`.
 
-All Date/DateTime values are ISO-8601 UTC strings (`2026-11-19T19:00:00Z`), except `expiry` which is
-usually `YYYY-MM-DD`. This add-on writes XMLTV times in UTC; Kodi displays them
-in the local timezone.
+Всички стойности Date/DateTime са ISO-8601 низове в UTC (`2026-11-19T19:00:00Z`), с изключение на `expiry`, който
+обикновено е `YYYY-MM-DD`. Тази добавка записва времената в XMLTV в UTC; Kodi ги показва
+в локалната часова зона.
 
 ---
 
-## 5. Operation reference
+## 5. Справочник на операциите
 
-Every content operation below was executed successfully against production.
+Всяка операция за съдържание по-долу е изпълнена успешно срещу продукционната среда.
 
-### 5.1 Bootstrap: profile / household
+### 5.1 Първоначално зареждане: профил / домакинство
 
 `resources/queries/getSetupSteps.graphql`
 
@@ -283,7 +284,7 @@ query getSetupSteps {
 }
 ```
 
-Variables: none.
+Променливи: няма.
 
 ```json
 {
@@ -301,9 +302,9 @@ Variables: none.
 }
 ```
 
-The add-on simply takes the **first** profile (`items[0].id`) and uses it everywhere as `profileId`.
+Добавката просто взема **първия** профил (`items[0].id`) и го използва навсякъде като `profileId`.
 
-### 5.2 Initial channel list
+### 5.2 Първоначален списък с канали
 
 `resources/queries/getInitialChannelLists.graphql`
 
@@ -315,13 +316,13 @@ query getInitialChannelLists { initialChannelList { id expiry } }
 { "data": { "initialChannelList": { "id": "59-6", "expiry": "2026-11-19T21:11:02Z" } } }
 ```
 
-The add-on falls back to hard-coded `"59-6"`. This id is required by `channelList` and `liveTV`.
+Добавката се връща към твърдо зададено `"59-6"`. Този идентификатор е необходим за `channelList` и `liveTV`.
 
-### 5.3 Live TV channel list
+### 5.3 Списък с канали за телевизия на живо
 
-`liveTV.graphql` (not shipped)
+`liveTV.graphql` (не е включен в пакета)
 
-Variables:
+Променливи:
 
 ```json
 {
@@ -335,7 +336,7 @@ Variables:
 }
 ```
 
-Key part of the document:
+Ключова част от документа:
 
 ```graphql
 query liveTV($channelListId: ID!, $currentTime: Date!, ...) {
@@ -361,12 +362,12 @@ query liveTV($channelListId: ID!, $currentTime: Date!, ...) {
 }
 ```
 
-`nowPlayingEventFragment` adds `title start end blackout startOverTVBeforeTime
+`nowPlayingEventFragment` добавя `title start end blackout startOverTVBeforeTime
 startOverTVAfterTime`, `thumbnail {url}`, `parentalRating {title description rank adult}`,
-`backgroundImage {url}`, `entitlements` and `metadata` (title/originalTitle/short/full description,
+`backgroundImage {url}`, `entitlements` и `metadata` (полета title/originalTitle/short/full description,
 genre, seriesInfo, episodeInfo, actors, directors, ratings).
 
-Trimmed real response:
+Реален отговор (съкратен):
 
 ```json
 {
@@ -404,16 +405,16 @@ Trimmed real response:
 }
 ```
 
-### 5.4 Full channel list (for the guide)
+### 5.4 Пълен списък с канали (за телевизионната програма)
 
 `resources/queries/channelList.graphql`
 
-Variables: like `liveTV`, but `firstChannels: 1000`, `after: null`. The document requests
-`logo` with `width/height/flavour` and `currentEvent` plus the same `nowPlayingEventFragment`.
+Променливи: като при `liveTV`, но `firstChannels: 1000`, `after: null`. Документът заявява
+`logo` с `width/height/flavour` и `currentEvent`, плюс същия `nowPlayingEventFragment`.
 
-Response shape is identical to `liveTV` (`data.channelList.channels.edges[].node`).
+Формата на отговора е идентична с тази на `liveTV` (`data.channelList.channels.edges[].node`).
 
-### 5.5 EPG for one channel
+### 5.5 Електронна програма (EPG) за един канал
 
 `resources/queries/channelGuide.graphql`
 
@@ -432,7 +433,7 @@ Response shape is identical to `liveTV` (`data.channelList.channels.edges[].node
 }
 ```
 
-The query aliases `eventBlocks` as `events` and returns **a list of catalog blocks**:
+Заявката дава псевдоним `events` на `eventBlocks` и връща **списък от каталожни блокове**:
 
 ```graphql
 channel(id: $channelId) {
@@ -453,11 +454,11 @@ channel(id: $channelId) {
 }
 ```
 
-`timeslotDurations: [86400]` means one 24-hour block. The returned block starts at
-the next full EPG boundary (for example 20:00Z when asked at 19:11Z). This add-on
-flattens all returned blocks in order and de-duplicates event IDs.
+`timeslotDurations: [86400]` означава един 24-часов блок. Върнатият блок започва от
+следващата пълна граница на EPG (например 20:00Z, когато е заявено в 19:11Z). Тази добавка
+изравнява всички върнати блокове по ред и премахва дублиращите се идентификатори на събития.
 
-Trimmed response:
+Съкратен отговор:
 
 ```json
 {
@@ -491,10 +492,10 @@ Trimmed response:
 }
 ```
 
-For catch-up (past days), the add-on calls the same query with
-`startDate = utcnow() - days` and increments `days` for the "<<" entry.
+За архив (минали дни) добавката извиква същата заявка с
+`startDate = utcnow() - days` и увеличава `days` за записа „<<“.
 
-### 5.6 Start live playback
+### 5.6 Стартиране на възпроизвеждане на живо
 
 `resources/queries/playChannel.graphql`
 
@@ -512,7 +513,7 @@ mutation playChannel($input: PlayChannelInput!) {
 }
 ```
 
-Variables:
+Променливи:
 
 ```json
 { "input": { "channelId": "231", "replaceSessionId": null } }
@@ -520,7 +521,7 @@ Variables:
 
 `PlayChannelInput`: `channelId: ID!`, `replaceSessionId: ID`, `streamingNetworkIpAddress: String`.
 
-Real response:
+Реален отговор:
 
 ```json
 {
@@ -537,13 +538,13 @@ Real response:
 }
 ```
 
-The full `PlaybackInfo` interface also exposes `deliveryKind`
-(`DASH`/`HLS`/`MULTICAST`/`HTTP`/…), `playbackRestrictions {message}` and `rtspHeaders`;
-this add-on does not request them. The heartbeat query includes `adId=59` (an opaque
-backend identifier). The background service sends the heartbeat at the interval
-returned by A1 while Kodi is playing.
+Пълният интерфейс `PlaybackInfo` също предоставя `deliveryKind`
+(`DASH`/`HLS`/`MULTICAST`/`HTTP`/…), `playbackRestrictions {message}` и `rtspHeaders`;
+тази добавка не ги заявява. Заявката за heartbeat включва `adId=59` (непрозрачен
+идентификатор от бекенда). Фоновата услуга изпраща heartbeat на интервала,
+върнат от A1, докато Kodi възпроизвежда.
 
-### 5.7 Start catch-up / restart playback
+### 5.7 Стартиране на възпроизвеждане от архив / отначало
 
 `resources/queries/catchupEvent.graphql`
 
@@ -559,7 +560,7 @@ mutation catchupEvent($input: CatchupEventInput!) {
 }
 ```
 
-Variables:
+Променливи:
 
 ```json
 { "input": { "eventId": "27680230", "replaceSessionId": null } }
@@ -567,7 +568,7 @@ Variables:
 
 `CatchupEventInput`: `eventId: ID!`, `replaceSessionId: ID`, `streamingNetworkIpAddress: String`.
 
-Real response:
+Реален отговор:
 
 ```json
 {
@@ -590,12 +591,12 @@ Real response:
 }
 ```
 
-`streamStart`/`streamEnd` delimit the actual available recording window. The add-on
-uses `startOverTVBeforeTime` to trim the pre-roll and `streamStart`/`streamEnd` to
-compute the total duration for the Kodi resume point. `startOverTVAfterTime` is
-ignored.
+`streamStart`/`streamEnd` очертават действителния наличен прозорец на записа. Добавката
+използва `startOverTVBeforeTime`, за да отреже предварително добавеното начало (pre-roll), и `streamStart`/`streamEnd`, за
+да изчисли общата продължителност за точката за продължаване в Kodi. `startOverTVAfterTime` се
+игнорира.
 
-### 5.8 Stop playback
+### 5.8 Спиране на възпроизвеждането
 
 `resources/queries/stopPlayback.graphql`
 
@@ -613,15 +614,15 @@ mutation stopPlayback($input: StopPlaybackInput!) {
 { "data": { "stopPlayback": { "success": true } } }
 ```
 
-This add-on calls this (ignoring errors) before starting a new stream when
-`stop_previous_session` is enabled, and when playback stops or Kodi exits, using the
-`playback_session_id` stored in `state.json`.
+Тази добавка извиква това (като игнорира грешки) преди стартиране на нов поток, когато
+`stop_previous_session` е включена, както и при спиране на възпроизвеждането или изход от Kodi, използвайки
+`playback_session_id`, запазен в `state.json`.
 
-### 5.9 My Library / favourites / continue watching
+### 5.9 Моята библиотека / любими / продължаване на гледането
 
-`myLibrary.graphql` (not shipped)
+`myLibrary.graphql` (не е включен в пакета)
 
-Top-level:
+Най-горно ниво:
 
 ```graphql
 query myLibrary($profileId: ID!, $onlyDisplayAdultContent: Boolean!, ...) {
@@ -645,7 +646,7 @@ query myLibrary($profileId: ID!, $onlyDisplayAdultContent: Boolean!, ...) {
 }
 ```
 
-Example variables:
+Примерни променливи:
 
 ```json
 {
@@ -661,7 +662,7 @@ Example variables:
 }
 ```
 
-Real (trimmed) response:
+Реален (съкратен) отговор:
 
 ```json
 {
@@ -694,27 +695,27 @@ Real (trimmed) response:
 }
 ```
 
-A client consuming this response iterates
-`myLibrary.folders.edges[].node.firstItems.edges[].node`, assumes each node is an
-`Event` with `channel`, `start`, `end`, `eventMetadata`, and can play it via `catchupEvent`.
-`ContentItem` is a **union** (`Event | NetworkRecording | Series | Channel | ChannelProduct |
-VODFolder | VODAsset | VODProduct | VODSeries | ProductBundle`), so other folder types would need
-separate handling. `getFolderById.graphql` itself only handles `VODFolder`, `VODAsset`,
-`VODProduct`, `VODSeries`, `Series`, `NetworkRecording` and `Event`.
+Клиент, който консумира този отговор, обхожда
+`myLibrary.folders.edges[].node.firstItems.edges[].node`, приема, че всеки възел е
+`Event` с `channel`, `start`, `end`, `eventMetadata`, и може да го възпроизведе чрез `catchupEvent`.
+`ContentItem` е **union** (`Event | NetworkRecording | Series | Channel | ChannelProduct |
+VODFolder | VODAsset | VODProduct | VODSeries | ProductBundle`), така че другите типове папки биха изисквали
+отделна обработка. Самият `getFolderById.graphql` обработва само `VODFolder`, `VODAsset`,
+`VODProduct`, `VODSeries`, `Series`, `NetworkRecording` и `Event`.
 
-Notes from the live response:
+Бележки от реалния отговор:
 
-* The folder *list* connection returned `totalCount: null` while nested `firstItems.totalCount` was
-  populated; `hasNextPage`/`endCursor` are the reliable pagination signals. With `firstFolders: 5`
-  the home list reported `hasNextPage: true`.
-* `myLibrary.graphql` selects only `bookmark` and `recordings` under `personalInfo`, so
-  `favourited` is **not** returned there (it is returned by the favourite/unfavourite payloads).
-* `eventMetadata` is selected for `Event` items in `myLibrary.graphql` but not in
-  `getFolderById.graphql` — check the fragment before assuming which fields exist.
+* Връзката за *списъка* с папки върна `totalCount: null`, докато вложеният `firstItems.totalCount` беше
+  попълнен; `hasNextPage`/`endCursor` са надеждните сигнали за странициране. При `firstFolders: 5`
+  началният списък отчете `hasNextPage: true`.
+* `myLibrary.graphql` избира само `bookmark` и `recordings` под `personalInfo`, така че
+  `favourited` **не** се връща там (връща се от резултатите на favourite/unfavourite).
+* `eventMetadata` се избира за елементи `Event` в `myLibrary.graphql`, но не и в
+  `getFolderById.graphql` — проверете фрагмента, преди да приемете кои полета съществуват.
 
-### 5.10 Home / VOD rows
+### 5.10 Начални редове / VOD редове
 
-`home.graphql` (not shipped)
+`home.graphql` (не е включен в пакета)
 
 ```graphql
 query home($profileId: ID!, $firstFolders: Int!, $foldersAfterCursor: String) {
@@ -727,7 +728,7 @@ query home($profileId: ID!, $firstFolders: Int!, $foldersAfterCursor: String) {
 }
 ```
 
-Variables:
+Променливи:
 
 ```json
 { "profileId": 100000, "firstFolders": 5, "foldersAfterCursor": null }
@@ -744,12 +745,12 @@ Variables:
 `ContentFolderKind`: `CONTINUE_WATCHING`, `FAVOURITES`, `PURCHASES`, `RECOMMENDATION`,
 `RECORDINGS`, `REMINDERS`, `VOD`, `EPG`, `SEARCH`.
 
-This add-on does not implement VOD browsing or playback. The operations in this
-section are documented for completeness only.
+Тази добавка не реализира разглеждане или възпроизвеждане на VOD. Операциите в този
+раздел са документирани само за пълнота.
 
-### 5.11 Folder contents
+### 5.11 Съдържание на папка
 
-`getFolderById.graphql` (not shipped)
+`getFolderById.graphql` (не е включен в пакета)
 
 ```json
 {
@@ -763,9 +764,9 @@ section are documented for completeness only.
 }
 ```
 
-Returns `data.contentFolder` with `id title kind refreshAt`, `firstItems` / `lastItems` connections.
-`node` is a `ContentItem` union; the query selects fields per concrete type with inline fragments.
-Real VODAsset example:
+Връща `data.contentFolder` с `id title kind refreshAt`, връзки `firstItems` / `lastItems`.
+`node` е union `ContentItem`; заявката избира полета за всеки конкретен тип чрез inline фрагменти.
+Реален пример за VODAsset:
 
 ```json
 {
@@ -782,12 +783,12 @@ Real VODAsset example:
 }
 ```
 
-For a rental/purchase asset, `entitlements.items[]` would contain
-`{ id, playbackAvailableUntil }`, which is exactly what `playVODAsset` needs.
+За актив под наем/покупка `entitlements.items[]` би съдържал
+`{ id, playbackAvailableUntil }`, което е точно това, което `playVODAsset` изисква.
 
-### 5.12 Favourite / unfavourite
+### 5.12 Добавяне / премахване от любими
 
-This add-on does not implement favourites. The API mutation is:
+Тази добавка не реализира любими. API мутацията е:
 
 ```graphql
 mutation favouriteItem($input: FavouriteItemInput!, $profileId: ID!) {
@@ -802,7 +803,7 @@ mutation favouriteItem($input: FavouriteItemInput!, $profileId: ID!) {
 }
 ```
 
-Variables:
+Променливи:
 
 ```json
 {
@@ -811,7 +812,7 @@ Variables:
 }
 ```
 
-Response:
+Отговор:
 
 ```json
 { "data": { "favouriteItem": { "item": {
@@ -820,16 +821,16 @@ Response:
 } } } }
 ```
 
-`unfavouriteItem` / `UnfavouriteItemInput` has the same shape and returns `favourited: false`.
+`unfavouriteItem` / `UnfavouriteItemInput` има същата форма и връща `favourited: false`.
 `FavouritableItemKind`: `EVENT`, `NETWORK_RECORDING`, `VOD_ASSET`, `VOD_PRODUCT`.
 
-> `profileId` must be passed twice: inside `input` and as a separate variable for the nested
-> `personalInfo` selection.
+> `profileId` трябва да се подаде два пъти: вътре в `input` и като отделна променлива за вложения
+> избор на `personalInfo`.
 
-### 5.13 Other mutations supported by the schema
+### 5.13 Други мутации, поддържани от схемата
 
-The A1 GraphQL schema is exposed as a full sgqlc-style introspection dump. The
-mutation root (`Nexx4Mutations`) has, among others:
+GraphQL схемата на A1 е достъпна като пълен introspection дъмп в стил sgqlc. Коренът
+на мутациите (`Nexx4Mutations`) има, наред с други:
 
 `playChannel`, `restartEvent`, `catchupEvent`, `pauseLiveChannel`, `playPPVEvent`,
 `playRecording`, `playVODAsset`, `playTrailer`, `stopPlayback`, `sendPlaybackHeartbeat`,
@@ -845,7 +846,7 @@ mutation root (`Nexx4Mutations`) has, among others:
 `startAndCompletePPVTransaction`, `setRecordingBookmark`, `deleteRecordingBookmark`,
 `setVODBookmark`, `deleteVODBookmark`, `keepSessionAlive`, `logout`.
 
-Related input shapes (all ids are `ID`):
+Свързани форми на входните данни (всички идентификатори са от тип `ID`):
 
 ```graphql
 input PlayRecordingInput   { recordingId: ID!  replaceSessionId: ID  streamingNetworkIpAddress: String }
@@ -859,10 +860,10 @@ input DeleteRecordingInput { profileId: ID!  recordingId: ID! }
 input SetVODBookmarkInput  { profileId: ID!  vodAssetId: ID!  position: Int!  audio: String  subtitle: String }
 ```
 
-The `restartEvent` query/mutation pair exists but is **not used** by the add-on; catch-up and
-restart both go through `catchupEvent`.
+Двойката заявка/мутация `restartEvent` съществува, но **не се използва** от добавката; архивът и
+повторното стартиране минават през `catchupEvent`.
 
-The query root (`Nexx4Queries`) exposes:
+Коренът на заявките (`Nexx4Queries`) предоставя:
 `me`, `household`, `checkPincode`, `initialChannelList`, `channelLists`, `channelList`, `channel`,
 `channels`, `recommendedReplayChannels`, `event`, `series`, `channelProducts`, `upsellProducts`,
 `recordings`, `recording`, `recordingQuota`, `reminders`, `myLibrary`, `myLibraryHeader`,
@@ -874,16 +875,16 @@ The query root (`Nexx4Queries`) exposes:
 
 ---
 
-## 6. Playback details (DASH + Widevine)
+## 6. Подробности за възпроизвеждането (DASH + Widevine)
 
-The add-on never builds a manifest itself; it plays the `playbackInfo.url` exactly as returned.
-That URL is an **HTTPS DASH MPD** with a short-lived token in the query string:
+Добавката никога не изгражда манифест сама; тя възпроизвежда `playbackInfo.url` точно както е върнат.
+Този URL е **HTTPS DASH MPD** с краткоживущ токен в query string:
 
 ```
 https://edg-http-ss12-1.a1xploretv.bg:443/session/<uuid>$h1.0$default/.../__op/drm-dash/__f/manifest.mpd?token=<token>
 ```
 
-Kodi/inputstream.adaptive configuration (`do_play()` in `default.py`):
+Конфигурация на Kodi/inputstream.adaptive (`do_play()` в `default.py`):
 
 ```python
 li.setMimeType('application/dash+xml')
@@ -902,104 +903,104 @@ li.setProperty('inputstream.adaptive.license_type', 'com.widevine.alpha')
 li.setProperty('inputstream.adaptive.license_key', license_url + '||R{SSM}|')
 ```
 
-For catch-up, the pre-roll is trimmed with a Kodi resume point
-(`InfoTagVideo.setResumePoint`), not with a `StartOffset` property. Kodi does not
-copy `StartOffset` from a resolved plugin item.
+При архив предварително добавеното начало се отрязва с точка за продължаване в Kodi
+(`InfoTagVideo.setResumePoint`), а не със свойство `StartOffset`. Kodi не
+копира `StartOffset` от разрешен елемент на добавката.
 
-So the Widevine license proxy expects:
+И така, проксито за лицензи Widevine очаква:
 
-* query parameter `deviceId` = **base64 of the client-generated device UUID string**
-* request body is the raw license challenge (`R{SSM}`: raw request / server-side message)
-* no extra headers are set by the add-on.
+* параметър `deviceId` в заявката = **base64 на генерирания от клиента UUID низ на устройството**
+* тялото на заявката е суровото предизвикателство за лиценз (`R{SSM}`: сурова заявка / съобщение от сървъра)
+* добавката не задава допълнителни хедъри.
 
-Playback session lifecycle in this add-on:
+Жизнен цикъл на сесията за възпроизвеждане в тази добавка:
 
-1. Before `playChannel` / `catchupEvent`, stop the stored `playback_session_id` when
-   `stop_previous_session` is enabled (errors ignored).
-2. Call `playChannel` / `catchupEvent`.
-3. Store `playbackInfo.sessionId`, the heartbeat URL/interval, the playback kind and
-   `startOverTVBeforeTime` in `state.json`.
-4. Hand the manifest URL to Kodi via `xbmcplugin.setResolvedUrl`.
-5. While Kodi is playing, the background service sends the heartbeat at the interval
-   returned by A1, with the authentication headers when `includeAuthHeaders` is true.
-6. About 90 seconds after playback stops, or when Kodi exits, the service calls
-   `stopPlayback({sessionId})`. Three failed heartbeats also release the session.
+1. Преди `playChannel` / `catchupEvent` спрете запазения `playback_session_id`, когато
+   е включена `stop_previous_session` (грешките се игнорират).
+2. Извикайте `playChannel` / `catchupEvent`.
+3. Запазете `playbackInfo.sessionId`, URL-а/интервала за heartbeat, вида възпроизвеждане и
+   `startOverTVBeforeTime` в `state.json`.
+4. Подайте URL-а на манифеста на Kodi чрез `xbmcplugin.setResolvedUrl`.
+5. Докато Kodi възпроизвежда, фоновата услуга изпраща heartbeat на интервала,
+   върнат от A1, с хедърите за удостоверяване, когато `includeAuthHeaders` е true.
+6. Около 90 секунди след спиране на възпроизвеждането или при изход от Kodi услугата извиква
+   `stopPlayback({sessionId})`. Три неуспешни heartbeat-а също освобождават сесията.
 
-If A1 returns `0x02000704` (`errHhConcSessLimit`), the add-on stops its own recorded
-session and retries once. It cannot stop an unrelated device's session.
+Ако A1 върне `0x02000704` (`errHhConcSessLimit`), добавката спира собствената си запазена
+сесия и опитва отново веднъж. Тя не може да спре сесия на чуждо устройство.
 
-### Catch-up pre-roll
+### Начален сегмент при архив
 
-A1 pads a catch-up recording by `startOverTVBeforeTime` (normally 300 seconds). The
-add-on sets a Kodi resume point at the programme start so playback begins at the
-programme, not at the padded start. The total duration for the resume point comes
-from `streamStart`/`streamEnd`. Consecutive catch-up programmes then join within one
-DASH segment instead of replaying the previous programme's tail.
-
----
-
-## 7. Add-on control flow
-
-### `default.py` (plugin entry point)
-
-The plugin is invoked either for playback or for its menu:
-
-1. Parse `channel_id` or `event_id` from the plugin URL.
-2. Playback path:
-   * call `A1Client.catchup_event()` or `A1Client.play_channel()`;
-   * `ensure_session()` reuses the stored session, sends a keep-alive when it is
-     about to expire, or logs in again;
-   * on `errClDevNotFound` / `errHoushNotEnabled`, register a new device and log in;
-   * build an `inputstream.adaptive` ListItem with the Widevine licence URL and
-     optional `max_bandwidth`;
-   * for catch-up, set the resume point that trims the pre-roll;
-   * return the item with `xbmcplugin.setResolvedUrl()`.
-3. Menu path: generate playlist/EPG, configure IPTV Simple, show account status, or
-   open settings.
-
-### `service.py` (background service)
-
-Every 30 seconds:
-
-* send the A1 playback heartbeat while a player is active;
-* release the A1 session about 90 seconds after playback stops;
-* regenerate playlist and EPG when `auto_generate` is on, no video is playing,
-  `refresh_hours` has passed and no other generation holds the lock.
-
-On Kodi shutdown it stops the A1 playback session.
-
-### `lib/generator.py` (playlist and EPG)
-
-1. Fetch the channel list (paged) and the profile/channel-list IDs.
-2. Filter radio, adult and unsubscribed channels according to settings.
-3. Fetch the guide once per remaining channel for the configured past/future window.
-4. Build M3U entries with catch-up templates and XMLTV programmes with `catchup-id`.
-5. Group channels from the past week of airtime and write the files atomically.
-
-Content filtering uses the channel `parentalRating.adult` flag and programme ratings.
-No PIN check is performed even though profiles may carry a `pincode`.
+A1 добавя padding към записа от архива с `startOverTVBeforeTime` (обикновено 300 секунди). Добавката
+задава точка за продължаване в Kodi в началото на предаването, така че възпроизвеждането да започне от
+предаването, а не от добавеното начало. Общата продължителност за точката за продължаване идва
+от `streamStart`/`streamEnd`. Така последователните предавания от архива се съединяват в рамките на един
+DASH сегмент, вместо да се възпроизвежда краят на предишното предаване.
 
 ---
 
-## 8. Error / edge-case notes
+## 7. Управляващ поток на добавката
 
-* REST errors always use `{ error_code, category, message }`; HTTP status stays `200`.
-* GraphQL errors use `errorCode` (hex string), localized `message` (Bulgarian), `debugMessage`,
-  sometimes `debugStack`, and `locations` for validation errors.
-* The add-on catches GraphQL errors by raising `errors[0].message`, except for `stopPlayback`, where
-  errors are suppressed.
-* `getInitialChannelLists` failure silently falls back to `59-6`; `getSetupSteps` failure would throw
-  an unhandled exception.
-* Channel logos/thumbnails are CDN URLs; image sizing is done server-side by query arguments
-  (`width`, `height`, `flavour: NORMAL|INVERTED`).
-* `expiry` values in the response are cache hints; the add-on ignores them.
-* Session tokens contain URL-special characters and **must be URL-encoded** when placed in query
-  strings (`Login`, `CheckToken`); body/headers do not need encoding.
-* Verified token lifetime indicators: `exp_period` 1 800 000 ms; keep-alive `sessionTimeout` 810 s.
+### `default.py` (входна точка на добавката)
+
+Приставката се извиква или за възпроизвеждане, или за своето меню:
+
+1. Извлича `channel_id` или `event_id` от URL адреса на добавката.
+2. Път за възпроизвеждане:
+   * извиква `A1Client.catchup_event()` или `A1Client.play_channel()`;
+   * `ensure_session()` използва отново запазената сесия, изпраща keep-alive, когато тя е
+     на път да изтече, или влиза отново;
+   * при `errClDevNotFound` / `errHoushNotEnabled` регистрира ново устройство и влиза;
+   * изгражда `inputstream.adaptive` ListItem с URL-а за лиценз на Widevine и
+     незадължителния `max_bandwidth`;
+   * при архив задава точката за продължаване, която отрязва предварително добавеното начало;
+   * връща елемента с `xbmcplugin.setResolvedUrl()`.
+3. Път за менюто: генерира плейлист/EPG, конфигурира IPTV Simple, показва състоянието на акаунта или
+   отваря настройките.
+
+### `service.py` (фонова услуга)
+
+На всеки 30 секунди:
+
+* изпраща heartbeat за възпроизвеждане към A1, докато има активен плейър;
+* освобождава сесията в A1 около 90 секунди след спиране на възпроизвеждането;
+* генерира наново плейлиста и EPG, когато `auto_generate` е включен, не се възпроизвежда видео,
+  изтекли са `refresh_hours` и никоя друга генерация не държи ключалката.
+
+При изключване на Kodi тя спира сесията за възпроизвеждане в A1.
+
+### `lib/generator.py` (плейлист и EPG)
+
+1. Извлича списъка с канали (по страници) и идентификаторите на профила/списъка с канали.
+2. Филтрира радиоканалите, каналите за възрастни и неабонираните канали според настройките.
+3. Извлича електронната програма веднъж за всеки останал канал за конфигурирания минал/бъдещ период.
+4. Изгражда M3U записи с шаблони за архив и XMLTV предавания с `catchup-id`.
+5. Групира канали според ефирното време от изминалата седмица и записва файловете атомарно.
+
+Филтрирането на съдържание използва флага `parentalRating.adult` на канала и рейтингите на
+предаванията. Не се извършва проверка на PIN, въпреки че профилите може да имат `pincode`.
 
 ---
 
-## 9. Minimal reproduction (without add-on)
+## 8. Бележки за грешки / гранични случаи
+
+* REST грешките винаги използват `{ error_code, category, message }`; HTTP статусът остава `200`.
+* GraphQL грешките използват `errorCode` (hex низ), локализиран `message` (на български), `debugMessage`,
+  понякога `debugStack` и `locations` при грешки във валидацията.
+* Добавката прихваща GraphQL грешките, като хвърля `errors[0].message`, с изключение на `stopPlayback`, където
+  грешките се потискат.
+* Неуспех на `getInitialChannelLists` тихо се връща към `59-6`; неуспех на `getSetupSteps` би хвърлил
+  необработено изключение.
+* Логатата/миниатюрите на каналите са CDN URL-и; оразмеряването на изображенията се извършва от сървъра чрез аргументи
+  на заявката (`width`, `height`, `flavour: NORMAL|INVERTED`).
+* Стойностите `expiry` в отговора са подсказки за кеша; добавката ги игнорира.
+* Токените за сесия съдържат специални за URL символи и **трябва да са URL-кодирани**, когато се поставят в query
+  низове (`Login`, `CheckToken`); тялото/хедърите не се нуждаят от кодиране.
+* Проверени индикатори за живота на токена: `exp_period` 1 800 000 ms; keep-alive `sessionTimeout` 810 s.
+
+---
+
+## 9. Минимално възпроизвеждане (без добавка)
 
 ```bash
 # 0. Variables
@@ -1024,7 +1025,7 @@ curl -s -X POST "$GQL" \
   -d '{"query":"{ me { id household { id profiles { items { id name kind } } } } }"}'
 ```
 
-For a Python client, use `plugin.video.a1xploretv/lib/a1.py`:
+За Python клиент използвайте `plugin.video.a1xploretv/lib/a1.py`:
 
 ```python
 from lib.a1 import A1Client
@@ -1034,46 +1035,46 @@ channels = client.get_channels()
 info = client.play_channel("231")
 ```
 
-`A1Client` handles login, keep-alive, the `SDSEVO_*` headers, session errors and
-device registration.
+`A1Client` се грижи за влизането, keep-alive, хедърите `SDSEVO_*`, грешките на сесията и
+регистрацията на устройство.
 
-Do **not** send `Content-Type: application/json` with an empty body to `Login`; the parameters belong
-in the query string.
+**Не** изпращайте `Content-Type: application/json` с празно тяло към `Login`; параметрите принадлежат
+в query string.
 
 ---
 
-## 10. Source map
+## 10. Карта на изходния код
 
-| File | Purpose |
+| Файл | Предназначение |
 |---|---|
-| `plugin.video.a1xploretv/default.py` | Plugin entry point, menu, playback resolution and pre-roll trimming. |
-| `plugin.video.a1xploretv/service.py` | Background EPG refresh and playback heartbeat. |
-| `plugin.video.a1xploretv/lib/a1.py` | Auth, device registration, GraphQL client and playback sessions. |
-| `plugin.video.a1xploretv/lib/generator.py` | M3U/XMLTV generation, filters and channel grouping. |
-| `plugin.video.a1xploretv/lib/iptvsimple.py` | IPTV Simple instance settings. |
-| `plugin.video.a1xploretv/lib/config.py` | Settings defaults and environment mapping. |
-| `plugin.video.a1xploretv/lib/state.py` | Persistent device/session/playback state. |
-| `plugin.video.a1xploretv/lib/util.py` | Kodi/development compatibility helpers. |
-| `plugin.video.a1xploretv/resources/queries/*.graphql` | GraphQL documents (see table below). |
-| `plugin.video.a1xploretv/resources/settings.xml` | User-facing settings. |
-| `plugin.video.a1xploretv/addon.xml` | Dependencies and add-on metadata. |
-| `tools/generate.py` | Development M3U/EPG generator. |
-| `tools/regroup.py` | Offline channel regrouping. |
-| `tools/package.py` | Release zip builder. |
+| `plugin.video.a1xploretv/default.py` | Входна точка на добавката, меню, разрешаване на възпроизвеждането и отрязване на предварително добавеното начало. |
+| `plugin.video.a1xploretv/service.py` | Фоново обновяване на EPG и heartbeat при възпроизвеждане. |
+| `plugin.video.a1xploretv/lib/a1.py` | Удостоверяване, регистрация на устройство, GraphQL клиент и сесии за възпроизвеждане. |
+| `plugin.video.a1xploretv/lib/generator.py` | Генериране на M3U/XMLTV, филтри и групиране на канали. |
+| `plugin.video.a1xploretv/lib/iptvsimple.py` | Настройки на инстанцията на IPTV Simple. |
+| `plugin.video.a1xploretv/lib/config.py` | Стойности по подразбиране на настройките и съответствие с променливите на средата. |
+| `plugin.video.a1xploretv/lib/state.py` | Трайно състояние на устройството/сесията/възпроизвеждането. |
+| `plugin.video.a1xploretv/lib/util.py` | Помощни функции за съвместимост с Kodi и средата за разработка. |
+| `plugin.video.a1xploretv/resources/queries/*.graphql` | GraphQL документи (вижте таблицата по-долу). |
+| `plugin.video.a1xploretv/resources/settings.xml` | Настройки, видими за потребителя. |
+| `plugin.video.a1xploretv/addon.xml` | Зависимости и метаданни на добавката. |
+| `tools/generate.py` | Генератор на M3U/EPG за разработка. |
+| `tools/regroup.py` | Офлайн прегрупиране на канали. |
+| `tools/package.py` | Изграждане на zip за release. |
 
-| GraphQL document | Operation | Used by |
+| GraphQL документ | Операция | Използван от |
 |---|---|---|
-| `createDevice.graphql` | mutation `createDevice` | device registration |
-| `logout.graphql` | mutation `logout` | re-auth after registration |
-| `keepAlive.graphql` | mutation `keepSessionAlive` | session refresh |
-| `getSetupSteps.graphql` | query `me` → profiles | profile bootstrap |
-| `getInitialChannelLists.graphql` | query `initialChannelList` | channel list id |
-| `channelList.graphql` | query `channelList` + EPG | channel and logo fetch |
-| `channelGuide.graphql` | query `channel.eventBlocks` | EPG per channel |
-| `playChannel.graphql` | mutation `playChannel` | live playback |
-| `catchupEvent.graphql` | mutation `catchupEvent` | catch-up/restart playback |
-| `stopPlayback.graphql` | mutation `stopPlayback` | session cleanup |
+| `createDevice.graphql` | mutation `createDevice` | регистрация на устройство |
+| `logout.graphql` | mutation `logout` | повторно удостоверяване след регистрация |
+| `keepAlive.graphql` | mutation `keepSessionAlive` | обновяване на сесията |
+| `getSetupSteps.graphql` | query `me` → profiles | първоначално зареждане на профил |
+| `getInitialChannelLists.graphql` | query `initialChannelList` | идентификатор на списъка с канали |
+| `channelList.graphql` | query `channelList` + EPG | извличане на канали и лога |
+| `channelGuide.graphql` | query `channel.eventBlocks` | EPG за канал |
+| `playChannel.graphql` | mutation `playChannel` | възпроизвеждане на живо |
+| `catchupEvent.graphql` | mutation `catchupEvent` | възпроизвеждане от архив/отначало |
+| `stopPlayback.graphql` | mutation `stopPlayback` | почистване на сесия |
 
-The API also exposes `liveTV`, `myLibrary`, `home`, folder browsing and favourite
-mutations. They are documented above for completeness but are not shipped in this
-add-on.
+API предоставя също `liveTV`, `myLibrary`, `home`, разглеждане на папки и мутации за любими.
+Те са документирани по-горе за пълнота, но не са включени в тази
+добавка.
