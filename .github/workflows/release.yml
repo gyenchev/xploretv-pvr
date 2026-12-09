@@ -4,7 +4,8 @@ name: Release add-on
 # Tags the current commit with the next version after the latest v* tag (or the
 # addon.xml version before the first tag), builds the zip, creates the release
 # and uploads the zip. It never commits to main. When a release is published,
-# the same run rebuilds and publishes the Kodi repository on GitHub Pages.
+# the same run rebuilds the Kodi repository and publishes it to
+# https://gyenchev.github.io/repo/.
 on:
   workflow_dispatch:
     inputs:
@@ -88,6 +89,5 @@ jobs:
     if: ${{ needs.release.outputs.released == 'true' }}
     permissions:
       contents: read
-      pages: write
-      id-token: write
+    secrets: inherit
     uses: ./.github/workflows/repo.yml

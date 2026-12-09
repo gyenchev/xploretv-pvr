@@ -27,7 +27,7 @@ recording, reminders or favourites support.
 
 ### From the Kodi repository
 
-1. Download [`repository.a1xploretv.zip`](https://gyenchev.github.io/xploretv-pvr/repo/repository.a1xploretv.zip).
+1. Download [`repository.a1xploretv.zip`](https://gyenchev.github.io/repo/repository.a1xploretv.zip).
 2. In Kodi: **Add-ons → Install from zip file** and select the downloaded file.
 3. Open **Add-ons → Install from repository → A1 Xplore TV Repository →
    Video add-ons** and install **A1 Xplore TV PVR**. Updates arrive through this

@@ -3,12 +3,17 @@
 
 Output layout (``build/pages``)::
 
-    index.html
+    index.html        (redirects to /repo/)
+    .nojekyll
+    repo/index.html
     repo/addons.xml
     repo/addons.xml.md5
     repo/repository.a1xploretv.zip
     repo/plugin.video.a1xploretv/plugin.video.a1xploretv-<version>.zip
     repo/repository.a1xploretv/repository.a1xploretv-<version>.zip
+
+The tree is published to the ``gyenchev.github.io`` user site, so the
+repository lives at ``https://gyenchev.github.io/repo/``.
 
 The plugin version defaults to the ``v*`` tag at HEAD, so the repository always
 serves the released build; without a tag it falls back to ``addon.xml``. The
@@ -35,7 +40,7 @@ import release  # noqa: E402
 
 PLUGIN_DIR = os.path.join(ROOT, "plugin.video.a1xploretv")
 REPO_ADDON_DIR = os.path.join(ROOT, "repository.a1xploretv")
-DEFAULT_SITE_URL = "https://gyenchev.github.io/xploretv-pvr"
+SOURCE_URL = "https://github.com/gyenchev/xploretv-pvr"
 
 
 def resolve_version(explicit=None):
@@ -47,11 +52,6 @@ def resolve_version(explicit=None):
     if tagged:
         return tagged.splitlines()[0].lstrip("v")
     return package.manifest_info(PLUGIN_DIR)[1]
-
-
-def site_url(explicit=None):
-    url = explicit or os.environ.get("SITE_URL") or DEFAULT_SITE_URL
-    return url.rstrip("/")
 
 
 def manifest_root(addon_dir):
@@ -72,7 +72,7 @@ def addons_xml(version):
     ).encode("utf-8")
 
 
-def index_html(plugin_version, repo_id, repo_version, url):
+def index_html(plugin_version, repo_id, repo_version):
     return """<!doctype html>
 <html lang="en">
 <head>
@@ -84,14 +84,14 @@ def index_html(plugin_version, repo_id, repo_version, url):
 <h1>A1 Xplore TV Kodi repository</h1>
 <p>Unofficial Kodi add-on repository for A1 Xplore TV.</p>
 <ol>
-<li>Download <a href="repo/%s.zip">%s.zip</a>.</li>
+<li>Download <a href="%s.zip">%s.zip</a>.</li>
 <li>In Kodi open <strong>Add-ons &rarr; Install from zip file</strong> and pick the file.</li>
 <li>Open <strong>Add-ons &rarr; Install from repository &rarr; A1 Xplore TV Repository</strong>.</li>
 </ol>
 <p>Current add-on version: <code>%s</code>.</p>
 <ul>
-<li><a href="repo/addons.xml">addons.xml</a></li>
-<li><a href="repo/%s/%s-%s.zip">%s-%s.zip</a></li>
+<li><a href="addons.xml">addons.xml</a></li>
+<li><a href="%s/%s-%s.zip">%s-%s.zip</a></li>
 </ul>
 <p><a href="%s">Source on GitHub</a></p>
 </body>
@@ -105,11 +105,26 @@ def index_html(plugin_version, repo_id, repo_version, url):
         repo_version,
         repo_id,
         repo_version,
-        url,
+        SOURCE_URL,
     )
 
 
-def build(output_dir, version, url):
+def root_index_html():
+    return """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url=repo/">
+<title>A1 Xplore TV Kodi repository</title>
+</head>
+<body>
+<p><a href="repo/">A1 Xplore TV Kodi repository</a></p>
+</body>
+</html>
+"""
+
+
+def build(output_dir, version):
     if not release.VERSION_RE.match(version):
         raise SystemExit("invalid version %r; expected X.Y.Z" % version)
 
@@ -142,8 +157,12 @@ def build(output_dir, version, url):
     ) as handle:
         handle.write(digest + "\n")
 
+    page = index_html(version, repo_id, repo_version)
+    with open(os.path.join(repo_dir, "index.html"), "w", encoding="utf-8") as handle:
+        handle.write(page)
     with open(os.path.join(site_dir, "index.html"), "w", encoding="utf-8") as handle:
-        handle.write(index_html(version, repo_id, repo_version, url))
+        handle.write(root_index_html())
+    open(os.path.join(site_dir, ".nojekyll"), "w").close()
 
     print("site      %s" % site_dir)
     print("plugin    %s %s (%d files)" % (plugin_id, version, plugin_files))
@@ -164,15 +183,9 @@ def main(argv=None):
         default=os.path.join(ROOT, "build", "pages"),
         help="directory for the Pages artifact (default: build/pages)",
     )
-    parser.add_argument(
-        "--site-url",
-        default=None,
-        help="site URL used on the landing page (default: $SITE_URL or %s)"
-        % DEFAULT_SITE_URL,
-    )
     args = parser.parse_args(argv)
 
-    build(args.output_dir, resolve_version(args.version), site_url(args.site_url))
+    build(args.output_dir, resolve_version(args.version))
     return 0
 
 

@@ -1,8 +1,9 @@
 name: Kodi repository
 
-# Builds the installable Kodi repository and publishes it to GitHub Pages under
-# /repo. Called by the release workflow after a successful release, or run
-# manually to rebuild the site from the latest release tag.
+# Builds the installable Kodi repository and publishes it to the
+# gyenchev.github.io user site, so it is served from
+# https://gyenchev.github.io/repo/. Called by the release workflow after a
+# successful release, or run manually to rebuild the site from the latest tag.
 
 on:
   workflow_call:
@@ -10,8 +11,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: kodi-repository
@@ -20,9 +19,6 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,11 +31,29 @@ jobs:
       - name: Build repository
         run: python3 tools/repo.py
 
-      - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: build/pages
-
-      - id: deploy
-        uses: actions/deploy-pages@v4
+      - name: Publish to gyenchev.github.io
+        env:
+          DEPLOY_KEY: ${{ secrets.USER_SITE_DEPLOY_KEY }}
+        run: |
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "USER_SITE_DEPLOY_KEY is not configured" >&2
+            exit 1
+          fi
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_KEY" > "$HOME/.ssh/id_ed25519"
+          chmod 600 "$HOME/.ssh/id_ed25519"
+          ssh-keyscan -t ed25519 github.com >> "$HOME/.ssh/known_hosts" 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id_ed25519 -o IdentitiesOnly=yes"
+          git clone --depth 1 git@github.com:gyenchev/gyenchev.github.io.git site
+          find site -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+          cp -R build/pages/. site/
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "site already up to date"
+          else
+            git commit -m "Publish Kodi repository"
+            git push origin HEAD:main
+          fi

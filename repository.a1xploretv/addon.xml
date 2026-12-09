@@ -8,9 +8,9 @@
   </requires>
   <extension point="xbmc.addon.repository" name="A1 Xplore TV Repository">
     <dir>
-      <info compressed="false">https://gyenchev.github.io/xploretv-pvr/repo/addons.xml</info>
-      <checksum>https://gyenchev.github.io/xploretv-pvr/repo/addons.xml.md5</checksum>
-      <datadir zip="true">https://gyenchev.github.io/xploretv-pvr/repo/</datadir>
+      <info compressed="false">https://gyenchev.github.io/repo/addons.xml</info>
+      <checksum>https://gyenchev.github.io/repo/addons.xml.md5</checksum>
+      <datadir zip="true">https://gyenchev.github.io/repo/</datadir>
     </dir>
   </extension>
   <extension point="xbmc.addon.metadata">

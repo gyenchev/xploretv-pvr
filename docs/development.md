@@ -121,11 +121,11 @@ Kodi expects for **Install from zip file**.
 
 ### `tools/repo.py`
 
-Builds the Kodi repository that is published on GitHub Pages under `/repo`:
-`addons.xml`, `addons.xml.md5`, the versioned add-on zips and a landing page.
-The plugin version defaults to the `v*` tag at HEAD, falling back to `addon.xml`
-when HEAD is untagged. The repository add-on has its own version in
-`repository.a1xploretv/addon.xml`.
+Builds the Kodi repository that is served from
+`https://gyenchev.github.io/repo/`: `addons.xml`, `addons.xml.md5`, the
+versioned add-on zips and a landing page. The plugin version defaults to the
+`v*` tag at HEAD, falling back to `addon.xml` when HEAD is untagged. The
+repository add-on has its own version in `repository.a1xploretv/addon.xml`.
 
 ```bash
 python3 tools/repo.py
@@ -134,9 +134,11 @@ python3 tools/repo.py
 # repo      repository.a1xploretv 1.0.0 (2 files)
 ```
 
-`build/pages` is deployed as the site root; everything under `repo/` is
-reachable at `https://gyenchev.github.io/xploretv-pvr/repo/`. Override the
-version or output directory with `--version` and `--output-dir`.
+`build/pages` is the site tree. The **Kodi repository** workflow publishes it
+to the `gyenchev.github.io` user site over an SSH deploy key stored as the
+`USER_SITE_DEPLOY_KEY` secret, so users install from
+`https://gyenchev.github.io/repo/`. Override the version or output directory
+with `--version` and `--output-dir`.
 
 ### `tools/release.py`
 
@@ -204,7 +206,8 @@ workflow only tags the resulting commit.
 3. The workflow tags the current `main` commit, creates the `vX.Y.Z` release,
    lists every commit since the previous tag, and uploads the zip. No commit is
    pushed to `main`, so no pull is needed afterwards. The same run then builds
-   the Kodi repository and deploys it to GitHub Pages under `/repo`.
+   the Kodi repository and publishes it to
+   `https://gyenchev.github.io/repo/`.
 4. If `HEAD` already has a tag, the workflow prints "nothing to release" and
    exits successfully. Run **Actions → Kodi repository → Run workflow** to
    rebuild the Pages site from the latest tag.
