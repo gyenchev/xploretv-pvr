@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Build the add-on archive and publish a GitHub release.
 
-The version is read from ``plugin.video.a1xploretv/addon.xml``, so the tag,
-the archive name and the manifest always agree. The release body lists every
-commit added since the previous version tag.
+The release version is the next patch/minor/major after the latest reachable
+``v*`` tag, or the version in ``plugin.video.a1xploretv/addon.xml`` for the
+first release. The workflow tags the current commit and never commits to
+``main``; the manifest inside the zip is patched to the release version. The
+release body lists every commit added since the previous tag.
 
 In GitHub Actions most arguments come from the workflow environment:
 
@@ -98,25 +100,6 @@ def set_manifest_version(version):
     write_manifest(updated)
 
 
-def commit_version_bump(version):
-    branch = os.environ.get("GITHUB_REF_NAME") or git(
-        "rev-parse", "--abbrev-ref", "HEAD"
-    )
-    git(
-        "-c",
-        "user.name=github-actions[bot]",
-        "-c",
-        "user.email=41898282+github-actions[bot]@users.noreply.github.com",
-        "commit",
-        "-m",
-        "Release %s" % version,
-        "--",
-        os.path.relpath(MANIFEST_PATH, ROOT),
-    )
-    git("push", "origin", "HEAD:%s" % branch)
-    return git("rev-parse", "HEAD")
-
-
 def is_ancestor(tag):
     result = subprocess.run(
         ("git", "merge-base", "--is-ancestor", tag, "HEAD"),
@@ -134,6 +117,19 @@ def previous_tag(tag):
         if candidate and candidate != tag and is_ancestor(candidate):
             return candidate
     return None
+
+
+def latest_tag():
+    """Highest version tag reachable from HEAD."""
+    output = git("tag", "--list", "v*", "--sort=-v:refname")
+    for candidate in (line.strip() for line in output.splitlines()):
+        if candidate and is_ancestor(candidate):
+            return candidate
+    return None
+
+
+def tag_at_head(tag):
+    return git("rev-parse", "%s^{commit}" % tag) == git("rev-parse", "HEAD")
 
 
 def commits_since(previous):
@@ -352,14 +348,13 @@ def parse_args(argv=None):
         const=True,
         default=False,
         type=as_bool,
-        help="replace an existing tag and release with the same version",
+        help="replace the release for the tag at HEAD",
     )
     parser.add_argument(
         "--bump",
         choices=("patch", "minor", "major"),
         default="patch",
-        help="version bump when the current version is already released "
-        "(default: patch)",
+        help="version bump relative to the latest v* tag (default: patch)",
     )
     parser.add_argument(
         "--dry-run",
@@ -395,34 +390,31 @@ def main(argv=None):
         server_url = os.environ.get("GITHUB_SERVER_URL") or DEFAULT_SERVER_URL
         repo_url = "%s/%s" % (server_url.rstrip("/"), repository)
 
-    addon_id, current_version = package.manifest_info()
-    current_tag = "v%s" % current_version
+    addon_id, addon_version = package.manifest_info()
+    latest = latest_tag()
+    base_version = latest[1:] if latest else addon_version
 
-    auth = None
-    if args.dry_run:
-        tags = set(git("tag", "--list", "v*").splitlines())
-        current_released = current_tag in tags
+    if args.overwrite:
+        if not latest or not tag_at_head(latest):
+            raise SystemExit("--overwrite needs an existing tag at HEAD")
+        version = base_version
+    elif latest is None:
+        version = addon_version
+    elif tag_at_head(latest):
+        print("nothing to release: %s already points at HEAD" % latest)
+        return 0
     else:
+        version = bump_version(base_version, args.bump)
+
+    tag = "v%s" % version
+    auth = None
+    existing = None
+    if not args.dry_run:
         if not args.token:
             raise SystemExit(
                 "no API token: set GITHUB_TOKEN (or pass --token) to publish the release"
             )
         auth = "Bearer %s" % args.token
-        current_released = (
-            get_release(args.api_url, auth, repository, current_tag) is not None
-            or get_tag(args.api_url, auth, repository, current_tag) is not None
-        )
-
-    if args.overwrite:
-        version = current_version
-    elif current_released:
-        version = bump_version(current_version, args.bump)
-    else:
-        version = current_version
-
-    tag = "v%s" % version
-    existing = None
-    if not args.dry_run:
         existing = get_release(args.api_url, auth, repository, tag)
         remote_tag = get_tag(args.api_url, auth, repository, tag)
         if (existing is not None or remote_tag is not None) and not args.overwrite:
@@ -444,21 +436,18 @@ def main(argv=None):
 
         if args.dry_run:
             commits = commits_since(previous)
-            if version != current_version:
-                # The real run commits this before creating the release.
-                commits.insert(0, ("pending", "Release %s" % version, "GitHub Actions"))
             body = release_body(
                 version, tag, previous, commits, asset_name, digest, repo_url
             )
             print_summary(
-                current_version, version, args.bump, tag, previous, commits,
+                base_version, version, args.bump, tag, previous, commits,
                 target, asset_path, file_count, size, digest,
             )
             print("\n--- release body ---\n")
             print(body)
             print(
-                "(dry run: addon.xml restored to %s; nothing committed or published)"
-                % current_version
+                "(dry run: addon.xml restored to %s; nothing tagged or published)"
+                % addon_version
             )
             return 0
     finally:
@@ -473,16 +462,17 @@ def main(argv=None):
         print("deleting existing tag %s" % tag)
         delete_tag(args.api_url, auth, repository, tag)
 
-    if version != current_version:
-        target = commit_version_bump(version)
-        print("commit    %s (Release %s)" % (target, version))
+    # Tags are the version source of truth; main is never modified.
+    git("tag", "-f", tag, target)
+    git("push", "--force", "origin", "refs/tags/%s" % tag)
+    print("tagged    %s at %s" % (tag, target))
 
     commits = commits_since(previous)
     body = release_body(
         version, tag, previous, commits, asset_name, digest, repo_url
     )
     print_summary(
-        current_version, version, args.bump, tag, previous, commits,
+        base_version, version, args.bump, tag, previous, commits,
         target, asset_path, file_count, size, digest,
     )
 

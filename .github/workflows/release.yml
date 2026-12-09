@@ -1,14 +1,14 @@
 name: Release add-on
 
 # Triggered manually from Actions -> Release add-on -> Run workflow.
-# Uses the version from plugin.video.a1xploretv/addon.xml. If that version is
-# already released, it bumps the manifest first and commits the bump. It then
-# builds the zip, creates the v<version> tag and release, and uploads the zip.
+# Tags the current commit with the next version after the latest v* tag (or the
+# addon.xml version before the first tag), builds the zip, creates the release
+# and uploads the zip. It never commits to main.
 on:
   workflow_dispatch:
     inputs:
       bump:
-        description: Version bump when the current version is already released
+        description: Version bump relative to the latest release tag
         type: choice
         options: [patch, minor, major]
         default: patch
@@ -21,7 +21,7 @@ on:
         type: boolean
         default: false
       overwrite:
-        description: Replace an existing tag and release for the current version
+        description: Replace the release for the tag at HEAD
         type: boolean
         default: false
       dry_run:

@@ -120,10 +120,11 @@ Kodi expects for **Install from zip file**.
 ### `tools/release.py`
 
 Builds the same zip, generates release notes from every commit since the
-previous version tag, then creates the tag, the GitHub release and the asset
-upload through the GitHub API. The version comes from `addon.xml`. If that
-version is already released, the script bumps it (`patch` by default), commits
-the manifest change and pushes it before tagging.
+previous tag, then tags the current commit and creates the GitHub release with
+the zip attached. The version is the next patch/minor/major after the latest
+`v*` tag; before the first tag it falls back to the version in `addon.xml`. The
+manifest inside the zip is patched to the release version, and `main` is never
+modified.
 
 ```bash
 python3 tools/release.py --dry-run   # build and print notes, publish nothing
@@ -168,19 +169,26 @@ Before a release, also:
 ## Release checklist
 
 Releases are built and published by the **Release add-on** workflow in GitHub
-Actions, using the repository's built-in `GITHUB_TOKEN`.
+Actions, using the repository's built-in `GITHUB_TOKEN`. `main` requires a pull
+request and only allows squash merges, so changes land first; the release
+workflow only tags the resulting commit.
 
-1. Push `main` and make sure the working tree is clean.
+1. Merge the changes into `main` with a squashed pull request.
 2. Open **Actions → Release add-on → Run workflow**.
-   - `bump` selects `patch` (default), `minor` or `major`. It is used only when
-     the version in `addon.xml` is already released.
-   - `dry_run` builds the zip and prints the release notes without publishing.
+   - `bump` selects `patch` (default), `minor` or `major`, relative to the
+     latest `v*` tag.
+   - `dry_run` builds the zip and prints the release notes without tagging.
    - `draft`, `prerelease` and `overwrite` are optional.
-3. If the current version is unreleased it is used as-is. Otherwise the
-   workflow bumps `addon.xml`, commits `Release X.Y.Z`, pushes it to `main`,
-   then creates the `vX.Y.Z` tag and release. Every commit since the previous
-   tag is listed in the release notes, and the zip is uploaded as an asset.
-4. Pull `main` afterwards to get the version-bump commit.
+3. The workflow tags the current `main` commit, creates the `vX.Y.Z` release,
+   lists every commit since the previous tag, and uploads the zip. No commit is
+   pushed to `main`, so no pull is needed afterwards.
+4. If `HEAD` already has a tag, the workflow prints "nothing to release" and
+   exits successfully.
+
+The first release uses the version in `addon.xml` (currently `0.1.0`). After
+that, the latest tag is the source of truth; `addon.xml` is only the fallback
+for a fresh repository. The zip's manifest is patched to the release version
+during the build.
 
 The same steps work locally:
 
@@ -189,9 +197,8 @@ python3 tools/release.py --dry-run
 GITHUB_TOKEN=... python3 tools/release.py
 ```
 
-To redo a release, run the workflow with `overwrite=true`. It does not bump the
-version; it deletes the existing tag and release for the current `addon.xml`
-version and recreates them.
+To redo a release, run the workflow with `overwrite=true`. It reuses the tag at
+`HEAD` and replaces its release and asset.
 
 ## Notes
 
