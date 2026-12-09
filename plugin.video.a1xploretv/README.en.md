@@ -8,7 +8,8 @@ logs in to A1, generates an M3U playlist and an XMLTV guide, lets **PVR IPTV
 Simple Client** import them, and resolves each live or catch-up stream through
 Kodi's `inputstream.adaptive` with Widevine DRM.
 
-> This is not an official A1 add-on. All content rights remain with A1 Bulgaria.
+> This is not an official A1 add-on. It is developed with AI assistance. All
+> content rights remain with A1 Bulgaria.
 
 ## Contents
 

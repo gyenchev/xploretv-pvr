@@ -2,10 +2,10 @@
 
 # A1 Xplore TV for Kodi PVR
 
-> **Not an official A1 add-on.** This is an unofficial, community project. All
-> content, channel and programme rights remain with A1 Bulgaria. The add-on does
-> not provide or redistribute content; you need your own A1 Xplore TV
-> subscription.
+> **Not an official A1 add-on.** This is an unofficial project, developed with
+> AI assistance. All content, channel and programme rights remain with A1
+> Bulgaria. The add-on does not provide or redistribute content; you need your
+> own A1 Xplore TV subscription.
 
 Unofficial Kodi add-on that turns an **A1 Xplore TV** subscription into a normal
 PVR source through **PVR IPTV Simple Client**.
