@@ -164,6 +164,7 @@ paths. Useful values:
 | **Generate playlist & EPG now** | Logs in, fetches channels and EPG, writes `playlist.m3u` and `epg.xml`, and optionally configures IPTV Simple. Shows progress and a summary. |
 | **Configure IPTV Simple Client** | Writes the IPTV Simple instance settings to point at the generated files. Does not download anything from A1. |
 | **Show account / device status** | Shows device, user, profile, session, last generation and file paths. |
+| **Recreate session** | Drops the cached session token, logs in again and re-registers the device if A1 no longer knows it. Use it after the session was invalidated or the device was removed in the A1 app. |
 | **Open settings** | Opens the add-on settings dialog. |
 
 Generation can take a while with the full lineup and 7 days of EPG. A progress
