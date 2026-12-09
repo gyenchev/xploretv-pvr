@@ -37,7 +37,8 @@ The easiest way is to add the repository as a source in File manager:
    `repository.gyenchev.zip`**.
 4. Open **Add-ons → Install from repository → Gyenchev Repository →
    Video add-ons** and install **A1 Xplore TV PVR**. Updates arrive through this
-   repository.
+   repository, which keeps the last five releases so **Versions** in the add-on
+   information dialog can install older ones.
 
 You can also download [`repository.gyenchev.zip`](https://gyenchev.github.io/repo/repository.gyenchev.zip)
 and install it with **Add-ons → Install from zip file**.

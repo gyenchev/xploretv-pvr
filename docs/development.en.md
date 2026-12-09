@@ -125,15 +125,19 @@ Kodi expects for **Install from zip file**.
 
 Builds the Kodi repository that is served from
 `https://gyenchev.github.io/repo/`: `addons.xml`, `addons.xml.md5`, the
-versioned add-on zips and a landing page. The plugin version defaults to the
-`v*` tag at HEAD, falling back to `addon.xml` when HEAD is untagged. The
-repository add-on has its own version in `repository.gyenchev/addon.xml`.
+versioned add-on zips and a landing page. It serves the last five `v*` releases
+so Kodi's **Versions** dialog can install older builds. The tag at HEAD is built
+from the working tree, older releases are exported from their tags; an untagged
+HEAD keeps serving the latest release instead of the possibly stale `addon.xml`
+version. The repository add-on has its own version in
+`repository.gyenchev/addon.xml`.
 
 ```bash
 python3 tools/repo.py
 # site      .../build/pages
-# plugin    plugin.video.a1xploretv 0.1.0 (24 files)
-# repo      repository.gyenchev 1.0.0 (2 files)
+# plugin    plugin.video.a1xploretv 0.1.2 (74 files)
+# versions  0.1.2, 0.1.1, 0.1.0
+# repo      repository.gyenchev 1.0.0 (3 files)
 ```
 
 `build/pages` is the site tree. The **Kodi repository** workflow publishes it
@@ -141,6 +145,11 @@ to the `gyenchev.github.io` user site over an SSH deploy key stored as the
 `USER_SITE_DEPLOY_KEY` secret, so users install from
 `https://gyenchev.github.io/repo/`. Override the version or output directory
 with `--version` and `--output-dir`.
+
+Kodi rechecks a repository index every 24 hours by default. GitHub Pages cannot
+send the `X-Kodi-Recheck-After` header that shortens this, so a new release is
+picked up at the client's next scheduled check, or immediately with **Check for
+updates** in the add-on manager.
 
 ### `tools/release.py`
 
