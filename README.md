@@ -99,6 +99,7 @@ Do not commit credentials, session tokens or device state.
 
 ## License
 
-No copyright is claimed. This is AI-assisted work provided as-is, without
-warranty. A1 Xplore TV content, logos and trademarks remain the property of
-A1 Bulgaria.
+Licensed under the **GNU General Public License v3.0 or later**. See
+[LICENSE](LICENSE).
+
+A1 Xplore TV content, logos and trademarks remain the property of A1 Bulgaria.
