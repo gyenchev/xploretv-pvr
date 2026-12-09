@@ -1,64 +1,67 @@
-# A1 Xplore TV PVR for Kodi
+> [Български](README.md) · [English](README.en.md)
 
-Unofficial Kodi add-on that turns an **A1 Xplore TV** subscription into a normal
-Kodi PVR source.
+# A1 Xplore TV PVR за Kodi
 
-It does **not** replace Kodi's player and it does **not** re-encode anything. It
-logs in to A1, generates an M3U playlist and an XMLTV guide, lets **PVR IPTV
-Simple Client** import them, and resolves each live or catch-up stream through
-Kodi's `inputstream.adaptive` with Widevine DRM.
+Неофициална добавка за Kodi, която превръща абонамент за **A1 Xplore TV** в
+обикновен PVR източник на Kodi.
 
-> This is not an official A1 add-on. All content rights remain with A1 Bulgaria.
+Тя **не** заменя плейъра на Kodi и **не** прекодира нищо. Влиза в A1, генерира
+M3U плейлист и XMLTV електронна програма, позволява на **PVR IPTV Simple Client** да ги
+импортира и разрешава всеки поток — на живо или от архив — чрез
+`inputstream.adaptive` на Kodi с Widevine DRM.
 
-## Contents
+> Това не е официална добавка на A1. Всички права върху съдържанието остават за A1 България.
 
-1. [What it does](#what-it-does)
-2. [How it works](#how-it-works)
-3. [Requirements](#requirements)
-4. [Installation](#installation)
-5. [First run and device registration](#first-run-and-device-registration)
-6. [The add-on menu](#the-add-on-menu)
-7. [Settings reference](#settings-reference)
-8. [Generated files](#generated-files)
-9. [Playlist and EPG format](#playlist-and-epg-format)
-10. [Channel grouping](#channel-grouping)
-11. [Playback behaviour](#playback-behaviour)
-12. [IPTV Simple Client configuration](#iptv-simple-client-configuration)
-13. [Background service](#background-service)
-14. [Logs and troubleshooting](#logs-and-troubleshooting)
-15. [Known limitations](#known-limitations)
-16. [Development](#development)
+## Съдържание
 
-## What it does
+1. [Какво прави](#какво-прави)
+2. [Как работи](#как-работи)
+3. [Изисквания](#изисквания)
+4. [Инсталиране](#инсталиране)
+5. [Първо стартиране и регистрация на устройство](#първо-стартиране-и-регистрация-на-устройство)
+6. [Менюто на добавката](#менюто-на-добавката)
+7. [Справочник с настройки](#справочник-с-настройки)
+8. [Генерирани файлове](#генерирани-файлове)
+9. [Формат на плейлиста и EPG](#формат-на-плейлиста-и-epg)
+10. [Групиране на канали](#групиране-на-канали)
+11. [Поведение при възпроизвеждане](#поведение-при-възпроизвеждане)
+12. [Конфигурация на IPTV Simple Client](#конфигурация-на-iptv-simple-client)
+13. [Фонова услуга](#фонова-услуга)
+14. [Логове и отстраняване на проблеми](#логове-и-отстраняване-на-проблеми)
+15. [Известни ограничения](#известни-ограничения)
+16. [Разработка](#разработка)
 
-- Logs in with an A1 username and password.
-- Registers (once) a dedicated device in the A1 household.
-- Downloads the channel list, channel logos and up to 7 days of EPG.
-- Writes a local `playlist.m3u` and `epg.xml`.
-- Configures PVR IPTV Simple Client to read those files.
-- Provides live TV, channel logos, channel numbers and PVR channel groups.
-- Provides EPG catch-up for past programmes (about 7 days).
-- Keeps the A1 playback session alive while Kodi is playing.
-- Refreshes playlist and EPG in the background.
+## Какво прави
 
-It deliberately does **not** implement VOD, cloud recordings, reminders,
-favourites, continue-watching or any other A1 feature. It is a TV/PVR bridge.
+- Влиза с потребителско име и парола за A1.
+- Регистрира (еднократно) отделно устройство в домакинството на A1.
+- Изтегля списъка с канали, логата на каналите и до 7 дни електронна програма (EPG).
+- Записва локални `playlist.m3u` и `epg.xml`.
+- Конфигурира PVR IPTV Simple Client да чете тези файлове.
+- Осигурява телевизия на живо, лога на канали, номера на канали и PVR групи от канали.
+- Осигурява архив в електронната програма за минали предавания (около 7 дни).
+- Поддържа сесията за възпроизвеждане на A1 активна, докато Kodi възпроизвежда.
+- Обновява плейлиста и електронната програма на заден план.
 
-## How it works
+Съзнателно **не** реализира VOD, облачни записи, напомняния, любими,
+продължаване на гледането или други функции на A1. Това е мост между
+телевизия и PVR.
+
+## Как работи
 
 ```
 A1 Xplore TV API
-      │  login, channel list, EPG, playback session
+      │  вход, списък с канали, EPG, сесия за възпроизвеждане
       ▼
 plugin.video.a1xploretv
-      │  writes
+      │  записва
       ├──────────────► playlist.m3u ──────┐
       ├──────────────► epg.xml ───────────┤
       │                                   ▼
       │                        PVR IPTV Simple Client
       │                                   │
       │                                   ▼
-      │                              Kodi PVR / Guide
+      │                              Kodi PVR / програма
       │
       └── plugin://plugin.video.a1xploretv/play?...
                 │
@@ -66,481 +69,500 @@ plugin.video.a1xploretv
         inputstream.adaptive + Widevine
                 │
                 ▼
-           A1 DASH stream
+           A1 DASH поток
 ```
 
-- Every channel in the M3U points at a `plugin://` URL, not at a raw A1 stream.
-- When Kodi starts a channel or a catch-up programme, the add-on asks A1 for a
-  fresh playback session and returns the DASH manifest URL to Kodi.
-- `inputstream.adaptive` parses the manifest, obtains the Widevine licence and
-  plays the stream.
-- Catch-up works because every EPG programme carries a `catchup-id`; IPTV
-  Simple substitutes it into the `catchup-source` template.
+- Всеки канал в M3U сочи към `plugin://` URL, а не към суров поток на A1.
+- Когато Kodi стартира канал или предаване от архив, добавката иска от A1
+  нова сесия за възпроизвеждане и връща на Kodi URL на DASH манифеста.
+- `inputstream.adaptive` анализира манифеста, получава лиценза за Widevine и
+  възпроизвежда потока.
+- Архивът работи, защото всяко предаване в електронната програма носи `catchup-id`; IPTV
+  Simple го замества в шаблона `catchup-source`.
 
-This design keeps A1 credentials and session tokens inside the add-on and keeps
-the PVR database free of expiring stream URLs.
+Тази архитектура пази идентификационните данни и токените за сесия на A1 вътре
+в добавката и оставя PVR базата данни без изтичащи URL адреси на потоци.
 
-## Requirements
+## Изисквания
 
-| Component | Notes |
+| Компонент | Забележки |
 |---|---|
-| Kodi 21 (Omega) | Developed and tested on Kodi 21.3, macOS arm64 |
-| `pvr.iptvsimple` | Must match the Kodi version and CPU architecture |
-| `inputstream.adaptive` | Must match the Kodi version and CPU architecture |
-| `script.module.inputstreamhelper` | Used for Widevine when no local CDM is found |
-| `script.module.requests` | Used by the add-on |
-| Widevine CDM | Installed by inputstreamhelper, or copied manually |
-| A1 Xplore TV account | TV subscription required |
+| Kodi 21 (Omega) | Разработена и тествана на Kodi 21.3, macOS arm64 |
+| `pvr.iptvsimple` | Трябва да съответства на версията на Kodi и архитектурата на процесора |
+| `inputstream.adaptive` | Трябва да съответства на версията на Kodi и архитектурата на процесора |
+| `script.module.inputstreamhelper` | Използва се за Widevine, когато не е намерен локален CDM |
+| `script.module.requests` | Използва се от добавката |
+| Widevine CDM | Инсталира се от inputstreamhelper или се копира ръчно |
+| Акаунт в A1 Xplore TV | Необходим е телевизионен абонамент |
 
-A1 streams are Widevine-protected DASH. Without a working Widevine CDM the
-channels and EPG will appear in Kodi, but playback will fail.
+Потоците на A1 са DASH, защитени с Widevine. Без работещ Widevine CDM каналите
+и електронната програма ще се появят в Kodi, но възпроизвеждането ще се провали.
 
-## Installation
+## Инсталиране
 
-The easiest route is the Kodi repository:
+Най-лесният начин е хранилището за Kodi:
 
-1. Download [`repository.a1xploretv.zip`](https://gyenchev.github.io/repo/repository.a1xploretv.zip).
-2. In Kodi: **Add-ons → Install from zip file** and select the file.
-3. Open **Add-ons → Install from repository → A1 Xplore TV Repository →
-   Video add-ons** and install **A1 Xplore TV PVR**.
-4. Open the add-on settings and enter the A1 username and password.
-5. Make sure **PVR IPTV Simple Client** is installed
-   (**Add-ons → Install from repository → PVR clients**).
-6. Run the add-on and choose **Generate playlist & EPG now**.
-7. Choose **Configure IPTV Simple Client**. The add-on creates a dedicated
-   `A1 Xplore TV` instance, enables PVR IPTV Simple Client and reloads it.
-8. Restart Kodi only if the channels or the guide do not appear.
+1. Изтеглете [`repository.a1xploretv.zip`](https://gyenchev.github.io/repo/repository.a1xploretv.zip).
+2. В Kodi: **Добавки → Инсталиране от zip файл** и изберете файла.
+3. Отворете **Добавки → Инсталиране от хранилище → A1 Xplore TV Repository →
+   Видео добавки** и инсталирайте **A1 Xplore TV PVR**.
+4. Отворете настройките на добавката и въведете потребителското име и паролата за A1.
+5. Уверете се, че **PVR IPTV Simple Client** е инсталиран
+   (**Добавки → Инсталиране от хранилище → PVR клиенти**).
+6. Стартирайте добавката и изберете **Generate playlist & EPG now**.
+7. Изберете **Configure IPTV Simple Client**. Добавката създава отделен
+   инстанция `A1 Xplore TV`, включва PVR IPTV Simple Client и го презарежда.
+8. Рестартирайте Kodi само ако каналите или програмата не се появят.
 
-To install from a release zip instead, build the archive with
-`python3 tools/package.py` (or zip the `plugin.video.a1xploretv` folder
-manually; the zip must contain that folder at its root) and use **Add-ons →
-Install from zip file**.
+За инсталиране от release zip вместо това изградете архива с
+`python3 tools/package.py` (или архивирайте папката `plugin.video.a1xploretv`
+ръчно; zip файлът трябва да съдържа тази папка в корена си) и използвайте
+**Добавки → Инсталиране от zip файл**.
 
-The add-on registers one device on first use. The same device is reused on
-later runs.
+Добавката регистрира едно устройство при първото използване. Същото устройство
+се използва отново при следващите стартирания.
 
-## First run and device registration
+## Първо стартиране и регистрация на устройство
 
-On the first successful login the add-on:
+При първия успешен вход добавката:
 
-1. asks A1 to create a device with the configured `device_name`;
-2. if `device_name` is empty, uses `KodiPVR (<hostname>)`, falling back to
-   `KodiPVR (<IP address>)` when no hostname is available;
-3. stores the returned device ID in `state.json`;
-4. logs in with that device ID.
+1. иска от A1 да създаде устройство с конфигурираното `device_name`;
+2. ако `device_name` е празно, използва `KodiPVR (<hostname>)`, а когато няма
+   име на хост — `KodiPVR (<IP address>)`;
+3. записва върнатия ID на устройството в `state.json`;
+4. влиза с този ID на устройството.
 
-`device_type` is sent only during registration. It defaults to `LINUX` and does
-not need to be changed. Changing `device_name` or `device_type` later has no
-effect on the already-registered device.
+`device_type` се изпраща само при регистрация. По подразбиране е `LINUX` и не
+е нужно да се променя. Промяна на `device_name` или `device_type` по-късно не
+влияе на вече регистрираното устройство.
 
-A1 limits the number of devices per household. Do not
-delete the Kodi device in A1 unless you intend to register a new one. If the
-device is removed, Kodi will register a new device on the next run and may hit
-the device limit.
+A1 ограничава броя устройства за едно домакинство. Не изтривайте устройството
+на Kodi в A1, освен ако не възнамерявате да регистрирате ново. Ако устройството
+бъде премахнато, Kodi ще регистрира ново при следващото стартиране и може да
+достигне лимита за устройства.
 
-The **Show account / device status** menu shows the current device, user,
-profile, channel list, session expiry, last generation time and generated file
-paths. Useful values:
+Менюто **Show account / device status** показва текущото
+устройство, потребител, профил, списък с канали, изтичане на сесията, време на
+последното генериране и пътищата до генерираните файлове. Полезни стойности:
 
-- `Device` — the A1 device ID used by this add-on.
-- `User` / `Profile` — the A1 household and profile.
-- `Channel list` — the A1 channel list ID.
-- `Session expires` — when the current A1 session token expires.
-- `Last generated` — last successful M3U/EPG refresh.
-- `Channels` / `Programmes` — counts from the last generation.
+- `Device` — ID на устройството в A1, използван от тази добавка.
+- `User` / `Profile` — домакинството и профилът в A1.
+- `Channel list` — ID на списъка с канали в A1.
+- `Session expires` — кога изтича текущият токен за сесия в A1.
+- `Last generated` — последното успешно обновяване на M3U/EPG.
+- `Channels` / `Programmes` — бройки от последното генериране.
 
-## The add-on menu
+## Менюто на добавката
 
-| Menu item | What it does |
+| Елемент от менюто | Какво прави |
 |---|---|
-| **Generate playlist & EPG now** | Logs in, fetches channels and EPG, writes `playlist.m3u` and `epg.xml`, and optionally configures IPTV Simple. Shows progress and a summary. |
-| **Configure IPTV Simple Client** | Writes the IPTV Simple instance settings to point at the generated files. Does not download anything from A1. |
-| **Show account / device status** | Shows device, user, profile, session, last generation and file paths. |
-| **Open settings** | Opens the add-on settings dialog. |
+| **Generate playlist & EPG now** | Влиза, изтегля канали и EPG, записва `playlist.m3u` и `epg.xml` и по желание конфигурира IPTV Simple. Показва прогрес и обобщение. |
+| **Configure IPTV Simple Client** | Записва настройките на инстанцията IPTV Simple така, че да сочат към генерираните файлове. Не изтегля нищо от A1. |
+| **Show account / device status** | Показва устройство, потребител, профил, сесия, последно генериране и пътища до файловете. |
+| **Open settings** | Отваря диалога с настройки на добавката. |
 
-Generation can take a while with the full lineup and 7 days of EPG. A progress
-dialog is shown. Do not start playback while generating; the background service
-also skips generation while the player is active.
+Генерирането може да отнеме време при пълния набор канали и 7 дни EPG. Показва
+се диалог за прогрес. Не стартирайте възпроизвеждане по време на генериране;
+фоновата услуга също пропуска генериране, докато плейърът е активен.
 
-## Settings reference
+## Справочник с настройки
 
-### Account
+### Акаунт
 
-| Setting | Default | What it does |
+| Настройка | По подразбиране | Какво прави |
 |---|---|---|
-| `username` | empty | A1 account e-mail. Used for login. |
-| `password` | empty | A1 account password. Stored by Kodi in the add-on settings. |
-| `device_name` | empty | Name shown for this device in A1 device management. Empty uses `KodiPVR (<hostname>)`, or `KodiPVR (<IP address>)` when no hostname is available. Only used when a new device is registered. |
-| `device_type` | `LINUX` | Device type sent during registration. Only used once. Leave it as `LINUX` unless you know that another type is required. |
-| `account_info` | read-only | Device/profile status text. Not editable. |
+| `username` | празно | Имейл на акаунта в A1. Използва се за вход. |
+| `password` | празно | Парола на акаунта в A1. Съхранява се от Kodi в настройките на добавката. |
+| `device_name` | празно | Име, което се показва за това устройство в управлението на устройства на A1. При празна стойност се използва `KodiPVR (<hostname>)` или `KodiPVR (<IP address>)`, когато няма име на хост. Използва се само при регистриране на ново устройство. |
+| `device_type` | `LINUX` | Тип устройство, изпращан при регистрация. Използва се само веднъж. Оставете `LINUX`, освен ако не знаете, че е необходим друг тип. |
+| `account_info` | само за четене | Текст за състоянието на устройството/профила. Не се редактира. |
 
-### Playlist & EPG
+### Плейлист и EPG
 
-| Setting | Default | What it does |
+| Настройка | По подразбиране | Какво прави |
 |---|---|---|
-| `auto_generate` | on | Allow the background service to regenerate playlist and EPG automatically. If off, only the menu item generates files. |
-| `refresh_hours` | `12` | Minimum hours between automatic refreshes. The service checks every 30 seconds but only regenerates when this interval has passed. |
-| `epg_past_days` | `7` | How many days of past EPG to request and write. This is the main catch-up window. Maximum 7. |
-| `epg_future_days` | `2` | How many days of future EPG to request and write. Maximum 2. |
-| `catchup_days` | `7` | Catch-up window advertised in the M3U and written to IPTV Simple. Should not exceed `epg_past_days`. |
-| `logo_white` | on | Request white channel logos, which are visible on Kodi's dark skins. Off requests A1's black logos, which suit light skins. |
-| `include_unsubscribed` | off | Include channels that A1 marks as not subscribed / unsupported. Off by default. Enabling it may add channels that cannot be played and increases EPG traffic. |
-| `include_radio` | off | Include A1 radio channels when A1 returns any. Off by default. |
-| `allow_adult` | off | Include adult-rated channels and programmes. Off by default. When off, channels with `parentalRating.adult` and programmes with an adult rating are filtered out. |
-| `channel_filter` | empty | Comma-separated A1 channel IDs to include, for example `231,154,165`. Empty means all allowed channels. Useful for testing and for keeping the add-on to one channel while debugging. |
-| `group_title` | `A1 Xplore TV` | Fallback PVR group name when grouping is disabled or no group can be chosen. |
-| `group_by_genre` | on | Put channels into PVR groups based on their EPG content. Off means every channel uses `group_title`. |
-| `group_broad` | on | Collapse A1's many fine-grained genres into broad groups: Общи, Новини, Спорт, Филми, Детски, Музика, Документални, Забавление. Off uses the raw A1 genre names. |
-| `group_min_share` | `35` | In broad mode, the minimum percentage of a channel's past-week airtime that the leading group must have. Below it the channel goes to `Общи`. Range 0–100. |
-| `request_delay_ms` | `100` | Delay in milliseconds between per-channel EPG requests. Raise it if A1 starts throttling; lower it to generate faster. The add-on already fetches one request per channel per EPG window, not one per programme. |
+| `auto_generate` | включено | Разрешава на фоновата услуга да генерира плейлиста и EPG автоматично. Ако е изключено, файлове се генерират само чрез елемента от менюто. |
+| `refresh_hours` | `12` | Минимален брой часове между автоматичните обновявания. Услугата проверява на всеки 30 секунди, но генерира отново само след като този интервал е изтекъл. |
+| `epg_past_days` | `7` | За колко дни назад да се заявява и записва електронна програма. Това е основният прозорец за архив. Максимум 7. |
+| `epg_future_days` | `2` | За колко дни напред да се заявява и записва електронна програма. Максимум 2. |
+| `catchup_days` | `7` | Прозорец за архив, обявен в M3U и записан в IPTV Simple. Не трябва да надвишава `epg_past_days`. |
+| `logo_white` | включено | Заявява бели лога на каналите, които се виждат на тъмните теми на Kodi. Изключено заявява черните лога на A1, подходящи за светли теми. |
+| `include_unsubscribed` | изключено | Включва канали, които A1 маркира като неабонирани / неподдържани. По подразбиране е изключено. Включването може да добави канали, които не могат да се възпроизведат, и увеличава трафика на EPG. |
+| `include_radio` | изключено | Включва радиоканали на A1, когато A1 върне такива. По подразбиране е изключено. |
+| `allow_adult` | изключено | Включва канали и предавания с оценка за възрастни. По подразбиране е изключено. Когато е изключено, каналите с `parentalRating.adult` и предаванията с оценка за възрастни се филтрират. |
+| `channel_filter` | празно | Разделени със запетая ID на канали в A1 за включване, например `231,154,165`. Празно означава всички разрешени канали. Полезно за тестване и за ограничаване на добавката до един канал при отстраняване на проблеми. |
+| `group_title` | `A1 Xplore TV` | Име на PVR група по подразбиране, когато групирането е изключено или не може да се избере група. |
+| `group_by_genre` | включено | Разпределя каналите в PVR групи въз основа на съдържанието на EPG. Изключено означава, че всеки канал използва `group_title`. |
+| `group_broad` | включено | Обединява многото фини жанрове на A1 в широки групи: Общи, Новини, Спорт, Филми, Детски, Музика, Документални, Забавление. Изключено използва суровите имена на жанрове от A1. |
+| `group_min_share` | `35` | В широк режим — минималният процент от ефирното време на канала през последната седмица, който водещата група трябва да има. Под този праг каналът отива в `Общи`. Диапазон 0–100. |
+| `request_delay_ms` | `100` | Забавяне в милисекунди между заявките за EPG по канали. Увеличете го, ако A1 започне да ограничава; намалете го за по-бързо генериране. Добавката вече прави по една заявка на канал за всеки прозорец на EPG, а не по една на предаване. |
 
-### Playback
+### Възпроизвеждане
 
-| Setting | Default | What it does |
+| Настройка | По подразбиране | Какво прави |
 |---|---|---|
-| `max_bandwidth` | `0` | Maximum video bitrate in bit/s passed to `inputstream.adaptive`. `0` means automatic. Example: `5000000` caps playback at about 5 Mbit/s. |
-| `stop_previous_session` | on | Before starting a new stream, stop the add-on's previous A1 playback session. A1 allows only one concurrent playback session, so this avoids `0x02000704` errors. |
-| `heartbeat` | on | Send the A1 playback heartbeat while Kodi is playing. Off means the add-on only releases the session after playback stops; some accounts may end the stream earlier. |
-| `catchup_trim_preroll` | on | Start catch-up playback at the programme start instead of at the beginning of A1's recording. On makes consecutive catch-up programmes join seamlessly. Off starts at A1's recording start, which is usually 5 minutes before the programme. |
+| `max_bandwidth` | `0` | Максимален видео битрейт в bit/s, подаван към `inputstream.adaptive`. `0` означава автоматично. Пример: `5000000` ограничава възпроизвеждането на около 5 Mbit/s. |
+| `stop_previous_session` | включено | Преди стартиране на нов поток спира предишната сесия за възпроизвеждане на добавката в A1. A1 позволява само една едновременна сесия за възпроизвеждане, така че това избягва грешки `0x02000704`. |
+| `heartbeat` | включено | Изпраща сърдечния сигнал за възпроизвеждане към A1, докато Kodi възпроизвежда. Изключено означава, че добавката освобождава сесията само след спиране на възпроизвеждането; при някои акаунти потокът може да приключи по-рано. |
+| `catchup_trim_preroll` | включено | Стартира възпроизвеждането от архив от началото на предаването, а не от началото на записа на A1. Включено прави последователните предавания от архив да се свързват без прекъсване. Изключено започва от началото на записа на A1, който обикновено е 5 минути преди предаването. |
 
 ### IPTV Simple Client
 
-| Setting | Default | What it does |
+| Настройка | По подразбиране | Какво прави |
 |---|---|---|
-| `auto_configure_iptvsimple` | on | Automatically create/update the dedicated `A1 Xplore TV` IPTV Simple instance after every generation. If off, use the **Configure IPTV Simple Client** menu item. |
-| `m3u_path_display` | read-only | Path of the generated M3U file. |
-| `epg_path_display` | read-only | Path of the generated XMLTV file. |
+| `auto_configure_iptvsimple` | включено | Автоматично създава/обновява отделната инстанция `A1 Xplore TV` на IPTV Simple след всяко генериране. Ако е изключено, използвайте елемента от менюто **Configure IPTV Simple Client**. |
+| `m3u_path_display` | само за четене | Път до генерирания M3U файл. |
+| `epg_path_display` | само за четене | Път до генерирания XMLTV файл. |
 
-## Generated files
+## Генерирани файлове
 
-Everything is stored in the add-on profile:
+Всичко се съхранява в профила на добавката:
 
-| Platform | Directory |
+| Платформа | Директория |
 |---|---|
 | macOS | `~/Library/Application Support/Kodi/userdata/addon_data/plugin.video.a1xploretv/` |
 | Linux | `~/.kodi/userdata/addon_data/plugin.video.a1xploretv/` |
 | Windows | `%APPDATA%\Kodi\userdata\addon_data\plugin.video.a1xploretv\` |
 
-| File | Purpose |
+| Файл | Предназначение |
 |---|---|
-| `playlist.m3u` | Channel list, logos, channel numbers, groups and catch-up templates. |
-| `epg.xml` | XMLTV guide with channel names, icons and programme metadata. |
-| `state.json` | Device ID, session token, profile/channel-list IDs, playback session and generation counters. Contains sensitive session data. |
-| `generate.lock` | Prevents two generations from running at the same time. Stale locks older than one hour are removed automatically. |
+| `playlist.m3u` | Списък с канали, лога, номера на канали, групи и шаблони за архив. |
+| `epg.xml` | XMLTV електронна програма с имена на канали, икони и метаданни за предаванията. |
+| `state.json` | ID на устройство, токен за сесия, ID на профил/списък с канали, сесия за възпроизвеждане и броячи на генерирания. Съдържа чувствителни данни за сесията. |
+| `generate.lock` | Предотвратява едновременно изпълнение на две генерирания. Остарели заключвания, по-стари от един час, се премахват автоматично. |
 
-The add-on creates its own IPTV Simple instance named `A1 Xplore TV`, usually
-`userdata/addon_data/pvr.iptvsimple/instance-settings-<n>.xml`. Existing
-instances are left untouched, so another provider's playlist keeps working. An
-existing A1 instance file is backed up as `.a1.bak` before it is updated.
+Добавката създава собствена инстанция на IPTV Simple с име `A1 Xplore TV`,
+обикновено `userdata/addon_data/pvr.iptvsimple/instance-settings-<n>.xml`.
+Съществуващите инстанции остават непроменени, така че плейлистът на друг
+доставчик продължава да работи. Съществуващ файл на инстанция на A1 се
+архивира като `.a1.bak`, преди да бъде обновен.
 
-## Playlist and EPG format
+## Формат на плейлиста и EPG
 
-The M3U is standard extended M3U:
+M3U е стандартен разширен M3U:
 
-- `tvg-id` is `a1-<A1 channel id>`, for example `a1-231`.
-- `tvg-chno` is A1's default channel number.
-- `tvg-name` and the display name are the A1 channel titles.
-- `tvg-logo` is the A1 logo URL.
-- `group-title` is the computed PVR group.
-- `catchup="vod"`, `catchup-source` and `catchup-days` are written only for
-  channels where A1 reports catch-up for at least one programme.
-- Radio channels, when enabled, carry `radio="true"`.
+- `tvg-id` е `a1-<A1 channel id>`, например `a1-231`.
+- `tvg-chno` е номерът на канала по подразбиране в A1.
+- `tvg-name` и показваното име са заглавията на каналите от A1.
+- `tvg-logo` е URL на логото от A1.
+- `group-title` е изчислената PVR група.
+- `catchup="vod"`, `catchup-source` и `catchup-days` се записват само за
+  канали, за които A1 отчита архив за поне едно предаване.
+- Радиоканалите, когато са включени, носят `radio="true"`.
 
-The catch-up source template is:
+Шаблонът за източник на архив е:
 
 ```text
 plugin://plugin.video.a1xploretv/play?event_id={catchup-id}
 ```
 
-Every XMLTV programme that A1 marks as catch-up capable gets a `catchup-id`
-attribute with the A1 event ID. IPTV Simple substitutes it into the template
-when the user plays a past programme from the guide.
+Всяко предаване в XMLTV, което A1 маркира като поддържащо архив, получава
+атрибут `catchup-id` с ID на събитието в A1. IPTV Simple го замества в шаблона,
+когато потребителят пусне минало предаване от електронната програма.
 
-Channels where no programme is catch-up capable (for example DM Sat) get no
-catch-up attributes in the M3U and no `catchup-id` in the XMLTV. IPTV Simple
-then stops offering old programmes that A1 would refuse to play.
+Каналите, за които никое предаване не поддържа архив (например DM Sat), не
+получават атрибути за архив в M3U и нямат `catchup-id` в XMLTV. Така IPTV
+Simple спира да предлага стари предавания, които A1 би отказал да възпроизведе.
 
-XMLTV times are written in UTC with an explicit `+0000` offset. Channel icons
-come from A1. Programme entries include title, sub-title, description, genre,
-icon, episode/season, year, rating, directors and actors when A1 provides them.
+Времената в XMLTV се записват в UTC с явно указано отклонение `+0000`. Иконите
+на каналите идват от A1. Записите за предавания включват заглавие, подзаглавие,
+описание, жанр, икона, епизод/сезон, година, рейтинг, режисьори и актьори,
+когато A1 ги предоставя.
 
-## Channel grouping
+## Групиране на канали
 
-A1 does not expose a channel category. The add-on derives groups from the last
-week of EPG airtime:
+A1 не предоставя категория за каналите. Добавката извежда групи от ефирното
+време в EPG за последната седмица:
 
-1. Map each programme genre to a broad bucket.
-2. Sum programme **duration**, not the number of programmes. A 3-hour documentary
-   block counts more than several short news bulletins.
-3. Ignore advertising, teleshopping and sales-programme genres.
-4. If the leading bucket has at least `group_min_share` percent of the channel's
-   airtime, use it. Otherwise use `Общи` (General).
-5. Apply a small override table for known general-interest, kids, music and
-   motorsport channels whose content mix would otherwise be misleading.
+1. Съпоставя жанра на всяко предаване с широка категория.
+2. Сумира **продължителността** на предаванията, а не броя им. Тричасов
+   документален блок тежи повече от няколко кратки новинарски емисии.
+3. Игнорира жанровете реклама, телепазаруване и продажбени предавания.
+4. Ако водещата категория има поне `group_min_share` процента от ефирното време
+   на канала, използва се тя. В противен случай се използва `Общи` (General).
+5. Прилага малка таблица с изключения за известни канали с общ интерес, детски,
+   музикални и моторспорт канали, чиято смесица от съдържание иначе би била
+   подвеждаща.
 
-Resulting groups:
+Получени групи:
 
 `Общи`, `Новини`, `Спорт`, `Филми`, `Детски`, `Музика`, `Документални`,
 `Забавление`.
 
-Adult channels are excluded before grouping and do not create a group.
+Каналите за възрастни се изключват преди групирането и не създават група.
 
-`tools/regroup.py` can rebuild `group-title` values from an existing `epg.xml`
-without calling A1. It uses the same algorithm as the add-on.
+`tools/regroup.py` може да преизгради стойностите на `group-title` от
+съществуващ `epg.xml`, без да вика A1. Използва същия алгоритъм като добавката.
 
-## Playback behaviour
+## Поведение при възпроизвеждане
 
-### Live TV
+### Телевизия на живо
 
-1. IPTV Simple calls
+1. IPTV Simple извиква
    `plugin://plugin.video.a1xploretv/play?channel_id=<id>`.
-2. The add-on stops its previous A1 session if `stop_previous_session` is on.
-3. It calls A1 `playChannel` and gets a Widevine DASH manifest URL.
-4. Kodi plays it with `inputstream.adaptive`.
-5. The background service sends the A1 heartbeat and releases the session when
-   playback stops.
+2. Добавката спира предишната си сесия в A1, ако `stop_previous_session` е включено.
+3. Извиква `playChannel` в A1 и получава URL на Widevine DASH манифест.
+4. Kodi го възпроизвежда с `inputstream.adaptive`.
+5. Фоновата услуга изпраща сърдечния сигнал към A1 и освобождава сесията, когато
+   възпроизвеждането спре.
 
-Live pause and rewind are limited by A1's DASH `timeShiftBufferDepth`, which is
-`PT1H0S` (about 59 usable minutes). This is a server-side limit. No add-on or
-Kodi setting can extend it. Use EPG catch-up for older programmes.
+Паузата и превъртането назад на живо са ограничени от `timeShiftBufferDepth` в
+DASH на A1, което е `PT1H0S` (около 59 използваеми минути). Това е ограничение
+от страна на сървъра. Никоя настройка на добавката или на Kodi не може да го
+разшири. За по-стари предавания използвайте архива от EPG.
 
-### Catch-up
+### Архив
 
-1. IPTV Simple calls
+1. IPTV Simple извиква
    `plugin://plugin.video.a1xploretv/play?event_id=<A1 event id>`.
-2. The add-on calls A1 `catchupEvent`.
-3. A1 returns a static, seekable DASH recording for that single programme.
-4. Kodi plays it with `inputstream.adaptive`; seeking inside the recording works.
+2. Добавката извиква `catchupEvent` в A1.
+3. A1 връща статичен запис в DASH с възможност за превъртане за това отделно
+   предаване.
+4. Kodi го възпроизвежда с `inputstream.adaptive`; превъртането в записа работи.
 
-A1 records each EPG event separately and pads the start by
-`startOverTVBeforeTime` (normally 5 minutes). With `catchup_trim_preroll` on,
-the add-on sets a Kodi resume point at the programme start, so:
+A1 записва всяко събитие в EPG отделно и добавя в началото
+`startOverTVBeforeTime` (обикновено 5 минути). С включено `catchup_trim_preroll`
+добавката задава точка за продължаване в Kodi в началото на предаването, така че:
 
-- selecting a programme starts at the programme, not 5 minutes early;
-- Kodi's **Play next programme automatically** can move from one catch-up
-  programme to the next without replaying the previous programme's tail;
-- the join is continuous to within one DASH segment (a fraction of a second).
+- изборът на предаване започва от предаването, а не 5 минути по-рано;
+- **Автоматично възпроизвеждане на следващото предаване** в Kodi може да
+  премине от едно предаване от архив към следващото, без да превъзпроизвежда
+  края на предишното;
+- свързването е непрекъснато с точност до един DASH сегмент (част от секундата).
 
-A1 bounds the recording with `streamStart` and `streamEnd`; `streamEnd` is
-normally the EPG event end. If a live programme overruns its EPG slot, the
-overrun would be part of the next event's recording, not the selected
-programme. A1 does not provide a single continuous channel timeline for
-catch-up.
+A1 ограничава записа с `streamStart` и `streamEnd`; `streamEnd` обикновено е
+краят на събитието в EPG. Ако предаване на живо надхвърли слота си в EPG,
+излишъкът ще бъде част от записа на следващото събитие, а не от избраното
+предаване. A1 не предоставя единна непрекъсната времева линия на канала за
+архив.
 
-Kodi's **PVR & Live TV → Playback → Play next programme automatically** setting
-controls whether Kodi starts the next EPG item when a catch-up recording ends.
+Настройката **PVR и телевизия на живо → Възпроизвеждане → Автоматично
+възпроизвеждане на следващото предаване** в Kodi определя дали Kodi да стартира
+следващия елемент от EPG, когато записът от архив приключи.
 
-### DRM and CDM
+### DRM и CDM
 
-The add-on sets the Widevine licence URL on the ListItem:
+Добавката задава URL на лиценза за Widevine в ListItem:
 
 - Kodi 21+: `inputstream.adaptive.drm_legacy`.
-- Older Kodi: `inputstream.adaptive.license_type` / `license_key`.
+- По-стари версии на Kodi: `inputstream.adaptive.license_type` / `license_key`.
 
-On macOS, if `special://home/cdm/libwidevinecdm.dylib` exists, the add-on skips
-the inputstreamhelper check. Otherwise it asks inputstreamhelper to check or
-install the CDM. The tested setup uses the arm64 Widevine CDM from Chrome.
+На macOS, ако `special://home/cdm/libwidevinecdm.dylib` съществува, добавката
+пропуска проверката на inputstreamhelper. В противен случай иска от
+inputstreamhelper да провери или инсталира CDM. Тестваната конфигурация използва
+arm64 Widevine CDM от Chrome.
 
-### Session handling
+### Работа със сесии
 
-- A1 allows one concurrent playback session.
-- Starting a new stream stops the add-on's own previous session.
-- If A1 still reports `0x02000704` (`errHhConcSessLimit`), the add-on stops its
-  recorded session and retries once.
-- If another device is playing, stop it in the A1 app or wait for it to finish.
-- Expired session tokens are refreshed automatically. Missing A1 devices trigger
-  a new registration.
+- A1 позволява една едновременна сесия за възпроизвеждане.
+- Стартирането на нов поток спира предишната сесия на самата добавка.
+- Ако A1 все още връща `0x02000704` (`errHhConcSessLimit`), добавката спира
+  записаната си сесия и опитва отново веднъж.
+- Ако друго устройство възпроизвежда, спрете го в приложението на A1 или
+  изчакайте да завърши.
+- Изтеклите токени за сесия се обновяват автоматично. Липсващите устройства в
+  A1 задействат нова регистрация.
 
-## IPTV Simple Client configuration
+## Конфигурация на IPTV Simple Client
 
-**Configure IPTV Simple Client** creates or updates the dedicated
-`A1 Xplore TV` instance and writes:
+**Configure IPTV Simple Client** създава или обновява отделната инстанция
+`A1 Xplore TV` и записва:
 
-- instance name `A1 Xplore TV`, enabled;
-- M3U and EPG as local files (`m3uPathType=0`, `epgPathType=0`);
-- M3U and EPG caching disabled;
-- channel numbering from A1 (`startNum=1`, `numberByOrder=false`);
-- logos read from the EPG where possible;
-- catch-up enabled, with the configured `catchup_days`;
-- catch-up only for finished programmes disabled;
-- IPTV Simple timeshift disabled (Kodi's ffmpegdirect timeshift cannot play
-  Widevine DASH; live seeking is handled by inputstream.adaptive);
-- media/VOD disabled;
-- EPG time shift `0` and time-shift override off.
+- име на инстанцията `A1 Xplore TV`, включен;
+- M3U и EPG като локални файлове (`m3uPathType=0`, `epgPathType=0`);
+- кеширането на M3U и EPG е изключено;
+- номерация на каналите от A1 (`startNum=1`, `numberByOrder=false`);
+- логата се четат от EPG, където е възможно;
+- архивът е включен с конфигурираното `catchup_days`;
+- архивът само за приключили предавания е изключен;
+- отложеното гледане (timeshift) на IPTV Simple е изключено (timeshift на ffmpegdirect в Kodi не може
+  да възпроизвежда Widevine DASH; превъртането на живо се обработва от
+  inputstream.adaptive);
+- медия/VOD е изключено;
+- времево отместване на EPG `0` и отмяната на времевото отместване е изключена.
 
-It also configures catch-up (`catchupEnabled=true`, `catchupDays` from the
-add-on setting, standard M3U `catchup-source` attributes) and deliberately
-disables IPTV Simple's own timeshift. Live pause/rewind comes from
-`inputstream.adaptive` and A1's one-hour DASH buffer; IPTV Simple timeshift uses
-ffmpegdirect, which cannot play Widevine DASH.
+Също така конфигурира архива (`catchupEnabled=true`, `catchupDays` от
+настройката на добавката, стандартни атрибути `catchup-source` в M3U) и
+умишлено изключва собственото отложено гледане (timeshift) на IPTV Simple. Паузата и превъртането
+назад на живо идват от `inputstream.adaptive` и едночасовия DASH буфер на A1;
+отложеното гледане (timeshift) на IPTV Simple използва ffmpegdirect, който не може да възпроизвежда
+Widevine DASH.
 
-The add-on enables PVR IPTV Simple Client and reloads it after writing the
-instance. A full Kodi restart is normally not required. If channels do not
-appear, restart Kodi once.
+Добавката включва PVR IPTV Simple Client и го презарежда, след като запише
+инстанцията. Обикновено не е необходим пълен рестарт на Kodi. Ако каналите не се
+появят, рестартирайте Kodi веднъж.
 
-## Background service
+## Фонова услуга
 
-`service.py` runs while Kodi runs.
+`service.py` работи, докато работи Kodi.
 
-- Every 30 seconds it checks whether a refresh is due.
-- A refresh runs only when `auto_generate` is on, credentials are set, no video
-  is playing and `refresh_hours` has passed since the last successful run.
-- A lock file prevents overlapping generations.
-- After generation it re-applies the IPTV Simple settings when
-  `auto_configure_iptvsimple` is on.
-- While playback is active it sends the A1 heartbeat at A1's requested interval.
-- After playback stops it waits about 90 seconds (to allow stream switching),
-  then releases the A1 session.
-- If three consecutive heartbeats fail, it releases the session.
-- When Kodi shuts down it stops the A1 playback session.
+- На всеки 30 секунди проверява дали е време за обновяване.
+- Обновяване се изпълнява само когато `auto_generate` е включено, има зададени
+  идентификационни данни, не се възпроизвежда видео и са изминали
+  `refresh_hours` от последното успешно изпълнение.
+- Заключващ файл предотвратява припокриващи се генерирания.
+- След генериране прилага отново настройките на IPTV Simple, когато
+  `auto_configure_iptvsimple` е включено.
+- Докато възпроизвеждането е активно, изпраща сърдечния сигнал към A1 на
+  интервала, който A1 изисква.
+- След спиране на възпроизвеждането изчаква около 90 секунди (за да позволи
+  превключване на потока) и след това освобождава сесията в A1.
+- Ако три последователни сърдечни сигнала се провалят, освобождава сесията.
+- При спиране на Kodi прекратява сесията за възпроизвеждане в A1.
 
-Generation and heartbeat calls are the only automatic A1 traffic. There is no
-per-programme polling.
+Генерирането и сърдечните сигнали са единственият автоматичен трафик към A1.
+Няма периодично запитване за всяко предаване.
 
-## Logs and troubleshooting
+## Логове и отстраняване на проблеми
 
-All add-on messages are prefixed with `[A1 PVR]` in `kodi.log`.
+Всички съобщения на добавката в `kodi.log` са с префикс `[A1 PVR]`.
 
-| Platform | Log file |
+| Платформа | Лог файл |
 |---|---|
 | macOS | `~/Library/Logs/kodi.log` |
 | Linux | `~/.kodi/temp/kodi.log` |
 | Windows | `%APPDATA%\Kodi\kodi.log` |
 
-### No channels appear
+### Не се появяват канали
 
-- Check the username and password in the add-on settings.
-- Run **Generate playlist & EPG now** and read the error dialog.
-- Check `channel_filter`; an unknown ID filters everything out.
-- Check `include_unsubscribed` if you expect unsubscribed channels.
-- Check `allow_adult` if you expect adult channels.
-- Make sure PVR IPTV Simple Client is installed. Auto-configure enables and
-  reloads it, but an existing `A1 Xplore TV` instance may need a Kodi restart.
-- If you also have another IPTV Simple instance, both will load. Disable the
-  other instance if you do not want its channels.
+- Проверете потребителското име и паролата в настройките на добавката.
+- Стартирайте **Generate playlist & EPG now** и прочетете диалога за грешка.
+- Проверете `channel_filter`; неизвестен ID филтрира всичко.
+- Проверете `include_unsubscribed`, ако очаквате неабонирани канали.
+- Проверете `allow_adult`, ако очаквате канали за възрастни.
+- Уверете се, че PVR IPTV Simple Client е инсталиран. Автоматичната конфигурация
+  го включва и презарежда, но съществуваща инстанция `A1 Xplore TV` може да се
+  нуждае от рестарт на Kodi.
+- Ако имате и друга инстанция на IPTV Simple, ще се заредят и двата. Изключете
+  другата инстанция, ако не искате неговите канали.
 
-### Channels appear but the guide is empty
+### Каналите се появяват, но програмата е празна
 
-- Run generation again.
-- Check that `epg.xml` exists at the path shown in the status dialog.
-- Run **Configure IPTV Simple Client** and restart Kodi.
-- Check the IPTV Simple log lines in `kodi.log` for
+- Стартирайте генерирането отново.
+- Проверете дали `epg.xml` съществува на пътя, показан в диалога за състояние.
+- Стартирайте **Configure IPTV Simple Client** и рестартирайте Kodi.
+- Проверете редовете на IPTV Simple в `kodi.log` за
   `LoadEpgEntries` / `LoadChannelEpgs`.
-- Very large guides take a few seconds to import.
+- Много големите електронни програми се импортират за няколко секунди.
 
-### Playback fails or shows a black screen
+### Възпроизвеждането се проваля или показва черен екран
 
-- Check that `inputstream.adaptive` is installed and matches your Kodi version
-  and CPU architecture.
-- Check the Widevine CDM. On macOS the expected path is
+- Проверете дали `inputstream.adaptive` е инсталиран и съответства на версията
+  на Kodi и архитектурата на процесора.
+- Проверете Widevine CDM. На macOS очакваният път е
   `~/Library/Application Support/Kodi/cdm/libwidevinecdm.dylib`.
-- Try `inputstreamhelper`'s own **Check inputstream** / **Install Widevine**
-  actions.
-- Look for `[A1 PVR] playback failed` and `inputstream.adaptive` errors in the
-  log.
+- Опитайте собствените действия на `inputstreamhelper` **Check inputstream**
+  / **Install Widevine**.
+- Търсете `[A1 PVR] playback failed` и грешки от `inputstream.adaptive` в лога.
 
-### `0x02000704` / concurrent session limit
+### `0x02000704` / ограничение на едновременните сесии
 
-Another A1 stream is already active. Stop playback in the A1 app or on the other
-device. The add-on stops its own previous session and retries once, but it
-cannot stop an unrelated device's session.
+Вече има активен друг поток на A1. Спрете възпроизвеждането в приложението на
+A1 или на другото устройство. Добавката спира предишната си сесия и опитва
+отново веднъж, но не може да спре сесия на несвързано устройство.
 
-### Device not found / registration errors
+### Устройството не е намерено / грешки при регистрация
 
-A1 may have removed the device, or the household may have reached its device
-limit. Check the device list in the A1 app. The add-on registers a new device
-automatically when A1 reports `errClDevNotFound` or `errHoushNotEnabled`.
+A1 може да е премахнал устройството или домакинството може да е достигнало
+лимита си за устройства. Проверете списъка с устройства в приложението на A1.
+Добавката регистрира ново устройство автоматично, когато A1 върне
+`errClDevNotFound` или `errHoushNotEnabled`.
 
-### Live rewind stops after about an hour
+### Превъртането назад на живо спира след около час
 
-That is A1's `timeShiftBufferDepth="PT1H0S"`, not a Kodi bug. Use catch-up from
-the EPG for older content.
+Това е `timeShiftBufferDepth="PT1H0S"` на A1, а не бъг в Kodi. Използвайте
+архива от EPG за по-старо съдържание.
 
-### Catch-up is not offered for a programme
+### Не се предлага архив за дадено предаване
 
-A1 marks catch-up per programme with `catchupTV` / `restartTV` entitlements. If
-A1 does not offer it, the add-on does not add a `catchup-id` and IPTV Simple
-cannot start it. Catch-up is typically available for about 7 days.
+A1 маркира архива за всяко предаване с права `catchupTV` / `restartTV`. Ако A1
+не го предлага, добавката не добавя `catchup-id` и IPTV Simple не може да го
+стартира. Архивът обикновено е наличен около 7 дни.
 
-If A1 reports no catch-up at all for a channel, the add-on also omits the
-channel-level catch-up attributes. Regenerate the playlist and guide after
-updating the add-on; channels such as DM Sat will then only offer live playback.
+Ако A1 не отчита никакъв архив за даден канал, добавката пропуска и атрибутите
+за архив на ниво канал. Генерирайте отново плейлиста и електронната програма след обновяване
+на добавката; тогава канали като DM Sat ще предлагат само възпроизвеждане на
+живо.
 
-### A catch-up programme jumps to the next recording
+### Предаване от архив прескача към следващия запис
 
-Kodi has reached the end of A1's recording for that event. This is normal. Enable
-`catchup_trim_preroll` to start each programme at its own start, and check
-Kodi's **Play next programme automatically** setting if you do not want the next
-EPG item to start.
+Kodi е стигнал до края на записа на A1 за това събитие. Това е нормално.
+Включете `catchup_trim_preroll`, за да започва всяко предаване от собственото си
+начало, и проверете настройката **Автоматично възпроизвеждане на следващото
+предаване** в Kodi, ако не искате следващият елемент от EPG да стартира.
 
-### `Radio` setting does nothing
+### Настройката `Radio` не прави нищо
 
-A1 may not return radio channels for every subscription. The setting is
-implemented and only adds channels when A1 provides them.
+A1 може да не връща радиоканали при всеки абонамент. Настройката е реализирана и
+добавя канали само когато A1 ги предоставя.
 
-## Known limitations
+## Известни ограничения
 
-- Live rewind is limited to A1's one-hour time-shift buffer.
-- Catch-up is limited to A1's catch-up window (about 7 days on the tested
-  week) and to programmes A1 marks as catch-up capable.
-- Catch-up is per EPG event. There is no continuous multi-day channel timeline.
-- A1 allows one concurrent playback session.
-- The add-on does not implement VOD, recordings, reminders, favourites or
-  continue-watching.
-- The tested setup is Kodi 21.3 on macOS arm64. Other platforms need matching
-  `pvr.iptvsimple`, `inputstream.adaptive` and Widevine builds.
-- Device registration is effectively permanent. Changing `device_name` or
-  `device_type` does not rename an existing device.
+- Превъртането назад на живо е ограничено до едночасовия буфер за отместване във
+  времето на A1.
+- Архивът е ограничен до прозореца за архив на A1 (около 7 дни) и до
+  предаванията, които A1 маркира като поддържащи архив.
+- Архивът е за всяко събитие в EPG поотделно. Няма непрекъсната времева линия на
+  канала за няколко дни.
+- A1 позволява една едновременна сесия за възпроизвеждане.
+- Добавката не реализира VOD, записи, напомняния, любими или продължаване на
+  гледането.
+- Тестваната конфигурация е Kodi 21.3 на macOS arm64. Другите платформи се
+  нуждаят от съответни сборки на `pvr.iptvsimple`, `inputstream.adaptive` и
+  Widevine.
+- Регистрацията на устройство е на практика постоянна. Промяната на
+  `device_name` или `device_type` не преименува съществуващо устройство.
 
-## Development
+## Разработка
 
-The add-on can be exercised outside Kodi:
+Добавката може да се използва и извън Kodi:
 
 ```bash
 cp .env.example .env
-# edit .env with A1 credentials; never commit .env
+# редактирайте .env с данните за A1; никога не качвайте .env в git
 python3 -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Useful tools:
+Полезни инструменти:
 
-| Tool | Purpose |
+| Инструмент | Предназначение |
 |---|---|
-| `tools/generate.py` | Generate M3U/EPG outside Kodi. |
-| `tools/regroup.py` | Rebuild channel groups from an existing `epg.xml` without A1 calls. |
-| `tools/package.py` | Build `dist/plugin.video.a1xploretv-<version>.zip` for installation. |
-| `docs/a1-xploretv-api.md` | Reverse-engineered A1 REST/GraphQL API reference. |
+| `tools/generate.py` | Генерира M3U/EPG извън Kodi. |
+| `tools/regroup.py` | Преизгражда групите на каналите от съществуващ `epg.xml`, без заявки към A1. |
+| `tools/package.py` | Изгражда `dist/plugin.video.a1xploretv-<version>.zip` за инсталиране. |
+| `docs/a1-xploretv-api.md` | Референция за реконструирания REST/GraphQL API на A1. |
 
-The add-on itself reads credentials from Kodi settings. `.env` is only used by
-the development tools. See [`docs/development.md`](../docs/development.md) for
-the full setup, validation and release process.
+Самата добавка чете идентификационни данни от настройките на Kodi. `.env` се
+използва само от инструментите за разработка. Вижте
+[`docs/development.md`](../docs/development.md) за пълната настройка, валидация
+и процес на издаване.
 
-### Repository layout
+### Структура на хранилището
 
-| Path | Purpose |
+| Път | Предназначение |
 |---|---|
-| `plugin.video.a1xploretv/default.py` | Plugin entry point, menu and playback resolution. |
-| `plugin.video.a1xploretv/service.py` | Background refresh and playback heartbeat. |
-| `plugin.video.a1xploretv/lib/a1.py` | A1 auth, device registration, GraphQL and playback client. |
-| `plugin.video.a1xploretv/lib/generator.py` | M3U/XMLTV generation, filters and grouping. |
-| `plugin.video.a1xploretv/lib/iptvsimple.py` | IPTV Simple instance settings. |
-| `plugin.video.a1xploretv/lib/config.py` | Settings defaults and environment mapping. |
-| `plugin.video.a1xploretv/lib/state.py` | Persistent device/session/playback state. |
-| `plugin.video.a1xploretv/resources/queries/` | GraphQL queries. |
-| `plugin.video.a1xploretv/resources/settings.xml` | Kodi settings UI. |
-| `docs/a1-xploretv-api.md` | A1 API documentation. |
-| `docs/development.md` | Development, validation and release guide. |
-| `tools/` | Development and maintenance scripts. |
+| `plugin.video.a1xploretv/default.py` | Входна точка на плъгина, меню и разрешаване на възпроизвеждането. |
+| `plugin.video.a1xploretv/service.py` | Фоново обновяване и сърдечен сигнал при възпроизвеждане. |
+| `plugin.video.a1xploretv/lib/a1.py` | Авторизация в A1, регистрация на устройство, GraphQL и клиент за възпроизвеждане. |
+| `plugin.video.a1xploretv/lib/generator.py` | Генериране на M3U/XMLTV, филтри и групиране. |
+| `plugin.video.a1xploretv/lib/iptvsimple.py` | Настройки на инстанцията IPTV Simple. |
+| `plugin.video.a1xploretv/lib/config.py` | Стойности по подразбиране на настройките и съпоставяне с environment. |
+| `plugin.video.a1xploretv/lib/state.py` | Постоянно състояние на устройство/сесия/възпроизвеждане. |
+| `plugin.video.a1xploretv/resources/queries/` | GraphQL заявки. |
+| `plugin.video.a1xploretv/resources/settings.xml` | UI за настройки на Kodi. |
+| `docs/a1-xploretv-api.md` | Документация на API на A1. |
+| `docs/development.md` | Ръководство за разработка, валидация и издаване. |
+| `tools/` | Скриптове за разработка и поддръжка. |
 
-## Security and privacy
+## Сигурност и поверителност
 
-- Credentials are stored in Kodi's add-on settings.
-- `state.json` contains a device ID, session token and playback session. Treat
-  it as sensitive.
-- The add-on talks only to A1 endpoints and does not send data elsewhere.
-- Generated files contain channel names, programme metadata and stream URLs
-  with short-lived tokens.
-- `.env`, `state.json` and generated playlists are git-ignored in this
-  repository.
+- Идентификационните данни се съхраняват в настройките на добавката в Kodi.
+- `state.json` съдържа ID на устройство, токен за сесия и сесия за
+  възпроизвеждане. Третирайте го като чувствителен.
+- Добавката комуникира само с крайни точки на A1 и не изпраща данни другаде.
+- Генерираните файлове съдържат имена на канали, метаданни за предавания и URL
+  адреси на потоци с краткотрайни токени.
+- `.env`, `state.json` и генерираните плейлисти са игнорирани от git в това
+  хранилище.

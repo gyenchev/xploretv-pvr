@@ -74,39 +74,47 @@ def addons_xml(version):
 
 def index_html(plugin_version, repo_id, repo_version):
     return """<!doctype html>
-<html lang="en">
+<html lang="bg">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A1 Xplore TV Kodi repository</title>
+<title>A1 Xplore TV — хранилище за Kodi</title>
 </head>
 <body>
-<h1>A1 Xplore TV Kodi repository</h1>
+<h1>A1 Xplore TV — хранилище за Kodi</h1>
+<p>Неофициално хранилище с добавки за Kodi за A1 Xplore TV.</p>
+<ol>
+<li>Изтеглете <a href="%(repo)s.zip">%(repo)s.zip</a>.</li>
+<li>В Kodi отворете <strong>Добавки &rarr; Инсталиране от zip файл</strong> и изберете файла.</li>
+<li>Отворете <strong>Добавки &rarr; Инсталиране от хранилище &rarr; A1 Xplore TV Repository</strong>.</li>
+</ol>
+<p>Текуща версия на добавката: <code>%(plugin_version)s</code>.</p>
+<ul>
+<li><a href="addons.xml">addons.xml</a></li>
+<li><a href="%(repo)s/%(repo)s-%(repo_version)s.zip">%(repo)s-%(repo_version)s.zip</a></li>
+</ul>
+<hr>
+<h2>English</h2>
 <p>Unofficial Kodi add-on repository for A1 Xplore TV.</p>
 <ol>
-<li>Download <a href="%s.zip">%s.zip</a>.</li>
+<li>Download <a href="%(repo)s.zip">%(repo)s.zip</a>.</li>
 <li>In Kodi open <strong>Add-ons &rarr; Install from zip file</strong> and pick the file.</li>
 <li>Open <strong>Add-ons &rarr; Install from repository &rarr; A1 Xplore TV Repository</strong>.</li>
 </ol>
-<p>Current add-on version: <code>%s</code>.</p>
+<p>Current add-on version: <code>%(plugin_version)s</code>.</p>
 <ul>
 <li><a href="addons.xml">addons.xml</a></li>
-<li><a href="%s/%s-%s.zip">%s-%s.zip</a></li>
+<li><a href="%(repo)s/%(repo)s-%(repo_version)s.zip">%(repo)s-%(repo_version)s.zip</a></li>
 </ul>
-<p><a href="%s">Source on GitHub</a></p>
+<p><a href="%(source)s">Source on GitHub</a></p>
 </body>
 </html>
-""" % (
-        repo_id,
-        repo_id,
-        plugin_version,
-        repo_id,
-        repo_id,
-        repo_version,
-        repo_id,
-        repo_version,
-        SOURCE_URL,
-    )
+""" % {
+        "repo": repo_id,
+        "plugin_version": plugin_version,
+        "repo_version": repo_version,
+        "source": SOURCE_URL,
+    }
 
 
 def root_index_html():

@@ -1,121 +1,127 @@
-# A1 Xplore TV for Kodi PVR
+> [Български](README.md) · [English](README.en.md)
 
-> **Not an official A1 add-on.** This is an unofficial, community project. All
-> content, channel and programme rights remain with A1 Bulgaria. The add-on does
-> not provide or redistribute content; you need your own A1 Xplore TV
-> subscription.
+# A1 Xplore TV за Kodi PVR
 
-Unofficial Kodi add-on that turns an **A1 Xplore TV** subscription into a normal
-PVR source through **PVR IPTV Simple Client**.
+> **Това не е официална добавка на A1.** Това е неофициален проект, създаден
+> от общността. Всички права върху съдържанието, каналите и предаванията остават
+> на A1 България. Добавката не предоставя и не разпространява съдържание;
+> необходима ви е собствен абонамент за A1 Xplore TV.
 
-I created this add-on for my personal use. It is published as-is, without
-support or warranty, in case it is useful to others.
+Неофициална добавка за Kodi, която превръща абонамент за **A1 Xplore TV** в
+нормален PVR източник чрез **PVR IPTV Simple Client**.
 
-The add-on:
+Създадох тази добавка за лична употреба. Публикувана е във вида, в който е, без
+поддръжка и гаранция, в случай че е полезна на други.
 
-- logs in to the A1 Xplore TV API with a dedicated device registration;
-- generates `playlist.m3u` and `epg.xml` in its Kodi profile;
-- resolves live and catch-up playback through `plugin://` URLs, keeping
-  Widevine DASH playback inside Kodi's `inputstream.adaptive`;
-- writes the IPTV Simple Client instance settings;
-- refreshes playlist and EPG from a background service.
+Добавката:
 
-Scope: **live TV, catch-up/timeshift and EPG only**. There is no VOD, cloud
-recording, reminders or favourites support.
+- влиза в API на A1 Xplore TV с отделна регистрация на устройство;
+- генерира `playlist.m3u` и `epg.xml` в профила си в Kodi;
+- осъществява възпроизвеждане на живо и от архив чрез `plugin://` URL адреси,
+  като оставя Widevine DASH възпроизвеждането в `inputstream.adaptive` на Kodi;
+- записва настройките на инстанцията на IPTV Simple Client;
+- обновява плейлиста и електронната програма от фонова услуга.
 
-## Install
+Обхват: **само телевизия на живо, архив/отложено гледане и електронна програма
+(EPG)**. Няма поддръжка на VOD, облачни записи, напомняния или любими.
 
-### From the Kodi repository
+## Инсталиране
 
-1. Download [`repository.a1xploretv.zip`](https://gyenchev.github.io/repo/repository.a1xploretv.zip).
-2. In Kodi: **Add-ons → Install from zip file** and select the downloaded file.
-3. Open **Add-ons → Install from repository → A1 Xplore TV Repository →
-   Video add-ons** and install **A1 Xplore TV PVR**. Updates arrive through this
-   repository.
-4. Open the add-on settings and enter your A1 username and password.
-5. Run the add-on and choose **Generate playlist & EPG now**.
-6. Choose **Configure IPTV Simple Client**. It creates a dedicated
-   `A1 Xplore TV` instance, enables PVR IPTV Simple Client and reloads it.
-7. Restart Kodi only if the channels or the guide do not appear.
+### От хранилището за Kodi
 
-### From the release zip
+1. Изтеглете [`repository.a1xploretv.zip`](https://gyenchev.github.io/repo/repository.a1xploretv.zip).
+2. В Kodi: **Добавки → Инсталиране от zip файл** и изберете изтегления файл.
+3. Отворете **Добавки → Инсталиране от хранилище → A1 Xplore TV Repository →
+   Видео добавки** и инсталирайте **A1 Xplore TV PVR**. Обновяванията идват
+   през това хранилище.
+4. Отворете настройките на добавката и въведете потребителското си име и парола
+   за A1.
+5. Стартирайте добавката и изберете **Generate playlist & EPG now**.
+6. Изберете **Configure IPTV Simple Client**. Това създава отделна инстанция
+   `A1 Xplore TV`, включва PVR IPTV Simple Client и го презарежда.
+7. Рестартирайте Kodi само ако каналите или програмата не се появят.
 
-1. Download `plugin.video.a1xploretv-<version>.zip` from the
-   [releases page](https://github.com/gyenchev/xploretv-pvr/releases), or
-   build it locally with `python3 tools/package.py`.
-2. In Kodi: **Add-ons → Install from zip file**.
-3. Open the add-on settings and enter your A1 username and password.
-4. Run the add-on and choose **Generate playlist & EPG now**.
-5. Choose **Configure IPTV Simple Client**. It creates a dedicated
-   `A1 Xplore TV` instance, enables PVR IPTV Simple Client and reloads it.
-6. Restart Kodi only if the channels or the guide do not appear.
+### От release zip
 
-See the [add-on user guide](plugin.video.a1xploretv/README.md) for every setting.
+1. Изтеглете `plugin.video.a1xploretv-<version>.zip` от
+   [страницата с releases](https://github.com/gyenchev/xploretv-pvr/releases) или
+   го генерирайте локално с `python3 tools/package.py`.
+2. В Kodi: **Добавки → Инсталиране от zip файл**.
+3. Отворете настройките на добавката и въведете потребителското си име и парола
+   за A1.
+4. Стартирайте добавката и изберете **Generate playlist & EPG now**.
+5. Изберете **Configure IPTV Simple Client**. Това създава отделна инстанция
+   `A1 Xplore TV`, включва PVR IPTV Simple Client и го презарежда.
+6. Рестартирайте Kodi само ако каналите или програмата не се появят.
 
-## Documentation
+Вижте [ръководството за добавката](plugin.video.a1xploretv/README.md) за всички
+настройки.
 
-| Document | Contents |
+## Документация
+
+| Документ | Съдържание |
 |---|---|
-| [Add-on user guide](plugin.video.a1xploretv/README.md) | Installation, every setting, playback behaviour, troubleshooting and limitations. |
-| [A1 API reference](docs/a1-xploretv-api.md) | Reverse-engineered REST/GraphQL endpoints, authentication, queries and playback sessions. |
-| [Development and releases](docs/development.md) | Local setup, tools, validation, packaging and release checklist. |
-| [Documentation index](docs/README.md) | Short index of all documents. |
+| [Ръководство за добавката](plugin.video.a1xploretv/README.md) | Инсталиране, всички настройки, поведение при възпроизвеждане, отстраняване на проблеми и ограничения. |
+| [Справочник за A1 API](docs/a1-xploretv-api.md) | Реверсивно инженерство на REST/GraphQL endpoint-и, удостоверяване, заявки и сесии за възпроизвеждане. |
+| [Разработка и releases](docs/development.md) | Локална настройка, инструменти, валидация, пакетиране и списък за проверка преди release. |
+| [Индекс на документацията](docs/README.md) | Кратък индекс на всички документи. |
 
-## Repository layout
+## Структура на хранилището
 
-| Path | Purpose |
+| Път | Предназначение |
 |---|---|
-| `plugin.video.a1xploretv/` | The Kodi add-on (plugin, service, settings, user guide). |
-| `repository.a1xploretv/` | Kodi repository add-on used to install and update the add-on. |
-| `docs/` | API reference, development guide and documentation index. |
-| `tools/` | Development scripts: generate, regroup, package, repository. |
-| `requirements.txt` | Python dependencies for the development tools. |
-| `.env.example` | Template for local development credentials. |
-| `dist/` | Generated release archives (git-ignored). |
+| `plugin.video.a1xploretv/` | Добавката за Kodi (плъгин, услуга, настройки, ръководство). |
+| `repository.a1xploretv/` | Добавка за хранилище на Kodi, използвана за инсталиране и обновяване на добавката. |
+| `docs/` | Справочник за API, ръководство за разработка и индекс на документацията. |
+| `tools/` | Скриптове за разработка: generate, regroup, package, repository. |
+| `requirements.txt` | Python зависимости за инструментите за разработка. |
+| `.env.example` | Шаблон за локални данни за достъп при разработка. |
+| `dist/` | Генерирани release архиви (игнорирани от git). |
 
-## Requirements
+## Изисквания
 
-- Kodi 21 (Omega), matching your platform;
-- `pvr.iptvsimple` for your platform;
-- `inputstream.adaptive` for your platform;
-- `script.module.inputstreamhelper` for Widevine CDM installation;
-- Python `requests` for the add-on and development tools;
-- a valid A1 Xplore TV account.
+- Kodi 21 (Omega), съответстващо на платформата ви;
+- `pvr.iptvsimple` за платформата ви;
+- `inputstream.adaptive` за платформата ви;
+- `script.module.inputstreamhelper` за инсталиране на Widevine CDM;
+- Python `requests` за добавката и инструментите за разработка;
+- валиден акаунт за A1 Xplore TV.
 
-The add-on registers one A1 device on first run and reuses it afterwards. A1
-limits the number of devices per household, so do not delete the device unless
-you intend to re-register.
+Добавката регистрира едно устройство на A1 при първо стартиране и го използва
+повторно след това. A1 ограничава броя устройства на домакинство, затова не
+изтривайте устройството, освен ако не възнамерявате да го регистрирате отново.
 
-## Development
+## Разработка
 
 ```bash
 cp .env.example .env
-# edit .env with your A1 credentials (never commit .env)
+# редактирайте .env с данните си за A1 (никога не добавяйте .env към git)
 python3 -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Common commands:
+Често използвани команди:
 
 ```bash
-python3 tools/generate.py                 # generate M3U/EPG outside Kodi
-python3 tools/regroup.py                  # rebuild groups from an existing EPG
-python3 tools/package.py                  # build dist/plugin.video.a1xploretv-<version>.zip
+python3 tools/generate.py                 # генериране на M3U/EPG извън Kodi
+python3 tools/regroup.py                  # преизчисляване на групите от съществуващ EPG
+python3 tools/package.py                  # създава dist/plugin.video.a1xploretv-<version>.zip
 ```
 
-The add-on itself reads credentials from Kodi settings, not from `.env`.
-`.env` is only used by the development tools. See
-[`docs/development.md`](docs/development.md) for the full workflow.
+Самата добавка чете данните за достъп от настройките на Kodi, а не от `.env`.
+`.env` се използва само от инструментите за разработка. Вижте
+[`docs/development.md`](docs/development.md) за целия работен процес.
 
-## Security
+## Сигурност
 
-`.env`, `state.json`, generated playlists and release archives are git-ignored.
-Do not commit credentials, session tokens or device state.
+`.env`, `state.json`, генерираните плейлисти и release архивите са игнорирани от
+git. Не добавяйте данни за достъп, токени за сесии или състояние на устройство.
 
-## License
+## Лиценз
 
-Licensed under the **GNU General Public License v3.0 or later**. See
+Лицензирано под **GNU General Public License v3.0 или по-нова**. Вижте
 [LICENSE](LICENSE).
 
-A1 Xplore TV content, logos and trademarks remain the property of A1 Bulgaria.
+Съдържанието, логата и търговските марки на A1 Xplore TV остават собственост на
+A1 България.
