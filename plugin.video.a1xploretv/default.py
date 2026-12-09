@@ -32,6 +32,7 @@ MENU = [
     "Generate playlist & EPG now",
     "Configure IPTV Simple Client",
     "Show account / device status",
+    "Recreate session",
     "Open settings",
 ]
 
@@ -111,6 +112,26 @@ def do_status():
         "EPG: %s" % (STATE.get("epg_path_display") or os.path.join(profile_dir(), "epg.xml")),
     ]
     xbmcgui.Dialog().textviewer("A1 Xplore TV status", "\n".join(lines))
+
+
+def do_recreate_session():
+    if not SETTINGS.get("username") or not SETTINGS.get("password"):
+        xbmcgui.Dialog().ok("A1 Xplore TV", "Enter your A1 username and password in the add-on settings first.")
+        ADDON.openSettings()
+        return
+    try:
+        # Drop the cached token so the next login re-authenticates, and
+        # re-registers the device when A1 no longer knows it.
+        STATE.clear_session()
+        CLIENT.ensure_session()
+        xbmcgui.Dialog().ok(
+            "A1 Xplore TV",
+            "Session recreated.\n\nDevice: %s\nUser: %s"
+            % (STATE.get("device_id") or "not registered", STATE.get("user_id") or "-"),
+        )
+    except Exception as exc:
+        log("session recreation failed: %s" % exc, xbmc.LOGERROR)
+        xbmcgui.Dialog().ok("A1 Xplore TV", "Could not recreate the session:\n%s" % exc)
 
 
 def time_text(epoch):
@@ -233,6 +254,8 @@ def main():
     elif choice == 2:
         do_status()
     elif choice == 3:
+        do_recreate_session()
+    elif choice == 4:
         ADDON.openSettings()
     if handle >= 0:
         xbmcplugin.endOfDirectory(handle, succeeded=True)
