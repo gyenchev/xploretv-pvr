@@ -1,0 +1,45 @@
+name: Kodi repository
+
+# Builds the installable Kodi repository and publishes it to GitHub Pages under
+# /repo. Called by the release workflow after a successful release, or run
+# manually to rebuild the site from the latest release tag.
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: kodi-repository
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build repository
+        run: python3 tools/repo.py
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/pages
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
