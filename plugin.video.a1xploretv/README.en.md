@@ -97,19 +97,27 @@ channels and EPG will appear in Kodi, but playback will fail.
 
 ## Installation
 
-The easiest route is the Kodi repository:
+The easiest route is to add the repository as a source in File manager:
 
-1. Download [`repository.a1xploretv.zip`](https://gyenchev.github.io/repo/repository.a1xploretv.zip).
-2. In Kodi: **Add-ons → Install from zip file** and select the file.
-3. Open **Add-ons → Install from repository → A1 Xplore TV Repository →
+1. In Kodi: **Settings → File manager → Add source**.
+2. Enter `https://gyenchev.github.io/repo/` and name it `Gyenchev`.
+3. Open **Add-ons → Install from zip file → Gyenchev →
+   `repository.gyenchev.zip`**.
+4. Open **Add-ons → Install from repository → Gyenchev Repository →
    Video add-ons** and install **A1 Xplore TV PVR**.
-4. Open the add-on settings and enter the A1 username and password.
-5. Make sure **PVR IPTV Simple Client** is installed
+
+You can also download [`repository.gyenchev.zip`](https://gyenchev.github.io/repo/repository.gyenchev.zip)
+and install it with **Add-ons → Install from zip file**.
+
+After installing the add-on:
+
+1. Open the add-on settings and enter the A1 username and password.
+2. Make sure **PVR IPTV Simple Client** is installed
    (**Add-ons → Install from repository → PVR clients**).
-6. Run the add-on and choose **Generate playlist & EPG now**.
-7. Choose **Configure IPTV Simple Client**. The add-on creates a dedicated
+3. Run the add-on and choose **Generate playlist & EPG now**.
+4. Choose **Configure IPTV Simple Client**. The add-on creates a dedicated
    `A1 Xplore TV` instance, enables PVR IPTV Simple Client and reloads it.
-8. Restart Kodi only if the channels or the guide do not appear.
+5. Restart Kodi only if the channels or the guide do not appear.
 
 To install from a release zip instead, build the archive with
 `python3 tools/package.py` (or zip the `plugin.video.a1xploretv` folder

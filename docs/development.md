@@ -13,7 +13,7 @@
 | Път | Предназначение |
 |---|---|
 | `plugin.video.a1xploretv/` | Добавката за Kodi (плъгин + услуга + настройки). |
-| `repository.a1xploretv/` | Добавка за хранилище на Kodi, публикувана на GitHub Pages. |
+| `repository.gyenchev/` | Добавка за хранилище на Kodi, публикувана на GitHub Pages; може да хоства няколко добавки. |
 | `docs/a1-xploretv-api.md` | Справочник за A1 REST/GraphQL API. |
 | `docs/development.md` | Този файл. |
 | `tools/generate.py` | Генериране на M3U/EPG извън Kodi. |
@@ -130,13 +130,13 @@ Zip файлът съдържа `plugin.video.a1xploretv/` в корена си 
 версионираните zip архиви на добавката и начална страница. Версията на плъгина
 по подразбиране е `v*` tag-ът на HEAD, а при липса на tag се използва версията от
 `addon.xml`. Добавката за хранилище има собствена версия в
-`repository.a1xploretv/addon.xml`.
+`repository.gyenchev/addon.xml`.
 
 ```bash
 python3 tools/repo.py
 # site      .../build/pages
 # plugin    plugin.video.a1xploretv 0.1.0 (24 files)
-# repo      repository.a1xploretv 1.0.0 (2 files)
+# repo      repository.gyenchev 1.0.0 (2 files)
 ```
 
 `build/pages` е дървото на сайта. Workflow-ът **Kodi repository** го публикува
@@ -176,7 +176,7 @@ python3 - <<'PY'
 import xml.etree.ElementTree as ET
 ET.parse("plugin.video.a1xploretv/resources/settings.xml")
 ET.parse("plugin.video.a1xploretv/addon.xml")
-ET.parse("repository.a1xploretv/addon.xml")
+ET.parse("repository.gyenchev/addon.xml")
 print("XML OK")
 PY
 ```

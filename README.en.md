@@ -29,16 +29,26 @@ recording, reminders or favourites support.
 
 ### From the Kodi repository
 
-1. Download [`repository.a1xploretv.zip`](https://gyenchev.github.io/repo/repository.a1xploretv.zip).
-2. In Kodi: **Add-ons → Install from zip file** and select the downloaded file.
-3. Open **Add-ons → Install from repository → A1 Xplore TV Repository →
+The easiest way is to add the repository as a source in File manager:
+
+1. In Kodi: **Settings → File manager → Add source**.
+2. Enter `https://gyenchev.github.io/repo/` and name it `Gyenchev`.
+3. Open **Add-ons → Install from zip file → Gyenchev →
+   `repository.gyenchev.zip`**.
+4. Open **Add-ons → Install from repository → Gyenchev Repository →
    Video add-ons** and install **A1 Xplore TV PVR**. Updates arrive through this
    repository.
-4. Open the add-on settings and enter your A1 username and password.
-5. Run the add-on and choose **Generate playlist & EPG now**.
-6. Choose **Configure IPTV Simple Client**. It creates a dedicated
+
+You can also download [`repository.gyenchev.zip`](https://gyenchev.github.io/repo/repository.gyenchev.zip)
+and install it with **Add-ons → Install from zip file**.
+
+After installing the add-on:
+
+1. Open the add-on settings and enter your A1 username and password.
+2. Run the add-on and choose **Generate playlist & EPG now**.
+3. Choose **Configure IPTV Simple Client**. It creates a dedicated
    `A1 Xplore TV` instance, enables PVR IPTV Simple Client and reloads it.
-7. Restart Kodi only if the channels or the guide do not appear.
+4. Restart Kodi only if the channels or the guide do not appear.
 
 ### From the release zip
 
@@ -68,7 +78,7 @@ See the [add-on user guide](plugin.video.a1xploretv/README.en.md) for every sett
 | Path | Purpose |
 |---|---|
 | `plugin.video.a1xploretv/` | The Kodi add-on (plugin, service, settings, user guide). |
-| `repository.a1xploretv/` | Kodi repository add-on used to install and update the add-on. |
+| `repository.gyenchev/` | Kodi repository add-on that can host multiple add-ons. |
 | `docs/` | API reference, development guide and documentation index. |
 | `tools/` | Development scripts: generate, regroup, package, repository. |
 | `requirements.txt` | Python dependencies for the development tools. |
