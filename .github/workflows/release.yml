@@ -3,7 +3,9 @@ name: Release add-on
 # Triggered manually from Actions -> Release add-on -> Run workflow.
 # Tags the current commit with the next version after the latest v* tag (or the
 # addon.xml version before the first tag), builds the zip, creates the release
-# and uploads the zip. It never commits to main.
+# and uploads the zip. It never commits to main. When a release is published,
+# the same run rebuilds the Kodi repository and publishes it to
+# https://gyenchev.github.io/repo/.
 on:
   workflow_dispatch:
     inputs:
@@ -39,6 +41,9 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.publish.outputs.released }}
+      version: ${{ steps.publish.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,7 +60,7 @@ jobs:
             plugin.video.a1xploretv/service.py \
             plugin.video.a1xploretv/lib/*.py \
             tools/*.py
-          python3 -c "import xml.etree.ElementTree as ET; [ET.parse(p) for p in ('plugin.video.a1xploretv/addon.xml', 'plugin.video.a1xploretv/resources/settings.xml')]; print('XML OK')"
+          python3 -c "import xml.etree.ElementTree as ET; [ET.parse(p) for p in ('plugin.video.a1xploretv/addon.xml', 'plugin.video.a1xploretv/resources/settings.xml', 'repository.a1xploretv/addon.xml')]; print('XML OK')"
 
       - name: Build and preview release
         if: ${{ inputs.dry_run }}
@@ -64,6 +69,7 @@ jobs:
         run: python3 tools/release.py --dry-run --bump "$BUMP"
 
       - name: Build and publish release
+        id: publish
         if: ${{ !inputs.dry_run }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -77,3 +83,11 @@ jobs:
             --prerelease "$PRERELEASE" \
             --overwrite "$OVERWRITE" \
             --bump "$BUMP"
+
+  repository:
+    needs: release
+    if: ${{ needs.release.outputs.released == 'true' }}
+    permissions:
+      contents: read
+    secrets: inherit
+    uses: ./.github/workflows/repo.yml

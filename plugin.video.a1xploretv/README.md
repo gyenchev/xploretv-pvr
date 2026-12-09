@@ -97,11 +97,12 @@ channels and EPG will appear in Kodi, but playback will fail.
 
 ## Installation
 
-1. Build the archive with `python3 tools/package.py`, or zip the
-   `plugin.video.a1xploretv` folder manually. The zip must contain that folder
-   at its root, not its parent directory.
-2. In Kodi: **Add-ons → Install from zip file**.
-3. Open **Add-ons → My add-ons → Video add-ons → A1 Xplore TV PVR**.
+The easiest route is the Kodi repository:
+
+1. Download [`repository.a1xploretv.zip`](https://gyenchev.github.io/repo/repository.a1xploretv.zip).
+2. In Kodi: **Add-ons → Install from zip file** and select the file.
+3. Open **Add-ons → Install from repository → A1 Xplore TV Repository →
+   Video add-ons** and install **A1 Xplore TV PVR**.
 4. Open the add-on settings and enter the A1 username and password.
 5. Make sure **PVR IPTV Simple Client** is installed
    (**Add-ons → Install from repository → PVR clients**).
@@ -109,6 +110,11 @@ channels and EPG will appear in Kodi, but playback will fail.
 7. Choose **Configure IPTV Simple Client**. The add-on creates a dedicated
    `A1 Xplore TV` instance, enables PVR IPTV Simple Client and reloads it.
 8. Restart Kodi only if the channels or the guide do not appear.
+
+To install from a release zip instead, build the archive with
+`python3 tools/package.py` (or zip the `plugin.video.a1xploretv` folder
+manually; the zip must contain that folder at its root) and use **Add-ons →
+Install from zip file**.
 
 The add-on registers one device on first use. The same device is reused on
 later runs.

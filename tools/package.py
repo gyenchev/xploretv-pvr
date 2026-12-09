@@ -12,6 +12,7 @@ Usage:
 import argparse
 import hashlib
 import os
+import re
 import sys
 import xml.etree.ElementTree as ET
 import zipfile
@@ -25,8 +26,8 @@ EXCLUDED_FILES = {".DS_Store", "Thumbs.db"}
 EXCLUDED_SUFFIXES = (".pyc", ".pyo", ".zip", ".log")
 
 
-def manifest_info():
-    tree = ET.parse(MANIFEST)
+def manifest_info(addon_dir=ADDON_DIR):
+    tree = ET.parse(os.path.join(addon_dir, "addon.xml"))
     root = tree.getroot()
     addon_id = root.get("id")
     version = root.get("version")
@@ -35,35 +36,57 @@ def manifest_info():
     return addon_id, version
 
 
-def archive_entries():
+def archive_entries(addon_dir=ADDON_DIR):
     """Yield (archive name, source path) in a stable order.
 
     Directories are yielded with a trailing slash and no source path; files are
     yielded with their path. Development leftovers are skipped.
     """
-    root_name = os.path.basename(ADDON_DIR)
+    root_name = os.path.basename(addon_dir)
     yield root_name + "/", None
-    for current, dirs, files in os.walk(ADDON_DIR):
+    for current, dirs, files in os.walk(addon_dir):
         dirs[:] = sorted(d for d in dirs if d not in EXCLUDED_DIRS)
         for name in dirs:
             path = os.path.join(current, name)
-            yield os.path.join(root_name, os.path.relpath(path, ADDON_DIR)) + "/", None
+            yield os.path.join(root_name, os.path.relpath(path, addon_dir)) + "/", None
         for name in sorted(files):
             if name in EXCLUDED_FILES or name.endswith(EXCLUDED_SUFFIXES):
                 continue
             path = os.path.join(current, name)
-            yield os.path.join(root_name, os.path.relpath(path, ADDON_DIR)), path
+            yield os.path.join(root_name, os.path.relpath(path, addon_dir)), path
 
 
-def build_zip(output_path):
+def manifest_with_version(addon_dir, version):
+    """Return addon.xml bytes with the version attribute set to *version*."""
+    with open(os.path.join(addon_dir, "addon.xml"), encoding="utf-8") as handle:
+        content = handle.read()
+    updated, count = re.subn(
+        r'(<addon\b[^>]*\bversion=")[^"]+(")',
+        r"\g<1>%s\g<2>" % version,
+        content,
+        count=1,
+    )
+    if count != 1:
+        raise SystemExit("could not find the version attribute in addon.xml")
+    return updated.encode("utf-8")
+
+
+def build_zip(output_path, addon_dir=ADDON_DIR, manifest_version=None):
     parent = os.path.dirname(output_path)
     if parent:
         os.makedirs(parent, exist_ok=True)
+    manifest_name = os.path.join(os.path.basename(addon_dir), "addon.xml")
+    manifest_data = None
+    if manifest_version:
+        manifest_data = manifest_with_version(addon_dir, manifest_version)
     count = 0
     with zipfile.ZipFile(output_path, "w", zipfile.ZIP_DEFLATED) as archive:
-        for arcname, path in archive_entries():
+        for arcname, path in archive_entries(addon_dir):
             if path is None:
                 archive.writestr(arcname, b"")
+            elif manifest_data is not None and arcname == manifest_name:
+                archive.writestr(arcname, manifest_data)
+                count += 1
             else:
                 archive.write(path, arcname)
                 count += 1

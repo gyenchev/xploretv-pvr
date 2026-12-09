@@ -25,6 +25,21 @@ recording, reminders or favourites support.
 
 ## Install
 
+### From the Kodi repository
+
+1. Download [`repository.a1xploretv.zip`](https://gyenchev.github.io/repo/repository.a1xploretv.zip).
+2. In Kodi: **Add-ons → Install from zip file** and select the downloaded file.
+3. Open **Add-ons → Install from repository → A1 Xplore TV Repository →
+   Video add-ons** and install **A1 Xplore TV PVR**. Updates arrive through this
+   repository.
+4. Open the add-on settings and enter your A1 username and password.
+5. Run the add-on and choose **Generate playlist & EPG now**.
+6. Choose **Configure IPTV Simple Client**. It creates a dedicated
+   `A1 Xplore TV` instance, enables PVR IPTV Simple Client and reloads it.
+7. Restart Kodi only if the channels or the guide do not appear.
+
+### From the release zip
+
 1. Download `plugin.video.a1xploretv-<version>.zip` from the
    [releases page](https://github.com/gyenchev/xploretv-pvr/releases), or
    build it locally with `python3 tools/package.py`.
@@ -51,8 +66,9 @@ See the [add-on user guide](plugin.video.a1xploretv/README.md) for every setting
 | Path | Purpose |
 |---|---|
 | `plugin.video.a1xploretv/` | The Kodi add-on (plugin, service, settings, user guide). |
+| `repository.a1xploretv/` | Kodi repository add-on used to install and update the add-on. |
 | `docs/` | API reference, development guide and documentation index. |
-| `tools/` | Development scripts: generate, regroup, package. |
+| `tools/` | Development scripts: generate, regroup, package, repository. |
 | `requirements.txt` | Python dependencies for the development tools. |
 | `.env.example` | Template for local development credentials. |
 | `dist/` | Generated release archives (git-ignored). |

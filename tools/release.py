@@ -295,6 +295,18 @@ def write_summary(text):
         pass
 
 
+def write_output(**values):
+    path = os.environ.get("GITHUB_OUTPUT")
+    if not path:
+        return
+    try:
+        with open(path, "a", encoding="utf-8") as handle:
+            for key, value in values.items():
+                handle.write("%s=%s\n" % (key, value))
+    except OSError:
+        pass
+
+
 def as_bool(value):
     return str(value).strip().lower() in {"1", "true", "yes", "on"}
 
@@ -506,6 +518,7 @@ def main(argv=None):
         % (asset.get("name", asset_name), asset.get("size", size))
     )
     print("release   %s" % release.get("html_url", tag))
+    write_output(released="true", version=version, tag=tag)
     write_summary(
         "### Released A1 Xplore TV PVR %s\n\n"
         "- Tag: `%s`\n- Archive: `%s`\n- SHA-256: `%s`\n- Release: %s"

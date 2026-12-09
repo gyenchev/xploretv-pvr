@@ -11,11 +11,13 @@ The reverse-engineered A1 API reference is in
 | Path | Purpose |
 |---|---|
 | `plugin.video.a1xploretv/` | The Kodi add-on (plugin + service + settings). |
+| `repository.a1xploretv/` | Kodi repository add-on published on GitHub Pages. |
 | `docs/a1-xploretv-api.md` | A1 REST/GraphQL API reference. |
 | `docs/development.md` | This file. |
 | `tools/generate.py` | Generate M3U/EPG outside Kodi. |
 | `tools/regroup.py` | Recompute channel groups from an existing EPG. |
 | `tools/package.py` | Build an installable add-on zip. |
+| `tools/repo.py` | Build the Kodi repository tree for GitHub Pages. |
 | `requirements.txt` | Python dependencies for development tools. |
 | `.env.example` | Development environment template. |
 | `dist/` | Generated release archives (git-ignored). |
@@ -117,6 +119,27 @@ python3 tools/package.py
 The zip contains `plugin.video.a1xploretv/` at its root, which is the layout
 Kodi expects for **Install from zip file**.
 
+### `tools/repo.py`
+
+Builds the Kodi repository that is served from
+`https://gyenchev.github.io/repo/`: `addons.xml`, `addons.xml.md5`, the
+versioned add-on zips and a landing page. The plugin version defaults to the
+`v*` tag at HEAD, falling back to `addon.xml` when HEAD is untagged. The
+repository add-on has its own version in `repository.a1xploretv/addon.xml`.
+
+```bash
+python3 tools/repo.py
+# site      .../build/pages
+# plugin    plugin.video.a1xploretv 0.1.0 (24 files)
+# repo      repository.a1xploretv 1.0.0 (2 files)
+```
+
+`build/pages` is the site tree. The **Kodi repository** workflow publishes it
+to the `gyenchev.github.io` user site over an SSH deploy key stored as the
+`USER_SITE_DEPLOY_KEY` secret, so users install from
+`https://gyenchev.github.io/repo/`. Override the version or output directory
+with `--version` and `--output-dir`.
+
 ### `tools/release.py`
 
 Builds the same zip, generates release notes from every commit since the
@@ -149,6 +172,7 @@ python3 - <<'PY'
 import xml.etree.ElementTree as ET
 ET.parse("plugin.video.a1xploretv/resources/settings.xml")
 ET.parse("plugin.video.a1xploretv/addon.xml")
+ET.parse("repository.a1xploretv/addon.xml")
 print("XML OK")
 PY
 ```
@@ -181,9 +205,12 @@ workflow only tags the resulting commit.
    - `draft`, `prerelease` and `overwrite` are optional.
 3. The workflow tags the current `main` commit, creates the `vX.Y.Z` release,
    lists every commit since the previous tag, and uploads the zip. No commit is
-   pushed to `main`, so no pull is needed afterwards.
+   pushed to `main`, so no pull is needed afterwards. The same run then builds
+   the Kodi repository and publishes it to
+   `https://gyenchev.github.io/repo/`.
 4. If `HEAD` already has a tag, the workflow prints "nothing to release" and
-   exits successfully.
+   exits successfully. Run **Actions → Kodi repository → Run workflow** to
+   rebuild the Pages site from the latest tag.
 
 The first release uses the version in `addon.xml` (currently `0.1.0`). After
 that, the latest tag is the source of truth; `addon.xml` is only the fallback
