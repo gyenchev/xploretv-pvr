@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="repository.gyenchev"
+       name="Gyenchev Repository"
+       version="1.0.0"
+       provider-name="gyenchev">
+  <requires>
+    <import addon="xbmc.addon" version="12.0.0"/>
+  </requires>
+  <extension point="xbmc.addon.repository" name="Gyenchev Repository">
+    <dir>
+      <info compressed="false">https://gyenchev.github.io/repo/addons.xml</info>
+      <checksum>https://gyenchev.github.io/repo/addons.xml.md5</checksum>
+      <datadir zip="true">https://gyenchev.github.io/repo/</datadir>
+    </dir>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_gb">Kodi add-on repository</summary>
+    <summary lang="bg_bg">Хранилище за добавки за Kodi</summary>
+    <description lang="en_gb">Repository for Kodi add-ons by gyenchev. It currently hosts A1 Xplore TV PVR.</description>
+    <description lang="bg_bg">Хранилище за добавки за Kodi от gyenchev. В момента съдържа A1 Xplore TV PVR.</description>
+    <disclaimer lang="en_gb">Unofficial. Add-ons are provided as-is.</disclaimer>
+    <disclaimer lang="bg_bg">Неофициално. Добавките се предоставят във вида, в който са.</disclaimer>
+    <platform>all</platform>
+    <license>GPL-3.0-or-later</license>
+    <source>https://github.com/gyenchev/xploretv-pvr</source>
+    <assets>
+      <icon>icon.png</icon>
+    </assets>
+  </extension>
+</addon>

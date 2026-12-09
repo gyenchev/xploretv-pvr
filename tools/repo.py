@@ -8,9 +8,9 @@ Output layout (``build/pages``)::
     repo/index.html
     repo/addons.xml
     repo/addons.xml.md5
-    repo/repository.a1xploretv.zip
+    repo/repository.gyenchev.zip
     repo/plugin.video.a1xploretv/plugin.video.a1xploretv-<version>.zip
-    repo/repository.a1xploretv/repository.a1xploretv-<version>.zip
+    repo/repository.gyenchev/repository.gyenchev-<version>.zip
 
 The tree is published to the ``gyenchev.github.io`` user site, so the
 repository lives at ``https://gyenchev.github.io/repo/``.
@@ -39,7 +39,7 @@ import package  # noqa: E402
 import release  # noqa: E402
 
 PLUGIN_DIR = os.path.join(ROOT, "plugin.video.a1xploretv")
-REPO_ADDON_DIR = os.path.join(ROOT, "repository.a1xploretv")
+REPO_ADDON_DIR = os.path.join(ROOT, "repository.gyenchev")
 SOURCE_URL = "https://github.com/gyenchev/xploretv-pvr"
 
 
@@ -78,26 +78,41 @@ def index_html(plugin_version, repo_id, repo_version):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A1 Xplore TV — хранилище за Kodi</title>
+<title>Gyenchev Repository — добавки за Kodi</title>
 </head>
 <body>
-<h1>A1 Xplore TV — хранилище за Kodi</h1>
-<p>Неофициално хранилище за добавката A1 Xplore TV PVR. Текуща версия:
-<code>%(plugin_version)s</code>.</p>
-<h2>Инсталиране</h2>
+<h1>Gyenchev Repository — добавки за Kodi</h1>
+<p>Неофициално хранилище за добавки за Kodi. В момента съдържа
+<strong>A1 Xplore TV PVR</strong> <code>%(plugin_version)s</code>.</p>
+<h2>Инсталиране чрез източник</h2>
 <ol>
-<li>Изтеглете <code>%(repo)s.zip</code> от списъка с файлове по-долу.</li>
-<li>В Kodi отворете <strong>Добавки &rarr; Инсталиране от zip файл</strong> и изберете файла.</li>
-<li>След това отворете <strong>Добавки &rarr; Инсталиране от хранилище &rarr; A1 Xplore TV Repository &rarr; Видео добавки</strong> и инсталирайте <strong>A1 Xplore TV PVR</strong>.</li>
+<li>В Kodi отворете <strong>Настройки &rarr; Файлов мениджър &rarr; Добавяне на източник</strong>.</li>
+<li>Въведете <code>https://gyenchev.github.io/repo/</code> и задайте име
+<code>Gyenchev</code>.</li>
+<li>Отворете <strong>Добавки &rarr; Инсталиране от zip файл &rarr; Gyenchev &rarr;
+<code>%(repo)s.zip</code></strong> и инсталирайте хранилището.</li>
+<li>Отворете <strong>Добавки &rarr; Инсталиране от хранилище &rarr; Gyenchev Repository
+&rarr; Видео добавки &rarr; A1 Xplore TV PVR</strong> и инсталирайте добавката.</li>
 </ol>
+<h2>Инсталиране от изтеглен файл</h2>
+<p>Изтеглете <code>%(repo)s.zip</code> от списъка с файлове по-долу и го инсталирайте
+чрез <strong>Добавки &rarr; Инсталиране от zip файл</strong>.</p>
 <h2>English</h2>
-<p>Unofficial repository for the A1 Xplore TV PVR add-on. Current version:
-<code>%(plugin_version)s</code>.</p>
+<p>Unofficial Kodi add-on repository. It currently hosts
+<strong>A1 Xplore TV PVR</strong> <code>%(plugin_version)s</code>.</p>
+<h3>Install from a source</h3>
 <ol>
-<li>Download <code>%(repo)s.zip</code> from the file list below.</li>
-<li>In Kodi open <strong>Add-ons &rarr; Install from zip file</strong> and pick the file.</li>
-<li>Then open <strong>Add-ons &rarr; Install from repository &rarr; A1 Xplore TV Repository &rarr; Video add-ons</strong> and install <strong>A1 Xplore TV PVR</strong>.</li>
+<li>In Kodi open <strong>Settings &rarr; File manager &rarr; Add source</strong>.</li>
+<li>Enter <code>https://gyenchev.github.io/repo/</code> and name it
+<code>Gyenchev</code>.</li>
+<li>Open <strong>Add-ons &rarr; Install from zip file &rarr; Gyenchev &rarr;
+<code>%(repo)s.zip</code></strong> and install the repository.</li>
+<li>Open <strong>Add-ons &rarr; Install from repository &rarr; Gyenchev Repository
+&rarr; Video add-ons &rarr; A1 Xplore TV PVR</strong> and install the add-on.</li>
 </ol>
+<h3>Install from a downloaded file</h3>
+<p>Download <code>%(repo)s.zip</code> from the file list below and install it with
+<strong>Add-ons &rarr; Install from zip file</strong>.</p>
 <h2>Файлове / Files</h2>
 <ul>
 <li><a href="%(repo)s.zip">%(repo)s.zip</a></li>
@@ -122,10 +137,10 @@ def root_index_html():
 <head>
 <meta charset="utf-8">
 <meta http-equiv="refresh" content="0; url=repo/">
-<title>A1 Xplore TV Kodi repository</title>
+<title>Gyenchev Repository</title>
 </head>
 <body>
-<p><a href="repo/">A1 Xplore TV Kodi repository</a></p>
+<p><a href="repo/">Gyenchev Repository</a></p>
 </body>
 </html>
 """

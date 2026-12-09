@@ -13,7 +13,7 @@ The reverse-engineered A1 API reference is in
 | Path | Purpose |
 |---|---|
 | `plugin.video.a1xploretv/` | The Kodi add-on (plugin + service + settings). |
-| `repository.a1xploretv/` | Kodi repository add-on published on GitHub Pages. |
+| `repository.gyenchev/` | Kodi repository add-on published on GitHub Pages; can host multiple add-ons. |
 | `docs/a1-xploretv-api.en.md` | A1 REST/GraphQL API reference. |
 | `docs/development.en.md` | This file. |
 | `tools/generate.py` | Generate M3U/EPG outside Kodi. |
@@ -127,13 +127,13 @@ Builds the Kodi repository that is served from
 `https://gyenchev.github.io/repo/`: `addons.xml`, `addons.xml.md5`, the
 versioned add-on zips and a landing page. The plugin version defaults to the
 `v*` tag at HEAD, falling back to `addon.xml` when HEAD is untagged. The
-repository add-on has its own version in `repository.a1xploretv/addon.xml`.
+repository add-on has its own version in `repository.gyenchev/addon.xml`.
 
 ```bash
 python3 tools/repo.py
 # site      .../build/pages
 # plugin    plugin.video.a1xploretv 0.1.0 (24 files)
-# repo      repository.a1xploretv 1.0.0 (2 files)
+# repo      repository.gyenchev 1.0.0 (2 files)
 ```
 
 `build/pages` is the site tree. The **Kodi repository** workflow publishes it
@@ -174,7 +174,7 @@ python3 - <<'PY'
 import xml.etree.ElementTree as ET
 ET.parse("plugin.video.a1xploretv/resources/settings.xml")
 ET.parse("plugin.video.a1xploretv/addon.xml")
-ET.parse("repository.a1xploretv/addon.xml")
+ET.parse("repository.gyenchev/addon.xml")
 print("XML OK")
 PY
 ```

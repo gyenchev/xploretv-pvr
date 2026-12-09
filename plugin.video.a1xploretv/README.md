@@ -100,19 +100,27 @@ plugin.video.a1xploretv
 
 ## Инсталиране
 
-Най-лесният начин е хранилището за Kodi:
+Най-лесният начин е да добавите хранилището като източник във File manager:
 
-1. Изтеглете [`repository.a1xploretv.zip`](https://gyenchev.github.io/repo/repository.a1xploretv.zip).
-2. В Kodi: **Добавки → Инсталиране от zip файл** и изберете файла.
-3. Отворете **Добавки → Инсталиране от хранилище → A1 Xplore TV Repository →
+1. В Kodi: **Настройки → Файлов мениджър → Добавяне на източник**.
+2. Въведете `https://gyenchev.github.io/repo/` и задайте име `Gyenchev`.
+3. Отворете **Добавки → Инсталиране от zip файл → Gyenchev →
+   `repository.gyenchev.zip`**.
+4. Отворете **Добавки → Инсталиране от хранилище → Gyenchev Repository →
    Видео добавки** и инсталирайте **A1 Xplore TV PVR**.
-4. Отворете настройките на добавката и въведете потребителското име и паролата за A1.
-5. Уверете се, че **PVR IPTV Simple Client** е инсталиран
+
+Можете също да изтеглите [`repository.gyenchev.zip`](https://gyenchev.github.io/repo/repository.gyenchev.zip)
+и да го инсталирате с **Добавки → Инсталиране от zip файл**.
+
+След инсталирането:
+
+1. Отворете настройките на добавката и въведете потребителското име и паролата за A1.
+2. Уверете се, че **PVR IPTV Simple Client** е инсталиран
    (**Добавки → Инсталиране от хранилище → PVR клиенти**).
-6. Стартирайте добавката и изберете **Generate playlist & EPG now**.
-7. Изберете **Configure IPTV Simple Client**. Добавката създава отделен
+3. Стартирайте добавката и изберете **Generate playlist & EPG now**.
+4. Изберете **Configure IPTV Simple Client**. Добавката създава отделна
    инстанция `A1 Xplore TV`, включва PVR IPTV Simple Client и го презарежда.
-8. Рестартирайте Kodi само ако каналите или програмата не се появят.
+5. Рестартирайте Kodi само ако каналите или програмата не се появят.
 
 За инсталиране от release zip вместо това изградете архива с
 `python3 tools/package.py` (или архивирайте папката `plugin.video.a1xploretv`
