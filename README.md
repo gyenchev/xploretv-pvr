@@ -8,6 +8,9 @@
 Unofficial Kodi add-on that turns an **A1 Xplore TV** subscription into a normal
 PVR source through **PVR IPTV Simple Client**.
 
+I created this add-on for my personal use. It is published as-is, without
+support or warranty, in case it is useful to others.
+
 The add-on:
 
 - logs in to the A1 Xplore TV API with a dedicated device registration;
