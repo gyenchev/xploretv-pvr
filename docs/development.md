@@ -127,16 +127,20 @@ Zip файлът съдържа `plugin.video.a1xploretv/` в корена си 
 
 Създава хранилището за Kodi, което се сервира от
 `https://gyenchev.github.io/repo/`: `addons.xml`, `addons.xml.md5`,
-версионираните zip архиви на добавката и начална страница. Версията на плъгина
-по подразбиране е `v*` tag-ът на HEAD, а при липса на tag се използва версията от
-`addon.xml`. Добавката за хранилище има собствена версия в
+версионираните zip архиви на добавката и начална страница. Сервира последните
+пет `v*` release-а, за да може диалогът **Versions** в Kodi да инсталира
+по-стари версии. Tag-ът на HEAD се билдва от работното дърво, по-старите
+release-и се експортират от съответните си tag-ове; при HEAD без tag
+хранилището продължава да сервира последния release, вместо евентуално
+остарялата версия от `addon.xml`. Добавката за хранилище има собствена версия в
 `repository.gyenchev/addon.xml`.
 
 ```bash
 python3 tools/repo.py
 # site      .../build/pages
-# plugin    plugin.video.a1xploretv 0.1.0 (24 files)
-# repo      repository.gyenchev 1.0.0 (2 files)
+# plugin    plugin.video.a1xploretv 0.1.2 (74 files)
+# versions  0.1.2, 0.1.1, 0.1.0
+# repo      repository.gyenchev 1.0.0 (3 files)
 ```
 
 `build/pages` е дървото на сайта. Workflow-ът **Kodi repository** го публикува
@@ -144,6 +148,11 @@ python3 tools/repo.py
 secret `USER_SITE_DEPLOY_KEY`, така че потребителите инсталират от
 `https://gyenchev.github.io/repo/`. Заменете версията или output директорията с
 `--version` и `--output-dir`.
+
+Kodi проверява индекса на хранилището веднъж на 24 часа по подразбиране. GitHub
+Pages не може да изпрати заглавката `X-Kodi-Recheck-After`, която скъсява този
+интервал, така че нов release се появява при следващата планирана проверка на
+клиента или веднага чрез **Check for updates** в мениджъра на добавки.
 
 ### `tools/release.py`
 

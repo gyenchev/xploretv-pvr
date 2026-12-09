@@ -15,9 +15,12 @@ Output layout (``build/pages``)::
 The tree is published to the ``gyenchev.github.io`` user site, so the
 repository lives at ``https://gyenchev.github.io/repo/``.
 
-The plugin version defaults to the ``v*`` tag at HEAD, so the repository always
-serves the released build; without a tag it falls back to ``addon.xml``. The
-repository add-on version is independent and comes from its own manifest.
+The repository serves the last ``MAX_VERSIONS`` releases so Kodi's
+**Add-on information -> Versions** dialog can install older builds. Release
+versions come from ``v*`` tags: the tag at HEAD is built from the working tree,
+older ones are exported from their tags. Before the first tag the
+``addon.xml`` version is used. The repository add-on version is independent
+and comes from its own manifest.
 
 Usage:
     python3 tools/repo.py
@@ -26,9 +29,13 @@ Usage:
 import argparse
 import copy
 import hashlib
+import io
 import os
 import shutil
+import subprocess
 import sys
+import tarfile
+import tempfile
 import xml.etree.ElementTree as ET
 
 TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -38,31 +45,117 @@ sys.path.insert(0, TOOLS_DIR)
 import package  # noqa: E402
 import release  # noqa: E402
 
-PLUGIN_DIR = os.path.join(ROOT, "plugin.video.a1xploretv")
+PLUGIN_PATH = "plugin.video.a1xploretv"
+PLUGIN_DIR = os.path.join(ROOT, PLUGIN_PATH)
 REPO_ADDON_DIR = os.path.join(ROOT, "repository.gyenchev")
 SOURCE_URL = "https://github.com/gyenchev/xploretv-pvr"
+MAX_VERSIONS = 5
 
 
-def resolve_version(explicit=None):
-    if explicit:
-        return explicit.lstrip("v")
+def head_tag_version():
+    """Version of the ``v*`` tag at HEAD, or ``None``."""
     tagged = release.git(
         "tag", "--points-at", "HEAD", "--list", "v*", "--sort=-v:refname"
     )
-    if tagged:
-        return tagged.splitlines()[0].lstrip("v")
+    for line in tagged.splitlines():
+        version = line.strip().lstrip("v")
+        if release.VERSION_RE.match(version):
+            return version
+    return None
+
+
+def release_tags():
+    """[(version, tag)] for every release tag, newest version first."""
+    output = release.git("tag", "--list", "v*", "--sort=-v:refname")
+    result = []
+    for line in output.splitlines():
+        tag = line.strip()
+        version = tag.lstrip("v")
+        if not release.VERSION_RE.match(version):
+            continue
+        # Skip tags from before the add-on existed in the tree.
+        check = subprocess.run(
+            ("git", "cat-file", "-e", "%s:%s/addon.xml" % (tag, PLUGIN_PATH)),
+            cwd=ROOT,
+            capture_output=True,
+            check=False,
+        )
+        if check.returncode != 0:
+            continue
+        result.append((version, tag))
+    return result
+
+
+def resolve_version(explicit=None):
+    """Newest version the repository serves."""
+    if explicit:
+        return explicit.lstrip("v")
+    version = head_tag_version()
+    if version:
+        return version
+    tags = release_tags()
+    if tags:
+        # An untagged HEAD must not make the repository advertise a stale
+        # addon.xml version; keep serving the latest release instead.
+        return tags[0][0]
     return package.manifest_info(PLUGIN_DIR)[1]
+
+
+def shipped_versions(explicit=None):
+    """[(version, tag or None)] newest first, at most ``MAX_VERSIONS``."""
+    current = resolve_version(explicit)
+    if explicit:
+        return [(current, None)]
+    head = head_tag_version()
+    versions = [
+        (version, None if version == head else tag)
+        for version, tag in release_tags()[:MAX_VERSIONS]
+    ]
+    if not versions or versions[0][0] != current:
+        versions.insert(0, (current, None))
+        versions = versions[:MAX_VERSIONS]
+    return versions
 
 
 def manifest_root(addon_dir):
     return ET.parse(os.path.join(addon_dir, "addon.xml")).getroot()
 
 
-def addons_xml(version):
+def plugin_manifest(version, tag):
+    """addon.xml of one release, with the version baked into the archive."""
+    if tag:
+        content = release.git("show", "%s:%s/addon.xml" % (tag, PLUGIN_PATH))
+        root = ET.fromstring(content)
+    else:
+        root = copy.deepcopy(manifest_root(PLUGIN_DIR))
+    root.set("version", version)
+    return root
+
+
+def export_tag(tag, destination):
+    """Write the add-on tree of *tag* into *destination*."""
+    archive = subprocess.run(
+        ("git", "archive", "--format=tar", tag, PLUGIN_PATH),
+        cwd=ROOT,
+        capture_output=True,
+        check=False,
+    )
+    if archive.returncode != 0:
+        raise SystemExit(
+            "git archive %s failed: %s"
+            % (tag, archive.stderr.decode("utf-8", "replace").strip())
+        )
+    with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tar:
+        try:
+            tar.extractall(destination, filter="data")
+        except TypeError:  # Python < 3.12
+            tar.extractall(destination)
+
+
+def addons_xml(plugin_entries):
     root = ET.Element("addons")
-    plugin = copy.deepcopy(manifest_root(PLUGIN_DIR))
-    plugin.set("version", version)
-    root.append(plugin)
+    for entry in plugin_entries:
+        root.append(entry)
     root.append(copy.deepcopy(manifest_root(REPO_ADDON_DIR)))
     body = ET.tostring(root, encoding="unicode")
     return (
@@ -72,7 +165,15 @@ def addons_xml(version):
     ).encode("utf-8")
 
 
-def index_html(plugin_version, repo_id, repo_version):
+def plugin_file_links(versions, plugin_id):
+    return "\n".join(
+        '<li><a href="%(id)s/%(id)s-%(version)s.zip">%(id)s-%(version)s.zip</a></li>'
+        % {"id": plugin_id, "version": version}
+        for version in versions
+    )
+
+
+def index_html(plugin_version, plugin_versions, plugin_id, repo_id, repo_version):
     return """<!doctype html>
 <html lang="bg">
 <head>
@@ -118,7 +219,7 @@ def index_html(plugin_version, repo_id, repo_version):
 <li><a href="%(repo)s.zip">%(repo)s.zip</a></li>
 <li><a href="addons.xml">addons.xml</a></li>
 <li><a href="addons.xml.md5">addons.xml.md5</a></li>
-<li><a href="plugin.video.a1xploretv/plugin.video.a1xploretv-%(plugin_version)s.zip">plugin.video.a1xploretv-%(plugin_version)s.zip</a></li>
+%(plugin_files)s
 </ul>
 <p>Source: https://github.com/gyenchev/xploretv-pvr</p>
 <p>Repository add-on: <code>%(repo)s %(repo_version)s</code></p>
@@ -127,6 +228,7 @@ def index_html(plugin_version, repo_id, repo_version):
 """ % {
         "repo": repo_id,
         "plugin_version": plugin_version,
+        "plugin_files": plugin_file_links(plugin_versions, plugin_id),
         "repo_version": repo_version,
     }
 
@@ -146,9 +248,11 @@ def root_index_html():
 """
 
 
-def build(output_dir, version):
-    if not release.VERSION_RE.match(version):
-        raise SystemExit("invalid version %r; expected X.Y.Z" % version)
+def build(output_dir, explicit_version=None):
+    versions = shipped_versions(explicit_version)
+    current = versions[0][0]
+    if not release.VERSION_RE.match(current):
+        raise SystemExit("invalid version %r; expected X.Y.Z" % current)
 
     site_dir = os.path.abspath(output_dir)
     repo_dir = os.path.join(site_dir, "repo")
@@ -159,10 +263,21 @@ def build(output_dir, version):
     plugin_id, _ = package.manifest_info(PLUGIN_DIR)
     repo_id, repo_version = package.manifest_info(REPO_ADDON_DIR)
 
-    plugin_zip = os.path.join(
-        repo_dir, plugin_id, "%s-%s.zip" % (plugin_id, version)
-    )
-    plugin_files = package.build_zip(plugin_zip, PLUGIN_DIR, version)
+    manifests = []
+    plugin_files = 0
+    for version, tag in versions:
+        plugin_zip = os.path.join(
+            repo_dir, plugin_id, "%s-%s.zip" % (plugin_id, version)
+        )
+        if tag:
+            with tempfile.TemporaryDirectory() as tmp:
+                export_tag(tag, tmp)
+                plugin_files += package.build_zip(
+                    plugin_zip, os.path.join(tmp, PLUGIN_PATH), version
+                )
+        else:
+            plugin_files += package.build_zip(plugin_zip, PLUGIN_DIR, version)
+        manifests.append(plugin_manifest(version, tag))
 
     repo_zip = os.path.join(
         repo_dir, repo_id, "%s-%s.zip" % (repo_id, repo_version)
@@ -170,7 +285,7 @@ def build(output_dir, version):
     repo_files = package.build_zip(repo_zip, REPO_ADDON_DIR)
     shutil.copyfile(repo_zip, os.path.join(repo_dir, "%s.zip" % repo_id))
 
-    data = addons_xml(version)
+    data = addons_xml(manifests)
     with open(os.path.join(repo_dir, "addons.xml"), "wb") as handle:
         handle.write(data)
     digest = hashlib.md5(data).hexdigest()
@@ -179,7 +294,9 @@ def build(output_dir, version):
     ) as handle:
         handle.write(digest + "\n")
 
-    page = index_html(version, repo_id, repo_version)
+    page = index_html(
+        current, [version for version, _ in versions], plugin_id, repo_id, repo_version
+    )
     with open(os.path.join(repo_dir, "index.html"), "w", encoding="utf-8") as handle:
         handle.write(page)
     with open(os.path.join(site_dir, "index.html"), "w", encoding="utf-8") as handle:
@@ -187,7 +304,8 @@ def build(output_dir, version):
     open(os.path.join(site_dir, ".nojekyll"), "w").close()
 
     print("site      %s" % site_dir)
-    print("plugin    %s %s (%d files)" % (plugin_id, version, plugin_files))
+    print("plugin    %s %s (%d files)" % (plugin_id, current, plugin_files))
+    print("versions  %s" % ", ".join(version for version, _ in versions))
     print("repo      %s %s (%d files)" % (repo_id, repo_version, repo_files))
     print("addons    %s" % os.path.join(repo_dir, "addons.xml"))
     print("md5       %s" % digest)
@@ -198,7 +316,8 @@ def main(argv=None):
     parser.add_argument(
         "--version",
         default=None,
-        help="plugin version (default: v* tag at HEAD, then addon.xml)",
+        help="single version to build from the working tree "
+        "(default: the last %d releases)" % MAX_VERSIONS,
     )
     parser.add_argument(
         "--output-dir",
@@ -207,7 +326,7 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
 
-    build(args.output_dir, resolve_version(args.version))
+    build(args.output_dir, args.version)
     return 0
 
 
