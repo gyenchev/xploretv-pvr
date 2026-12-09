@@ -21,6 +21,7 @@
     <disclaimer lang="en_gb">Unofficial. This is not an official A1 add-on. All content rights remain with A1 Bulgaria.</disclaimer>
     <disclaimer lang="bg_bg">Неофициално. Това не е официална приставка на A1. Всички права върху съдържанието остават на A1 България.</disclaimer>
     <source>https://github.com/gyenchev/xploretv-pvr</source>
+    <license>GPL-3.0-or-later</license>
     <platform>all</platform>
     <assets>
       <icon>resources/icon.png</icon>
