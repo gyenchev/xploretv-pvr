@@ -182,26 +182,30 @@ also skips generation while the player is active.
 | `password` | empty | A1 account password. Stored by Kodi in the add-on settings. |
 | `device_name` | empty | Name shown for this device in A1 device management. Empty uses `KodiPVR (<hostname>)`, or `KodiPVR (<IP address>)` when no hostname is available. Only used when a new device is registered. |
 | `device_type` | `LINUX` | Device type sent during registration. Only used once. Leave it as `LINUX` unless you know that another type is required. |
-| `account_info` | read-only | Device/profile status text. Not editable. |
 
-### Playlist & EPG
+### Channels
+
+| Setting | Default | What it does |
+|---|---|---|
+| `include_unsubscribed` | off | Include channels that A1 marks as not subscribed / unsupported. Off by default. Enabling it may add channels that cannot be played and increases EPG traffic. |
+| `include_radio` | off | Include A1 radio channels when A1 returns any. Off by default. |
+| `allow_adult` | off | Include adult-rated channels and programmes. Off by default. When off, channels with `parentalRating.adult` and programmes with an adult rating are filtered out. |
+| `logo_white` | on | Request white channel logos, which are visible on Kodi's dark skins. Off requests A1's black logos, which suit light skins. |
+| `group_by_genre` | on | Put channels into PVR groups based on their EPG content. Off means every channel uses `group_title`. |
+| `group_broad` | on | Collapse A1's many fine-grained genres into broad groups: Общи, Новини, Спорт, Филми, Детски, Музика, Документални, Забавление. Off uses the raw A1 genre names. Only shown when grouping is on. |
+| `group_min_share` | `35` | In broad mode, the minimum percentage of a channel's past-week airtime that the leading group must have. Below it the channel goes to `Общи`. Range 0–100. Only shown when grouping is on. |
+| `group_title` | `A1 Xplore TV` | Fallback PVR group name when grouping is disabled or no group can be chosen. |
+| `channel_filter` | empty | Comma-separated A1 channel IDs to include, for example `231,154,165`. Empty means all allowed channels. Useful for testing and for keeping the add-on to one channel while debugging. |
+
+### Guide & catch-up
 
 | Setting | Default | What it does |
 |---|---|---|
 | `auto_generate` | on | Allow the background service to regenerate playlist and EPG automatically. If off, only the menu item generates files. |
-| `refresh_hours` | `12` | Minimum hours between automatic refreshes. The service checks every 30 seconds but only regenerates when this interval has passed. |
+| `refresh_hours` | `12` | Minimum hours between automatic refreshes. The service checks every 30 seconds but only regenerates when this interval has passed. Only shown when automatic generation is on. |
 | `epg_past_days` | `7` | How many days of past EPG to request and write. This is the main catch-up window. Maximum 7. |
 | `epg_future_days` | `2` | How many days of future EPG to request and write. Maximum 2. |
-| `catchup_days` | `7` | Catch-up window advertised in the M3U and written to IPTV Simple. Should not exceed `epg_past_days`. |
-| `logo_white` | on | Request white channel logos, which are visible on Kodi's dark skins. Off requests A1's black logos, which suit light skins. |
-| `include_unsubscribed` | off | Include channels that A1 marks as not subscribed / unsupported. Off by default. Enabling it may add channels that cannot be played and increases EPG traffic. |
-| `include_radio` | off | Include A1 radio channels when A1 returns any. Off by default. |
-| `allow_adult` | off | Include adult-rated channels and programmes. Off by default. When off, channels with `parentalRating.adult` and programmes with an adult rating are filtered out. |
-| `channel_filter` | empty | Comma-separated A1 channel IDs to include, for example `231,154,165`. Empty means all allowed channels. Useful for testing and for keeping the add-on to one channel while debugging. |
-| `group_title` | `A1 Xplore TV` | Fallback PVR group name when grouping is disabled or no group can be chosen. |
-| `group_by_genre` | on | Put channels into PVR groups based on their EPG content. Off means every channel uses `group_title`. |
-| `group_broad` | on | Collapse A1's many fine-grained genres into broad groups: Общи, Новини, Спорт, Филми, Детски, Музика, Документални, Забавление. Off uses the raw A1 genre names. |
-| `group_min_share` | `35` | In broad mode, the minimum percentage of a channel's past-week airtime that the leading group must have. Below it the channel goes to `Общи`. Range 0–100. |
+| `catchup_days` | `7` | Catch-up window advertised in the M3U and written to IPTV Simple. Should not exceed `epg_past_days`. Live rewind itself is limited to A1's 1-hour stream buffer. |
 | `request_delay_ms` | `100` | Delay in milliseconds between per-channel EPG requests. Raise it if A1 starts throttling; lower it to generate faster. The add-on already fetches one request per channel per EPG window, not one per programme. |
 
 ### Playback

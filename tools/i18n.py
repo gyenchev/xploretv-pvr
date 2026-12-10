@@ -33,9 +33,10 @@ def used_ids():
                 ids.update(int(value) for value in SOURCE_RE.findall(handle.read()))
     settings = ET.parse(os.path.join(ADDON_PATH, "resources", "settings.xml")).getroot()
     for element in settings.iter():
-        label = element.get("label")
-        if label and label.isdigit():
-            ids.add(int(label))
+        for attribute in ("label", "help"):
+            label = element.get(attribute)
+            if label and label.isdigit():
+                ids.add(int(label))
     return ids
 
 
