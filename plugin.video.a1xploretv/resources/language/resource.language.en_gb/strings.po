@@ -13,8 +13,12 @@ msgctxt "#30000"
 msgid "Account"
 msgstr ""
 
-msgctxt "#30001"
-msgid "Playlist & EPG"
+msgctxt "#30004"
+msgid "Channels"
+msgstr ""
+
+msgctxt "#30005"
+msgid "Guide & catch-up"
 msgstr ""
 
 msgctxt "#30002"
