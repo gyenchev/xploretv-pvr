@@ -107,6 +107,8 @@ def _heartbeat():
     if playing:
         if now - last >= interval:
             if not CLIENT.heartbeat():
+                # Space retries by the A1 interval, not by the 30s loop.
+                STATE.set("playback_last_heartbeat", now)
                 failures = int(STATE.get("playback_heartbeat_failures") or 0) + 1
                 STATE.set("playback_heartbeat_failures", failures)
                 if failures >= 3:

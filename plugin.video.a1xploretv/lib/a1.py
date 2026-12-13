@@ -14,6 +14,8 @@ from .util import log, read_query
 AUTH_BASE = "https://web.a1xploretv.bg:8843/ext_dev_facade/auth"
 GRAPHQL_URL = "https://web.a1xploretv.bg:8443/sdsmiddleware/Mtel/graphql/4.0"
 LICENSE_URL = "https://wvps.a1xploretv.bg:8063/?deviceId={device_id}"
+COOKIE_DOMAIN = "web.a1xploretv.bg"
+COOKIE_SUFFIX = "a1xploretv.bg"
 
 SESSION_ERROR = "0x02000000"
 CONCURRENCY_ERROR = "0x02000704"
@@ -78,6 +80,7 @@ class A1Client:
             "User-Agent": "Kodi A1 PVR/0.1",
             "Accept": "application/json",
         })
+        self._load_cookies()
 
     # ------------------------------------------------------------------ auth
 
@@ -89,6 +92,36 @@ class A1Client:
             "Accept": "application/json",
             "Content-Type": "application/json",
         }
+
+    def _save_cookies(self):
+        """Persist A1 cookies so the service process can send the heartbeat.
+
+        The heartbeat endpoint requires the cookies set by Login and playChannel
+        (``webfw-1-auth`` and ``BearerToken``). The plugin logs in and plays in
+        another process, so they have to travel through state.json.
+        """
+        stored = self.state.get("auth_cookies")
+        cookies = dict(stored) if isinstance(stored, dict) else {}
+        for cookie in self.session.cookies:
+            if (cookie.domain or "").lstrip(".").endswith(COOKIE_SUFFIX):
+                cookies[cookie.name] = cookie.value
+        if cookies and cookies != stored:
+            self.state.set("auth_cookies", cookies)
+
+    def _load_cookies(self):
+        cookies = self.state.get("auth_cookies")
+        if not isinstance(cookies, dict):
+            return
+        for name, value in cookies.items():
+            self.session.cookies.set(str(name), str(value), domain=COOKIE_DOMAIN, path="/")
+
+    def _has_login_cookie(self):
+        cookies = self.state.get("auth_cookies")
+        if not isinstance(cookies, dict):
+            return False
+        # playChannel adds BearerToken; Login adds the auth cookie. A state
+        # file first written by an older release only has the token fields.
+        return any(name != "BearerToken" for name in cookies)
 
     def _rest(self, action, params, method="POST"):
         url = AUTH_BASE + "/" + action
@@ -124,6 +157,7 @@ class A1Client:
         })
         if payload.get("device_id"):
             self.state.set("device_id", payload["device_id"])
+        self._save_cookies()
         log("logged in as user %s, device %s" % (self.state.get("user_id"), self.state.get("device_id")))
         return payload
 
@@ -174,13 +208,20 @@ class A1Client:
         if self.state.get("session_id") and self.state.get("user_id"):
             timeout = int(self.state.get("timeout") or 0)
             if timeout > int(time.time()):
-                return
-            try:
-                self.keep_alive()
-                return
-            except A1Error as exc:
-                log("session refresh failed: %s" % exc)
-                self.state.clear_session()
+                if self._has_login_cookie():
+                    return
+                # The heartbeat runs in the service process and needs the
+                # Login cookie, not just the SDS token.
+                log("A1 login cookies are missing; logging in again")
+            else:
+                try:
+                    self.keep_alive()
+                    if self._has_login_cookie():
+                        return
+                    log("A1 login cookies are missing; logging in again")
+                except A1Error as exc:
+                    log("session refresh failed: %s" % exc)
+                    self.state.clear_session()
 
         try:
             self.login(device_id)
@@ -198,6 +239,7 @@ class A1Client:
         if not timeout:
             raise A1Error("A1 did not return a session timeout")
         self.state.set("timeout", int(time.time()) + int(timeout))
+        self._save_cookies()
         log("session keep-alive: %ss" % timeout)
 
     # --------------------------------------------------------------- graphql
@@ -388,6 +430,7 @@ class A1Client:
             "playback_kind": kind,
             "playback_start_offset": start_offset,
         })
+        self._save_cookies()
         log("started %s playback session %s for %s" % (kind, info.get("sessionId"), item_id))
 
     def stop_playback(self, session_id=None):
@@ -411,6 +454,7 @@ class A1Client:
         url = self.state.get("playback_heartbeat_url")
         if not url:
             return False
+        self._load_cookies()
         try:
             response = self.session.get(url, headers=self._headers(), timeout=20)
             ok = response.status_code < 400

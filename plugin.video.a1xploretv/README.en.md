@@ -239,7 +239,7 @@ Everything is stored in the add-on profile:
 |---|---|
 | `playlist.m3u` | Channel list, logos, channel numbers, groups and catch-up templates. |
 | `epg.xml` | XMLTV guide with channel names, icons and programme metadata. |
-| `state.json` | Device ID, session token, profile/channel-list IDs, playback session and generation counters. Contains sensitive session data. |
+| `state.json` | Device ID, session token, A1 login cookies, profile/channel-list IDs, playback session and generation counters. Contains sensitive session data. |
 | `generate.lock` | Prevents two generations from running at the same time. Stale locks older than one hour are removed automatically. |
 
 The add-on creates its own IPTV Simple instance named `A1 Xplore TV`, usually
@@ -551,7 +551,7 @@ the full setup, validation and release process.
 ## Security and privacy
 
 - Credentials are stored in Kodi's add-on settings.
-- `state.json` contains a device ID, session token and playback session. Treat
+- `state.json` contains a device ID, session token, A1 login cookies and playback session. Treat
   it as sensitive.
 - The add-on talks only to A1 endpoints and does not send data elsewhere.
 - Generated files contain channel names, programme metadata and stream URLs

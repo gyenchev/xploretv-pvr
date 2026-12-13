@@ -49,7 +49,7 @@ server header `Comms-Server/1.0`).
 
 This add-on persists these in `state.json` in its Kodi profile directory:
 `user_id`, `session_id`, `device_id`, `profile_id`, `channel_list_id`, `timeout`,
-`playback_session_id`, `playback_kind` and `playback_start_offset`.
+`playback_session_id`, `playback_kind`, `playback_start_offset` and `auth_cookies`.
 
 `timeout` is stored as an **absolute Unix epoch second** at which the session should be refreshed
 (`now + sessionTimeout` from `keepSessionAlive`).
@@ -544,6 +544,11 @@ The full `PlaybackInfo` interface also exposes `deliveryKind`
 this add-on does not request them. The heartbeat query includes `adId=59` (an opaque
 backend identifier). The background service sends the heartbeat at the interval
 returned by A1 while Kodi is playing.
+
+The heartbeat endpoint authenticates with the cookies set by `Login` and
+`playChannel` (`webfw-1-auth` and `BearerToken`), not with the `SDSEVO_*`
+headers alone. The plugin stores those cookies in `state.json` so the separate
+background service process can send the heartbeat.
 
 ### 5.7 Start catch-up / restart playback
 

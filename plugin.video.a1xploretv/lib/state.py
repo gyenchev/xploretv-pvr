@@ -130,7 +130,7 @@ class State:
         self._mutate(values)
 
     def clear_session(self):
-        self._mutate(remove=("user_id", "session_id", "timeout"))
+        self._mutate(remove=("user_id", "session_id", "timeout", "auth_cookies"))
 
     def mark_generated(self, channels, events):
         self._mutate({

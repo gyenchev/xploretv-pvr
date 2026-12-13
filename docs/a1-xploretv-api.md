@@ -48,7 +48,7 @@
 
 Тази добавка ги запазва в `state.json` в профилната директория на Kodi:
 `user_id`, `session_id`, `device_id`, `profile_id`, `channel_list_id`, `timeout`,
-`playback_session_id`, `playback_kind` и `playback_start_offset`.
+`playback_session_id`, `playback_kind`, `playback_start_offset` и `auth_cookies`.
 
 `timeout` се пази като **абсолютна Unix епоха в секунди**, в която сесията трябва да бъде обновена
 (`now + sessionTimeout` от `keepSessionAlive`).
@@ -543,6 +543,11 @@ mutation playChannel($input: PlayChannelInput!) {
 тази добавка не ги заявява. Заявката за heartbeat включва `adId=59` (непрозрачен
 идентификатор от бекенда). Фоновата услуга изпраща heartbeat на интервала,
 върнат от A1, докато Kodi възпроизвежда.
+
+Heartbeat крайна точка се удостоверява с бисквитките от `Login` и
+`playChannel` (`webfw-1-auth` и `BearerToken`), а не само с `SDSEVO_*`
+заглавки. Добавката пази тези бисквитки в `state.json`, за да може отделният
+процес на фоновата услуга да изпраща heartbeat.
 
 ### 5.7 Стартиране на възпроизвеждане от архив / отначало
 
