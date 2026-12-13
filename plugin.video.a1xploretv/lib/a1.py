@@ -124,6 +124,7 @@ class A1Client:
         return any(name != "BearerToken" for name in cookies)
 
     def _rest(self, action, params, method="POST"):
+        self._load_cookies()
         url = AUTH_BASE + "/" + action
         headers = {"Content-Type": "application/json"}
         if method == "GET":
@@ -245,6 +246,9 @@ class A1Client:
     # --------------------------------------------------------------- graphql
 
     def _gql_raw(self, query, variables=None):
+        # The service process is long-lived; pick up cookies another process
+        # obtained from Login or playChannel before every request.
+        self._load_cookies()
         headers = self._headers()
         body = json.dumps({"query": query, "variables": variables}).encode("utf-8")
         response = self.session.post(GRAPHQL_URL, data=body, headers=headers, timeout=90)
