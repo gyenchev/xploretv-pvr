@@ -321,7 +321,17 @@ class A1Client:
 
     # -------------------------------------------------------------- playback
 
-    def _play(self, query_name, payload, retry=True):
+    def _stop_previous(self):
+        """Stop the stored playback session (best effort) and return its id."""
+        if not self.settings.get_bool("stop_previous_session", True):
+            return None
+        session_id = self.state.get("playback_session_id")
+        if not session_id:
+            return None
+        self.stop_playback(session_id)
+        return str(session_id)
+
+    def _play(self, query_name, payload, retry=True, previous=None):
         self.ensure_session()
         query = read_query(query_name)
         try:
@@ -330,39 +340,39 @@ class A1Client:
             if retry and exc.code == SESSION_ERROR:
                 self.state.clear_session()
                 self.ensure_session()
-                return self._play(query_name, payload, retry=False)
+                return self._play(query_name, payload, retry=False, previous=previous)
             if retry and exc.code == CONCURRENCY_ERROR:
-                log("A1 concurrent session limit hit; stopping previous session")
-                self.stop_playback(self.state.get("playback_session_id"))
-                return self._play(query_name, payload, retry=False)
+                if previous:
+                    log("A1 concurrent session limit hit; stopping previous session")
+                    self.stop_playback(previous)
+                    return self._play(query_name, payload, retry=False, previous=None)
+                log("A1 concurrent session limit hit; no stored session to release")
             raise
         return result
 
     def play_channel(self, channel_id):
-        if self.settings.get_bool("stop_previous_session", True):
-            self.stop_playback(self.state.get("playback_session_id"))
+        previous = self._stop_previous()
         result = self._play("playChannel.graphql", {
             "input": {"channelId": str(channel_id), "replaceSessionId": None}
-        })
+        }, previous=previous)
         info = (((result.get("data") or {}).get("playChannel") or {}).get("playbackInfo"))
         if not info:
             raise A1Error(localized(30302) % channel_id)
-        self._remember_playback(info, "live")
+        self._remember_playback(info, "live", channel_id)
         return info
 
     def catchup_event(self, event_id):
-        if self.settings.get_bool("stop_previous_session", True):
-            self.stop_playback(self.state.get("playback_session_id"))
+        previous = self._stop_previous()
         result = self._play("catchupEvent.graphql", {
             "input": {"eventId": str(event_id), "replaceSessionId": None}
-        })
+        }, previous=previous)
         info = (((result.get("data") or {}).get("catchupEvent") or {}).get("playbackInfo"))
         if not info:
             raise A1Error(localized(30303) % event_id)
-        self._remember_playback(info, "catchup")
+        self._remember_playback(info, "catchup", event_id)
         return info
 
-    def _remember_playback(self, info, kind):
+    def _remember_playback(self, info, kind, item_id=None):
         heartbeat = info.get("heartbeat") or {}
         start_offset = 0
         if kind == "catchup":
@@ -374,16 +384,23 @@ class A1Client:
             "playback_heartbeat_include_auth": bool(heartbeat.get("includeAuthHeaders")),
             "playback_started": int(time.time()),
             "playback_last_heartbeat": 0,
+            "playback_heartbeat_failures": 0,
             "playback_kind": kind,
             "playback_start_offset": start_offset,
         })
+        log("started %s playback session %s for %s" % (kind, info.get("sessionId"), item_id))
 
     def stop_playback(self, session_id=None):
         session_id = session_id or self.state.get("playback_session_id")
         if not session_id:
             return
         try:
-            self.graphql(read_query("stopPlayback.graphql"), {"input": {"sessionId": str(session_id)}})
+            result = self.graphql(read_query("stopPlayback.graphql"), {"input": {"sessionId": str(session_id)}})
+            stopped = ((result.get("data") or {}).get("stopPlayback") or {}).get("success")
+            if stopped is False:
+                log("stopPlayback reported failure for session %s" % session_id)
+            else:
+                log("stopped playback session %s" % session_id)
         except A1Error as exc:
             log("stopPlayback failed (ignored): %s" % exc)
         finally:

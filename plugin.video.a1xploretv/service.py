@@ -129,6 +129,9 @@ def main():
         return
     while not MONITOR.abortRequested():
         try:
+            # The plugin updates state.json on every zap. Reload it so the
+            # heartbeat and session release always use the current session.
+            STATE.reload()
             _heartbeat()
         except Exception as exc:
             log("heartbeat loop error: %s" % exc)
@@ -139,6 +142,7 @@ def main():
         if MONITOR.waitForAbort(30):
             break
     try:
+        STATE.reload()
         CLIENT.stop_playback(STATE.get("playback_session_id"))
     except Exception:
         pass
