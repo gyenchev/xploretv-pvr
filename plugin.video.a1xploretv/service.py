@@ -17,11 +17,12 @@ from lib.a1 import A1Client
 from lib.config import Settings
 from lib.generator import generate_all
 from lib.iptvsimple import configure as configure_iptvsimple
+from lib.operators import state_file
 from lib.state import State
 from lib.util import log, profile_dir
 
 SETTINGS = Settings()
-STATE = State()
+STATE = State(state_file(SETTINGS))
 CLIENT = A1Client(SETTINGS, STATE)
 MONITOR = xbmc.Monitor()
 PLAYER = xbmc.Player()

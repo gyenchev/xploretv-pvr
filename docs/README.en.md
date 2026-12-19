@@ -1,4 +1,4 @@
-> [Български](README.md) · [English](README.en.md)
+> [Български](README.md) · [English](README.en.md) · [Srpski](README.sr.md)
 
 # Documentation
 

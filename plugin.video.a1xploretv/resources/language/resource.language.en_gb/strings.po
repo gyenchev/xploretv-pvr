@@ -30,6 +30,10 @@ msgid "IPTV Simple Client"
 msgstr ""
 
 # Settings: entries
+msgctxt "#30037"
+msgid "Operator (bg = Bulgaria, rs = Serbia)"
+msgstr ""
+
 msgctxt "#30010"
 msgid "A1 username (e-mail)"
 msgstr ""
@@ -335,4 +339,8 @@ msgstr ""
 
 msgctxt "#30304"
 msgid "A1 returned no household profiles"
+msgstr ""
+
+msgctxt "#30305"
+msgid "A1 did not return a channel list id"
 msgstr ""

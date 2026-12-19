@@ -7,6 +7,7 @@ import time
 from xml.sax.saxutils import escape, quoteattr
 
 from .i18n import localized
+from .operators import OPERATORS, get_operator
 from .util import atomic_write, ensure_dir, log, profile_dir
 
 XMLTV_DAYS_MAX = 14
@@ -82,18 +83,30 @@ def _rating_value(meta):
 
 
 _BROAD_GROUPS = [
-    (localized(30200), ("за възрастни", "adult", "еротик")),
-    (localized(30201), ("анимация", "анимацион", "детски", "kids", "family")),
-    (localized(30202), ("музика", "music", "концерт")),
-    (localized(30203), ("спорт", "футбол", "тенис", "боен", "баскет", "волей", "формула", "борба", "мотор", "автомоб")),
-    (localized(30204), ("новини", "информационно", "актуални", "икономика", "политика", "новинар")),
-    (localized(30205), ("филм", "драма", "криминален", "трилър", "фантастика",
-                        "приключенски", "биографичен", "романтична", "комедия", "екшън")),
+    (localized(30200), ("за възрастни", "adult", "еротик", "odrasli", "erotsk")),
+    (localized(30201), ("анимация", "анимацион", "детски", "kids", "family",
+                        "animir", "dečij", "decji", "deca", "porodič", "porodic")),
+    (localized(30202), ("музика", "music", "концерт", "muzik", "koncert")),
+    (localized(30203), ("спорт", "футбол", "тенис", "боен", "баскет", "волей",
+                        "формула", "борба", "мотор", "автомоб",
+                        "sport", "fudbal", "tenis", "košark", "kosark", "odbojk")),
+    (localized(30204), ("новини", "информационно", "актуални", "икономика", "политика", "новинар",
+                        "vesti", "informativ", "aktuelno", "ekonomij", "politik",
+                        "info magazin", "reportaž", "reportaz", "prognoz")),
     (localized(30206), ("документален", "история", "исторически", "животни", "природа",
                         "пътуване", "туризъм", "религия", "култура", "наука", "медицина",
                         "образование", "селско", "военен", "социално", "право", "престъпност",
-                        "риболов", "лов")),
-    (localized(30207), ("забавление", "реалити", "тв шоу", "кулинарно", "игра", "хоби")),
+                        "риболов", "лов",
+                        "dokumentar", "životinj", "zivotinj", "prirod",
+                        "putovanj", "turizam", "religij", "kultur", "nauk", "medicin",
+                        "obrazovanj", "poljoprivred", "vojn", "socijal", "ribolov")),
+    (localized(30205), ("филм", "драма", "криминален", "трилър", "фантастика",
+                        "приключенски", "биографичен", "романтична", "комедия", "екшън",
+                        "film", "drama", "krimi", "triler", "naučn", "naucn", "fantastik",
+                        "avantur", "biograf", "romant", "komedij", "akcij", "serij")),
+    (localized(30207), ("забавление", "реалити", "тв шоу", "кулинарно", "игра", "хоби",
+                        "zabav", "rijalit", "reality", "kulinar", "hobi",
+                        "kviz", "talk", "mozaik")),
 ]
 
 
@@ -108,7 +121,8 @@ def broad_group(genre):
     return localized(30208)
 
 
-_IGNORED_GENRE_NEEDLES = ("реклам", "телепазар", "продажб", "търговск")
+_IGNORED_GENRE_NEEDLES = ("реклам", "телепазар", "продажб", "търговск",
+                          "reklam", "teleshop", "prodaj")
 
 # A1 has no channel category. These are known channels whose content mix makes
 # the airtime heuristic misleading (general-interest, kids, music, motorsport).
@@ -133,7 +147,9 @@ CHANNEL_GROUP_OVERRIDES = {
 }
 
 
-def channel_group_override(channel_id):
+def channel_group_override(channel_id, operator="bg"):
+    if operator != "bg":
+        return None
     group_id = CHANNEL_GROUP_OVERRIDES.get(str(channel_id))
     return localized(group_id) if group_id else None
 
@@ -180,7 +196,7 @@ def choose_group(events, broad=True, min_share=35):
     return top
 
 
-def _programme_xml(event, channel_id, allow_adult, allow_catchup=True):
+def _programme_xml(event, channel_id, allow_adult, allow_catchup=True, lang="bg"):
     if not allow_adult and ((event.get("parentalRating") or {}).get("adult")):
         return None
     start = _xmltv_time(event.get("start"))
@@ -201,18 +217,18 @@ def _programme_xml(event, channel_id, allow_adult, allow_catchup=True):
         attrs.append("catchup-id=%s" % _attr(event.get("id")))
 
     parts = ["  <programme %s>" % " ".join(attrs)]
-    parts.append("    <title lang=\"bg\">%s</title>" % escape(title))
+    parts.append("    <title lang=\"%s\">%s</title>" % (lang, escape(title)))
     if desc:
-        parts.append("    <desc lang=\"bg\">%s</desc>" % escape(desc))
+        parts.append("    <desc lang=\"%s\">%s</desc>" % (lang, escape(desc)))
     if genre:
-        parts.append("    <category lang=\"bg\">%s</category>" % escape(genre))
+        parts.append("    <category lang=\"%s\">%s</category>" % (lang, escape(genre)))
     if thumb:
         parts.append("    <icon src=%s />" % _attr(thumb))
     episode = meta.get("episodeInfo") or {}
     season = episode.get("season")
     number = episode.get("number")
     if episode.get("title"):
-        parts.append("    <sub-title lang=\"bg\">%s</sub-title>" % escape(episode.get("title")))
+        parts.append("    <sub-title lang=\"%s\">%s</sub-title>" % (lang, escape(episode.get("title"))))
     if season is not None and number is not None:
         try:
             parts.append("    <episode-num system=\"onscreen\">S%02dE%02d</episode-num>" % (int(season), int(number)))
@@ -281,7 +297,7 @@ def build_m3u(channels, settings):
     return "\n".join(lines) + "\n"
 
 
-def build_xmltv(channels, events_by_channel, allow_adult):
+def build_xmltv(channels, events_by_channel, allow_adult, lang="bg"):
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<tv generator-info-name="A1 Xplore TV PVR">',
@@ -292,7 +308,7 @@ def build_xmltv(channels, events_by_channel, allow_adult):
         channel_id = channel.get("id")
         allow_catchup = channel.get("_catchup", True)
         for event in events_by_channel.get(str(channel_id), []):
-            programme = _programme_xml(event, channel_id, allow_adult, allow_catchup)
+            programme = _programme_xml(event, channel_id, allow_adult, allow_catchup, lang)
             if programme:
                 lines.append(programme)
     lines.append("</tv>")
@@ -358,12 +374,14 @@ def generate_all(client, settings, progress=None):
     group_broad = settings.get_bool("group_broad", True)
     min_share = settings.get_int("group_min_share", 35)
     fallback_group = settings.get("group_title") or "A1 Xplore TV"
+    operator = get_operator(settings)
+    epg_lang = OPERATORS[operator]["epg_lang"]
     for channel in channels:
         events = events_by_channel.get(str(channel.get("id")), [])
         channel["_catchup"] = channel_supports_catchup(events)
     if group_by_genre:
         for channel in channels:
-            group = channel_group_override(channel.get("id")) or choose_group(
+            group = channel_group_override(channel.get("id"), operator) or choose_group(
                 events_by_channel.get(str(channel.get("id")), []),
                 broad=group_broad,
                 min_share=min_share,
@@ -385,7 +403,7 @@ def generate_all(client, settings, progress=None):
     m3u_path = os.path.join(profile, "playlist.m3u")
     epg_path = os.path.join(profile, "epg.xml")
     m3u = build_m3u(channels, settings)
-    xmltv = build_xmltv(channels, events_by_channel, allow_adult)
+    xmltv = build_xmltv(channels, events_by_channel, allow_adult, epg_lang)
     atomic_write(m3u_path, m3u)
     atomic_write(epg_path, xmltv)
 

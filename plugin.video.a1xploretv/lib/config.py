@@ -5,6 +5,7 @@ import os
 from .util import ADDON, KODI, log
 
 _ENV_MAP = {
+    "operator": "A1_OPERATOR",
     "username": "A1_USERNAME",
     "password": "A1_PASSWORD",
     "device_name": "A1_DEVICE_NAME",
@@ -32,6 +33,7 @@ _ENV_MAP = {
 }
 
 _DEFAULTS = {
+    "operator": "bg",
     "username": "",
     "password": "",
     "device_name": "",

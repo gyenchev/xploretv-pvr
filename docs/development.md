@@ -1,4 +1,4 @@
-> [Български](development.md) · [English](development.en.md)
+> [Български](development.md) · [English](development.en.md) · [Srpski](development.sr.md)
 
 # Разработка и releases
 
@@ -58,6 +58,7 @@ export A1_DEV_PROFILE="$HOME/Library/Application Support/Kodi/userdata/addon_dat
 
 | Променлива | По подразбиране | Предназначение |
 |---|---|---|
+| `A1_OPERATOR` | `bg` | A1 оператор: `bg` = България, `rs` = Сърбия. |
 | `A1_USERNAME` / `A1_PASSWORD` | празно | A1 акаунт. |
 | `A1_DEV_PROFILE` | `.dev_state/` | Повторно използване на профил на добавката в Kodi. |
 | `A1_CHANNEL_FILTER` | празно | A1 channel ID-та, разделени със запетая. |
@@ -75,10 +76,11 @@ export A1_DEV_PROFILE="$HOME/Library/Application Support/Kodi/userdata/addon_dat
 ## Локализация
 
 Текстовете на добавката са в `plugin.video.a1xploretv/resources/language/`:
-`resource.language.en_gb` е основата и резервният вариант, а
-`resource.language.bg_bg` е българският превод. Kodi избира езика от езика на
-интерфейса си, така че български Kodi показва български менюта и настройки, а
-всяка друга комбинация — английски.
+`resource.language.en_gb` е основата и резервният вариант,
+`resource.language.bg_bg` е българският превод, а `resource.language.sr_rs` е
+сръбският превод. Kodi избира езика от езика на интерфейса си, така че
+български Kodi показва български менюта и настройки, сръбски Kodi показва
+сръбски, а всяка друга комбинация — английски.
 
 В кода текст се взима с `localized(<id>)` от `lib/i18n.py`. Извън Kodi
 (инструментите в `tools/`) същата функция връща английския текст.
@@ -129,6 +131,7 @@ python3 tools/regroup.py --m3u /path/to/playlist.m3u --epg /path/to/epg.xml
 - `--raw` — използване на суровите A1 жанрове вместо широките групи.
 - `--min-share` — минимален дял на доминиращото време в ефир.
 - `--fallback-group` — група, използвана, когато не може да бъде избрана друга.
+- `--operator` — A1 оператор, чиито правила за групи важат (`bg` или `rs`).
 
 ### `tools/package.py`
 

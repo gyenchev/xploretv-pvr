@@ -1,4 +1,4 @@
-> [Български](development.md) · [English](development.en.md)
+> [Български](development.md) · [English](development.en.md) · [Srpski](development.sr.md)
 
 # Development and releases
 
@@ -57,6 +57,7 @@ ones are:
 
 | Variable | Default | Purpose |
 |---|---|---|
+| `A1_OPERATOR` | `bg` | A1 operator: `bg` = Bulgaria, `rs` = Serbia. |
 | `A1_USERNAME` / `A1_PASSWORD` | empty | A1 account. |
 | `A1_DEV_PROFILE` | `.dev_state/` | Reuse a Kodi add-on profile. |
 | `A1_CHANNEL_FILTER` | empty | Comma-separated A1 channel IDs. |
@@ -75,9 +76,10 @@ ones are:
 
 Add-on strings live in `plugin.video.a1xploretv/resources/language/`:
 `resource.language.en_gb` is the base and the fallback, `resource.language.bg_bg`
-is the Bulgarian translation. Kodi picks the language from its UI language, so a
-Bulgarian Kodi shows Bulgarian menus and settings and any other language shows
-English.
+is the Bulgarian translation and `resource.language.sr_rs` is the Serbian
+translation. Kodi picks the language from its UI language, so Bulgarian Kodi
+shows Bulgarian menus and settings, Serbian Kodi shows Serbian, and any other
+language shows English.
 
 Code reads strings with `localized(<id>)` from `lib/i18n.py`. Outside Kodi (the
 tools in `tools/`) the same function returns the English text.
@@ -126,6 +128,7 @@ Useful flags:
 - `--raw` — use raw A1 genres instead of broad groups.
 - `--min-share` — minimum dominant airtime share.
 - `--fallback-group` — group used when no group can be chosen.
+- `--operator` — A1 operator whose channel group overrides apply (`bg` or `rs`).
 
 ### `tools/package.py`
 

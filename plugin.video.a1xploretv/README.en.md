@@ -1,7 +1,9 @@
+> [Български](README.md) · [English](README.en.md) · [Srpski](README.sr.md)
+
 # A1 Xplore TV PVR for Kodi
 
-Unofficial Kodi add-on that turns an **A1 Xplore TV** subscription into a normal
-Kodi PVR source.
+Unofficial Kodi add-on that turns an **A1 Xplore TV** subscription in Bulgaria or
+Serbia into a normal Kodi PVR source.
 
 It does **not** replace Kodi's player and it does **not** re-encode anything. It
 logs in to A1, generates an M3U playlist and an XMLTV guide, lets **PVR IPTV
@@ -9,7 +11,7 @@ Simple Client** import them, and resolves each live or catch-up stream through
 Kodi's `inputstream.adaptive` with Widevine DRM.
 
 > This is not an official A1 add-on. It is developed with AI assistance. All
-> content rights remain with A1 Bulgaria.
+> content rights remain with A1.
 
 ## Contents
 
@@ -178,6 +180,7 @@ also skips generation while the player is active.
 
 | Setting | Default | What it does |
 |---|---|---|
+| `operator` | `bg` | A1 operator: `bg` = A1 Bulgaria, `rs` = A1 Serbia. Each operator keeps its own device registration and session state. |
 | `username` | empty | A1 account e-mail. Used for login. |
 | `password` | empty | A1 account password. Stored by Kodi in the add-on settings. |
 | `device_name` | empty | Name shown for this device in A1 device management. Empty uses `KodiPVR (<hostname>)`, or `KodiPVR (<IP address>)` when no hostname is available. Only used when a new device is registered. |

@@ -71,7 +71,7 @@ def parse_entry(extinf, url):
     }
 
 
-def regroup(m3u_path, epg_path, fallback_group, broad=True, min_share=35):
+def regroup(m3u_path, epg_path, fallback_group, broad=True, min_share=35, operator="bg"):
     events_by_channel = epg_events(epg_path)
     with open(m3u_path, "r", encoding="utf-8") as fh:
         lines = [line.rstrip("\n") for line in fh]
@@ -90,7 +90,7 @@ def regroup(m3u_path, epg_path, fallback_group, broad=True, min_share=35):
             entry["group"] = "Radio"
         else:
             channel_id = entry["id"][3:] if entry["id"].startswith("a1-") else entry["id"]
-            group = channel_group_override(channel_id) or choose_group(
+            group = channel_group_override(channel_id, operator) or choose_group(
                 events_by_channel.get(entry["id"], []), broad=broad, min_share=min_share)
             entry["group"] = _clean_m3u(group or fallback_group)
     entries.sort(key=lambda item: (item["group"], int(item["number"] or 999999), item["name"]))
@@ -123,10 +123,12 @@ def main():
     parser.add_argument("--raw", action="store_true", help="Use raw EPG genres instead of broad groups")
     parser.add_argument("--min-share", type=int, default=35,
                         help="Minimum dominant airtime share for broad grouping (default 35)")
+    parser.add_argument("--operator", choices=("bg", "rs"), default="bg",
+                        help="A1 operator whose channel group overrides apply (default bg)")
     args = parser.parse_args()
     entries, counts = regroup(
         args.m3u, args.epg, args.fallback_group,
-        broad=not args.raw, min_share=args.min_share,
+        broad=not args.raw, min_share=args.min_share, operator=args.operator,
     )
     print("regrouped %d channels" % len(entries))
     for group, count in counts.most_common():
