@@ -14,7 +14,7 @@ dist/
 .idea/
 .vscode/
 kodi_backup/
-state.json
+state*.json*
 playlist.m3u
 epg.xml
 .coverage

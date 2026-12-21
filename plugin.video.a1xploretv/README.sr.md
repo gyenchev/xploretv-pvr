@@ -136,7 +136,8 @@ Pri prvoj uspešnoj prijavi dodatak:
 1. traži od A1-a da kreira uređaj sa konfigurisanim `device_name`;
 2. ako je `device_name` prazno, koristi `KodiPVR (<hostname>)`, uz rezervu
    `KodiPVR (<IP address>)` kada nije dostupno ime hosta;
-3. čuva vraćeni ID uređaja u `state.json`;
+3. čuva vraćeni ID uređaja u fajlu stanja aktivnog operatora (`state.json` za
+   `bg`, `state-rs.json` za `rs`);
 4. prijavljuje se sa tim ID-om uređaja.
 
 `device_type` se šalje samo tokom registracije. Podrazumevano je `LINUX` i ne treba
@@ -240,7 +241,7 @@ Sve se čuva u profilu dodatka:
 |---|---|
 | `playlist.m3u` | Lista kanala, logotipi, brojevi kanala, grupe i šabloni arhive. |
 | `epg.xml` | XMLTV vodič sa nazivima kanala, ikonama i metapodacima emisija. |
-| `state.json` | ID uređaja, token sesije, A1 kolačići za prijavu, ID-ovi profila/liste kanala, sesija reprodukcije i brojači generisanja. Sadrži osetljive podatke sesije. |
+| `state.json` / `state-rs.json` | ID uređaja, token sesije, A1 kolačići za prijavu, ID-ovi profila/liste kanala, sesija reprodukcije i brojači generisanja. Sadrže osetljive podatke sesije. `state.json` je za Bugarsku, a `state-rs.json` za Srbiju. |
 | `generate.lock` | Sprečava istovremeno pokretanje dva generisanja. Zastareli fajlovi zaključavanja stariji od jednog sata se automatski uklanjaju. |
 
 Dodatak kreira sopstvenu IPTV Simple instancu pod nazivom `A1 Xplore TV`, obično
@@ -558,9 +559,8 @@ podešavanja, validacije i izdavanja.
 ## Bezbednost i privatnost
 
 - Akreditivi se čuvaju u Kodi podešavanjima dodatka.
-- `state.json` sadrži ID uređaja, token sesije, A1 kolačiće za prijavu i sesiju
-  reprodukcije. Tretirajte ga kao osetljiv.
+- `state.json` (Bugarska) i `state-rs.json` (Srbija) sadrže ID uređaja, token sesije, A1 kolačiće za prijavu i sesiju reprodukcije. Tretirajte ih kao osetljive.
 - Dodatak komunicira samo sa A1 endpointima i ne šalje podatke drugde.
 - Generisani fajlovi sadrže nazive kanala, metapodatke emisija i URL-ove strimova sa
   kratkotrajnim tokenima.
-- `.env`, `state.json` i generisane plejliste git ignoriše u ovom repozitorijumu.
+- `.env`, fajlovi stanja operatora (`state.json` / `state-rs.json`) i generisane plejliste git ignoriše u ovom repozitorijumu.

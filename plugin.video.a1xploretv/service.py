@@ -17,7 +17,7 @@ from lib.a1 import A1Client
 from lib.config import Settings
 from lib.generator import generate_all
 from lib.iptvsimple import configure as configure_iptvsimple
-from lib.operators import state_file
+from lib.operators import get_operator, state_file
 from lib.state import State
 from lib.util import log, profile_dir
 
@@ -27,6 +27,7 @@ CLIENT = A1Client(SETTINGS, STATE)
 MONITOR = xbmc.Monitor()
 PLAYER = xbmc.Player()
 
+_OPERATOR = get_operator(SETTINGS)
 _LOCK = os.path.join(profile_dir(), "generate.lock")
 _THREAD = None
 _LAST_GENERATION_CHECK = 0
@@ -125,6 +126,30 @@ def _heartbeat():
             CLIENT.stop_playback(session_id)
 
 
+def _sync_operator():
+    """Swap state and client when the operator setting changes.
+
+    Kodi keeps the service process alive across settings changes. Wait until
+    any running generation has finished so it keeps the old client throughout.
+    """
+    global STATE, CLIENT, _OPERATOR
+    operator = get_operator(SETTINGS)
+    if operator == _OPERATOR:
+        return
+    if _THREAD is not None and _THREAD.is_alive():
+        return
+    log("operator changed from %s to %s; reloading state" % (_OPERATOR, operator))
+    session_id = STATE.get("playback_session_id")
+    if session_id:
+        try:
+            CLIENT.stop_playback(session_id)
+        except Exception as exc:
+            log("failed to stop previous operator playback: %s" % exc)
+    _OPERATOR = operator
+    STATE = State(state_file(SETTINGS))
+    CLIENT = A1Client(SETTINGS, STATE)
+
+
 def main():
     log("service started")
     # Let Kodi finish starting up.
@@ -132,7 +157,8 @@ def main():
         return
     while not MONITOR.abortRequested():
         try:
-            # The plugin updates state.json on every zap. Reload it so the
+            _sync_operator()
+            # The plugin updates the active state file on every zap. Reload it so the
             # heartbeat and session release always use the current session.
             STATE.reload()
             _heartbeat()
@@ -145,6 +171,7 @@ def main():
         if MONITOR.waitForAbort(30):
             break
     try:
+        _sync_operator()
         STATE.reload()
         CLIENT.stop_playback(STATE.get("playback_session_id"))
     except Exception:

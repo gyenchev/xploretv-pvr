@@ -21,6 +21,7 @@ Reverzno inženjerisana A1 API referenca se nalazi u
 | `tools/package.py` | Pravi instalabilni zip dodatka. |
 | `tools/repo.py` | Pravi stablo Kodi repozitorijuma za GitHub Pages. |
 | `tools/i18n.py` | Proverava prevode u odnosu na stringove koje kod koristi. |
+| `tests/` | Jedinični testovi standardne biblioteke za operatere i EPG izlaz. |
 | `requirements.txt` | Python zavisnosti za razvojne alate. |
 | `.env.example` | Šablon razvojnog okruženja. |
 | `dist/` | Generisani release arhivi (ignorisani od strane git-a). |
@@ -203,6 +204,7 @@ python3 -m py_compile plugin.video.a1xploretv/default.py \
     plugin.video.a1xploretv/service.py \
     plugin.video.a1xploretv/lib/*.py \
     tools/*.py
+python3 -m unittest discover -s tests -v
 python3 - <<'PY'
 import xml.etree.ElementTree as ET
 ET.parse("plugin.video.a1xploretv/resources/settings.xml")
@@ -266,7 +268,7 @@ tag na `HEAD`-u i zamenjuje njegov release i asset.
   jednom po kanalu za svaki EPG prozor; ne anketira po programu.
 - Ne dodajte VOD, snimanja, podsetnike ili druge A1 funkcije u ovaj dodatak.
   Njegov obim je TV uživo, arhiva i EPG.
-- Generisani fajlovi (`playlist.m3u`, `epg.xml`, `state.json`) i `.env` su
+- Generisani fajlovi (`playlist.m3u`, `epg.xml`, `state.json` / `state-rs.json`) i `.env` su
   ignorisani od strane git-a. Nikada ne komitujte akreditive, session tokene,
   stanje uređaja ili release arhive.
 - Registracija uređaja je praktično trajna. Ponovo koristite `A1_DEV_PROFILE`

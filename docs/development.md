@@ -21,6 +21,7 @@
 | `tools/package.py` | Създаване на инсталируем zip архив на добавката. |
 | `tools/repo.py` | Създаване на дървото на хранилището за Kodi за GitHub Pages. |
 | `tools/i18n.py` | Проверка на преводите срещу използваните в кода текстове. |
+| `tests/` | Модулни тестове със стандартната библиотека за операторите и EPG изхода. |
 | `requirements.txt` | Python зависимости за инструментите за разработка. |
 | `.env.example` | Шаблон за среда за разработка. |
 | `dist/` | Генерирани release архиви (игнорирани от git). |
@@ -92,8 +93,8 @@ export A1_DEV_PROFILE="$HOME/Library/Application Support/Kodi/userdata/addon_dat
 | `30200–30299` | Групи на каналите в PVR. |
 | `30300–30399` | Грешки, показвани в диалог. |
 
-`python3 tools/i18n.py` проверява, че всяко използвано ID съществува и в двата
-файла; CI изпълнява същата проверка. За нов език копирайте
+`python3 tools/i18n.py` проверява, че всяко използвано ID съществува във всички
+езикови файлове; CI изпълнява същата проверка. За нов език копирайте
 `resource.language.en_gb` като `resource.language.<lang>` и преведете
 стойностите на `msgstr`.
 
@@ -208,6 +209,7 @@ python3 -m py_compile plugin.video.a1xploretv/default.py \
     plugin.video.a1xploretv/service.py \
     plugin.video.a1xploretv/lib/*.py \
     tools/*.py
+python3 -m unittest discover -s tests -v
 python3 - <<'PY'
 import xml.etree.ElementTree as ET
 ET.parse("plugin.video.a1xploretv/resources/settings.xml")
@@ -274,7 +276,7 @@ tag-а на `HEAD` и заменя неговия release и asset.
   прави заявки за всяко предаване.
 - Не добавяйте VOD, записи, напомняния или други функции на A1 към тази добавка.
   Обхватът ѝ е телевизия на живо, архив и електронна програма.
-- Генерираните файлове (`playlist.m3u`, `epg.xml`, `state.json`) и `.env` са
+- Генерираните файлове (`playlist.m3u`, `epg.xml`, `state.json` / `state-rs.json`) и `.env` са
   игнорирани от git. Никога не commit-вайте данни за достъп, токени за сесии,
   състояние на устройство или release архиви.
 - Регистрацията на устройство е на практика постоянна. Използвайте повторно

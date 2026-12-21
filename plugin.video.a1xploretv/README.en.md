@@ -137,7 +137,8 @@ On the first successful login the add-on:
 1. asks A1 to create a device with the configured `device_name`;
 2. if `device_name` is empty, uses `KodiPVR (<hostname>)`, falling back to
    `KodiPVR (<IP address>)` when no hostname is available;
-3. stores the returned device ID in `state.json`;
+3. stores the returned device ID in the active operator's state file
+   (`state.json` for `bg`, `state-rs.json` for `rs`);
 4. logs in with that device ID.
 
 `device_type` is sent only during registration. It defaults to `LINUX` and does
@@ -242,7 +243,7 @@ Everything is stored in the add-on profile:
 |---|---|
 | `playlist.m3u` | Channel list, logos, channel numbers, groups and catch-up templates. |
 | `epg.xml` | XMLTV guide with channel names, icons and programme metadata. |
-| `state.json` | Device ID, session token, A1 login cookies, profile/channel-list IDs, playback session and generation counters. Contains sensitive session data. |
+| `state.json` / `state-rs.json` | Device ID, session token, A1 login cookies, profile/channel-list IDs, playback session and generation counters. Contains sensitive session data. `state.json` is for Bulgaria and `state-rs.json` for Serbia. |
 | `generate.lock` | Prevents two generations from running at the same time. Stale locks older than one hour are removed automatically. |
 
 The add-on creates its own IPTV Simple instance named `A1 Xplore TV`, usually
@@ -554,10 +555,9 @@ the full setup, validation and release process.
 ## Security and privacy
 
 - Credentials are stored in Kodi's add-on settings.
-- `state.json` contains a device ID, session token, A1 login cookies and playback session. Treat
-  it as sensitive.
+- `state.json` (Bulgaria) and `state-rs.json` (Serbia) contain a device ID, session token, A1 login cookies and playback session. Treat them as sensitive.
 - The add-on talks only to A1 endpoints and does not send data elsewhere.
 - Generated files contain channel names, programme metadata and stream URLs
   with short-lived tokens.
-- `.env`, `state.json` and generated playlists are git-ignored in this
-  repository.
+- `.env`, operator state files (`state.json` / `state-rs.json`) and generated
+  playlists are git-ignored in this repository.

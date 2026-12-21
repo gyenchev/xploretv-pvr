@@ -10,7 +10,6 @@ DEFAULT_OPERATOR = "bg"
 
 OPERATORS = {
     "bg": {
-        "name": "Bulgaria",
         "auth_base": "https://web.a1xploretv.bg:8843/ext_dev_facade/auth",
         "graphql_url": "https://web.a1xploretv.bg:8443/sdsmiddleware/Mtel/graphql/4.0",
         "license_url": "https://wvps.a1xploretv.bg:8063/?deviceId={device_id}",
@@ -21,7 +20,6 @@ OPERATORS = {
         "state_file": "state.json",
     },
     "rs": {
-        "name": "Serbia",
         "auth_base": "https://web.xploretv.rs:8843/ext_dev_facade/auth",
         "graphql_url": "https://web.xploretv.rs:8443/sdsmiddleware/A1_Serbia/graphql/4.0",
         "license_url": "https://wvps.a1xploretv.bg:8063/?deviceId={device_id}",
@@ -51,9 +49,5 @@ def get_operator(settings):
     return normalize_operator(settings.get("operator", DEFAULT_OPERATOR))
 
 
-def for_settings(settings):
-    return OPERATORS[get_operator(settings)]
-
-
 def state_file(settings):
-    return for_settings(settings)["state_file"]
+    return OPERATORS[get_operator(settings)]["state_file"]
