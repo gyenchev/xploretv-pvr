@@ -18,7 +18,11 @@ sys.path.insert(0, ADDON_PATH)
 
 from lib.i18n import LANGUAGE_DIR, parse_po  # noqa: E402
 
-LANGUAGES = ("resource.language.en_gb", "resource.language.bg_bg")
+LANGUAGES = (
+    "resource.language.en_gb",
+    "resource.language.bg_bg",
+    "resource.language.sr_rs",
+)
 SOURCE_RE = re.compile(r"localized\(\s*(\d+)\s*\)")
 
 
@@ -62,18 +66,19 @@ def main():
                 "%s has empty strings for: %s"
                 % (language, ", ".join(str(value) for value in empty))
             )
-    english, bulgarian = (tables[language] for language in LANGUAGES)
-    only_english = sorted(set(english) - set(bulgarian))
-    only_bulgarian = sorted(set(bulgarian) - set(english))
-    if only_english:
-        problems.append(
-            "bg_bg is missing ids: %s" % ", ".join(str(value) for value in only_english)
-        )
-    if only_bulgarian:
-        problems.append(
-            "en_gb is missing ids: %s"
-            % ", ".join(str(value) for value in only_bulgarian)
-        )
+    english = tables[LANGUAGES[0]]
+    for language in LANGUAGES[1:]:
+        table = tables[language]
+        only_english = sorted(set(english) - set(table))
+        only_other = sorted(set(table) - set(english))
+        if only_english:
+            problems.append(
+                "%s is missing ids: %s" % (language, ", ".join(str(value) for value in only_english))
+            )
+        if only_other:
+            problems.append(
+                "%s has extra ids: %s" % (language, ", ".join(str(value) for value in only_other))
+            )
 
     unused = sorted(set(english) - used)
     print("used    %d ids" % len(used))

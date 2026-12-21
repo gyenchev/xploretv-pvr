@@ -22,11 +22,12 @@ from lib.generator import generate_all
 from lib.i18n import localized
 from lib.iptvsimple import INSTANCE_NAME as IPTV_INSTANCE_NAME
 from lib.iptvsimple import configure as configure_iptvsimple
+from lib.operators import state_file
 from lib.state import State
 from lib.util import log, profile_dir, translate_path
 
 SETTINGS = Settings()
-STATE = State()
+STATE = State(state_file(SETTINGS))
 CLIENT = A1Client(SETTINGS, STATE)
 
 MENU = [

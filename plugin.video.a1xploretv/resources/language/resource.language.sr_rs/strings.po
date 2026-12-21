@@ -1,0 +1,343 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: plugin.video.a1xploretv\n"
+"Report-Msgid-Bugs-To: https://github.com/gyenchev/xploretv-pvr/issues\n"
+"Language: sr_rs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Settings: categories
+
+msgctxt "#30000"
+msgid "Account"
+msgstr "Nalog"
+
+msgctxt "#30004"
+msgid "Channels"
+msgstr "Kanali"
+
+msgctxt "#30005"
+msgid "Guide & catch-up"
+msgstr "EPG i arhiva"
+
+msgctxt "#30002"
+msgid "Playback"
+msgstr "Reprodukcija"
+
+msgctxt "#30003"
+msgid "IPTV Simple Client"
+msgstr "IPTV Simple Client"
+
+msgctxt "#30037"
+msgid "Operator (bg = Bulgaria, rs = Serbia)"
+msgstr "Operator (bg = Bugarska, rs = Srbija)"
+
+msgctxt "#30010"
+msgid "A1 username (e-mail)"
+msgstr "A1 korisničko ime (e-mail)"
+
+msgctxt "#30011"
+msgid "A1 password"
+msgstr "A1 lozinka"
+
+msgctxt "#30012"
+msgid "Device name (empty = KodiPVR (hostname/IP))"
+msgstr "Naziv uređaja (prazno = KodiPVR (hostname/IP))"
+
+msgctxt "#30013"
+msgid "Device type"
+msgstr "Tip uređaja"
+
+msgctxt "#30014"
+msgid "Generate automatically"
+msgstr "Automatsko generisanje"
+
+msgctxt "#30015"
+msgid "Refresh interval (hours)"
+msgstr "Interval osvežavanja (sati)"
+
+msgctxt "#30016"
+msgid "EPG days in the past"
+msgstr "EPG dana u prošlosti"
+
+msgctxt "#30017"
+msgid "EPG days in the future"
+msgstr "EPG dana u budućnosti"
+
+msgctxt "#30018"
+msgid "Catch-up days in M3U"
+msgstr "Dani arhive u M3U"
+
+msgctxt "#30019"
+msgid "White channel logos (off = black)"
+msgstr "Beli logotipi kanala (isključeno = crni)"
+
+msgctxt "#30020"
+msgid "Include unsupported / unsubscribed channels"
+msgstr "Uključi nepodržane / kanale bez pretplate"
+
+msgctxt "#30021"
+msgid "Include radio channels (if provided by A1)"
+msgstr "Uključi radio kanale (ako ih A1 pruža)"
+
+msgctxt "#30022"
+msgid "Include adult-rated channels / programmes"
+msgstr "Uključi kanale / emisije za odrasle"
+
+msgctxt "#30023"
+msgid "Live rewind is limited to A1's 1-hour stream buffer. Use EPG catch-up for older programmes."
+msgstr "Povratak unazad uživo je ograničen na A1 1-časovni bafer strima. Za starije emisije koristite EPG arhivu."
+
+msgctxt "#30024"
+msgid "Only these channel IDs (comma-separated, empty = all)"
+msgstr "Samo ovi ID-jevi kanala (razdvojeni zapetom, prazno = svi)"
+
+msgctxt "#30025"
+msgid "Fallback channel group name"
+msgstr "Naziv rezervne grupe kanala"
+
+msgctxt "#30026"
+msgid "Group channels by EPG genre"
+msgstr "Grupiši kanale po EPG žanru"
+
+msgctxt "#30027"
+msgid "Use broad groups (News, Sport, Movies, ...)"
+msgstr "Koristi široke grupe (Vesti, Sport, Filmovi, ...)"
+
+msgctxt "#30028"
+msgid "Minimum dominant airtime share (%)"
+msgstr "Minimalni udeo dominantnog vremena emitovanja (%)"
+
+msgctxt "#30029"
+msgid "Delay between EPG requests (ms)"
+msgstr "Pauza između EPG zahteva (ms)"
+
+msgctxt "#30030"
+msgid "Max bandwidth (bit/s, 0 = auto)"
+msgstr "Maksimalni protok (bit/s, 0 = auto)"
+
+msgctxt "#30031"
+msgid "Stop previous playback session"
+msgstr "Zaustavi prethodnu sesiju reprodukcije"
+
+msgctxt "#30032"
+msgid "Send playback heartbeat"
+msgstr "Pošalji heartbeat pri reprodukciji"
+
+msgctxt "#30033"
+msgid "Start catch-up at programme start (skip pre-roll)"
+msgstr "Počni arhivu na početku programa (preskoči pre-roll)"
+
+msgctxt "#30034"
+msgid "Configure IPTV Simple automatically"
+msgstr "Automatski konfiguriši IPTV Simple"
+
+msgctxt "#30035"
+msgid "Generated M3U path"
+msgstr "Putanja generisanog M3U"
+
+msgctxt "#30036"
+msgid "Generated XMLTV path"
+msgstr "Putanja generisanog XMLTV"
+
+msgctxt "#30100"
+msgid "Generate playlist & EPG now"
+msgstr "Generiši plejlistu i EPG sada"
+
+msgctxt "#30101"
+msgid "Configure IPTV Simple Client"
+msgstr "Konfiguriši IPTV Simple Client"
+
+msgctxt "#30102"
+msgid "Show account / device status"
+msgstr "Prikaži status naloga / uređaja"
+
+msgctxt "#30103"
+msgid "Recreate session"
+msgstr "Ponovo kreiraj sesiju"
+
+msgctxt "#30104"
+msgid "Open settings"
+msgstr "Otvori podešavanja"
+
+msgctxt "#30105"
+msgid "Starting..."
+msgstr "Pokretanje..."
+
+msgctxt "#30106"
+msgid "Enter your A1 username and password in the add-on settings first."
+msgstr "Prvo unesite A1 korisničko ime i lozinku u podešavanjima dodatka."
+
+msgctxt "#30107"
+msgid "Generated %d channels and %d programmes.\n\n%s\n%s%s\n\nIf channels do not appear, restart Kodi."
+msgstr "Generisano %d kanala i %d programa.\n\n%s\n%s%s\n\nAko se kanali ne pojave, ponovo pokrenite Kodi."
+
+msgctxt "#30108"
+msgid "IPTV Simple: configured the \"%s\" instance."
+msgstr "IPTV Simple: konfigurisana je instanca \"%s\"."
+
+msgctxt "#30109"
+msgid "IPTV Simple configuration failed:\n%s"
+msgstr "Konfiguracija IPTV Simple nije uspela:\n%s"
+
+msgctxt "#30110"
+msgid "Generation failed:\n%s"
+msgstr "Generisanje nije uspelo:\n%s"
+
+msgctxt "#30111"
+msgid "Generate the playlist and EPG first."
+msgstr "Prvo generišite plejlistu i EPG."
+
+msgctxt "#30112"
+msgid "IPTV Simple Client configured.\n\nInstance: %s\n%s\n\nKodi reloaded PVR IPTV Simple. If no channels appear, restart Kodi."
+msgstr "IPTV Simple Client je konfigurisan.\n\nInstanca: %s\n%s\n\nKodi je ponovo učitao PVR IPTV Simple. Ako se kanali ne pojave, ponovo pokrenite Kodi."
+
+msgctxt "#30113"
+msgid "Configuration failed:\n%s"
+msgstr "Konfiguracija nije uspela:\n%s"
+
+msgctxt "#30114"
+msgid "A1 Xplore TV status"
+msgstr "Status A1 Xplore TV"
+
+msgctxt "#30115"
+msgid "Device: %s"
+msgstr "Uređaj: %s"
+
+msgctxt "#30116"
+msgid "User: %s"
+msgstr "Korisnik: %s"
+
+msgctxt "#30117"
+msgid "Profile: %s"
+msgstr "Profil: %s"
+
+msgctxt "#30118"
+msgid "Channel list: %s"
+msgstr "Lista kanala: %s"
+
+msgctxt "#30119"
+msgid "Session expires: %s"
+msgstr "Sesija ističe: %s"
+
+msgctxt "#30120"
+msgid "Last generated: %s"
+msgstr "Poslednje generisanje: %s"
+
+msgctxt "#30121"
+msgid "Channels: %s"
+msgstr "Kanali: %s"
+
+msgctxt "#30122"
+msgid "Programmes: %s"
+msgstr "Programi: %s"
+
+msgctxt "#30125"
+msgid "never"
+msgstr "nikada"
+
+msgctxt "#30126"
+msgid "not registered"
+msgstr "nije registrovan"
+
+msgctxt "#30127"
+msgid "Session recreated.\n\nDevice: %s\nUser: %s"
+msgstr "Sesija je ponovo kreirana.\n\nUređaj: %s\nKorisnik: %s"
+
+msgctxt "#30128"
+msgid "Could not recreate the session:\n%s"
+msgstr "Nije moguće ponovo kreirati sesiju:\n%s"
+
+msgctxt "#30129"
+msgid "Missing channel_id or event_id"
+msgstr "Nedostaje channel_id ili event_id"
+
+msgctxt "#30130"
+msgid "A1 returned an empty stream URL"
+msgstr "A1 je vratio prazan URL strima"
+
+msgctxt "#30131"
+msgid "InputStream Adaptive / Widevine is not available"
+msgstr "InputStream Adaptive / Widevine nije dostupan"
+
+msgctxt "#30132"
+msgid "Widevine setup failed: %s"
+msgstr "Podešavanje Widevine-a nije uspelo: %s"
+
+msgctxt "#30133"
+msgid "Writing playlist and XMLTV"
+msgstr "Upisivanje plejliste i XMLTV-a"
+
+msgctxt "#30134"
+msgid "PVR IPTV Simple Client is not installed. Install it from Kodi's add-on repository, then run auto-configure again."
+msgstr "PVR IPTV Simple Client nije instaliran. Instalirajte ga iz Kodi repozitorijuma dodataka, pa ponovo pokrenite automatsku konfiguraciju."
+
+msgctxt "#30200"
+msgid "Adult"
+msgstr "Za odrasle"
+
+msgctxt "#30201"
+msgid "Kids"
+msgstr "Dečiji"
+
+msgctxt "#30202"
+msgid "Music"
+msgstr "Muzika"
+
+msgctxt "#30203"
+msgid "Sport"
+msgstr "Sport"
+
+msgctxt "#30204"
+msgid "News"
+msgstr "Vesti"
+
+msgctxt "#30205"
+msgid "Movies"
+msgstr "Filmovi"
+
+msgctxt "#30206"
+msgid "Documentary"
+msgstr "Dokumentarni"
+
+msgctxt "#30207"
+msgid "Entertainment"
+msgstr "Zabava"
+
+msgctxt "#30208"
+msgid "Other"
+msgstr "Ostalo"
+
+msgctxt "#30209"
+msgid "General"
+msgstr "Opšte"
+
+msgctxt "#30210"
+msgid "Radio"
+msgstr "Radio"
+
+msgctxt "#30300"
+msgid "Set the A1 username and password in the add-on settings"
+msgstr "Podesite A1 korisničko ime i lozinku u podešavanjima dodatka"
+
+msgctxt "#30301"
+msgid "A1 device registration failed"
+msgstr "Registracija A1 uređaja nije uspela"
+
+msgctxt "#30302"
+msgid "A1 returned no playback info for channel %s"
+msgstr "A1 nije vratio podatke o reprodukciji za kanal %s"
+
+msgctxt "#30303"
+msgid "A1 returned no playback info for event %s"
+msgstr "A1 nije vratio podatke o reprodukciji za događaj %s"
+
+msgctxt "#30304"
+msgid "A1 returned no household profiles"
+msgstr "A1 nije vratio profile domaćinstva"
+
+msgctxt "#30305"
+msgid "A1 did not return a channel list id"
+msgstr "A1 nije vratio ID liste kanala"

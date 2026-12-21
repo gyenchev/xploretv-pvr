@@ -1,4 +1,4 @@
-> [Български](README.md) · [English](README.en.md)
+> [Български](README.md) · [English](README.en.md) · [Srpski](README.sr.md)
 
 # A1 Xplore TV for Kodi PVR
 
@@ -7,8 +7,8 @@
 > Bulgaria. The add-on does not provide or redistribute content; you need your
 > own A1 Xplore TV subscription.
 
-Unofficial Kodi add-on that turns an **A1 Xplore TV** subscription into a normal
-PVR source through **PVR IPTV Simple Client**.
+Unofficial Kodi add-on that turns an **A1 Xplore TV** subscription (Bulgaria or
+Serbia) into a normal PVR source through **PVR IPTV Simple Client**.
 
 I created this add-on for my personal use. It is published as-is, without
 support or warranty, in case it is useful to others.
@@ -93,7 +93,7 @@ See the [add-on user guide](plugin.video.a1xploretv/README.en.md) for every sett
 - `inputstream.adaptive` for your platform;
 - `script.module.inputstreamhelper` for Widevine CDM installation;
 - Python `requests` for the add-on and development tools;
-- a valid A1 Xplore TV account.
+- a valid A1 Xplore TV account (Bulgaria or Serbia).
 
 The add-on registers one A1 device on first run and reuses it afterwards. A1
 limits the number of devices per household, so do not delete the device unless
@@ -131,4 +131,4 @@ Do not commit credentials, session tokens or device state.
 Licensed under the **GNU General Public License v3.0 or later**. See
 [LICENSE](LICENSE).
 
-A1 Xplore TV content, logos and trademarks remain the property of A1 Bulgaria.
+A1 Xplore TV content, logos and trademarks remain the property of A1.

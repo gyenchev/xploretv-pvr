@@ -37,6 +37,7 @@ def main():
     from lib.a1 import A1Client
     from lib.config import Settings
     from lib.generator import generate_all
+    from lib.operators import state_file
     from lib.state import State
 
     parser = argparse.ArgumentParser()
@@ -56,7 +57,7 @@ def main():
         os.environ["A1_REFRESH_HOURS"] = str(args.refresh_hours)
 
     settings = Settings()
-    state = State()
+    state = State(state_file(settings))
     client = A1Client(settings, state)
 
     def progress(done, total, text):

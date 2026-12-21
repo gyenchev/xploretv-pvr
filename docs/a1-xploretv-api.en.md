@@ -1,4 +1,4 @@
-> [Български](a1-xploretv-api.md) · [English](a1-xploretv-api.en.md)
+> [Български](a1-xploretv-api.md) · [English](a1-xploretv-api.en.md) · [Srpski](a1-xploretv-api.sr.md)
 
 # A1 Xplore TV API reference
 
@@ -33,6 +33,10 @@ it.
 
 TLS is used on all hosts. The service is a Zappware "SDS Evolution" middleware (`sdsmiddleware-Mtel`,
 server header `Comms-Server/1.0`).
+
+> **Serbia:** the same API is used with host `web.xploretv.rs` and middleware path
+> `/sdsmiddleware/A1_Serbia/graphql/4.0`; the Widevine proxy, mutation names and heartbeat
+> endpoint name are shared.
 
 ---
 

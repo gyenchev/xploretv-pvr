@@ -9,13 +9,8 @@ import uuid
 import requests
 
 from .i18n import localized
+from . import operators
 from .util import log, read_query
-
-AUTH_BASE = "https://web.a1xploretv.bg:8843/ext_dev_facade/auth"
-GRAPHQL_URL = "https://web.a1xploretv.bg:8443/sdsmiddleware/Mtel/graphql/4.0"
-LICENSE_URL = "https://wvps.a1xploretv.bg:8063/?deviceId={device_id}"
-COOKIE_DOMAIN = "web.a1xploretv.bg"
-COOKIE_SUFFIX = "a1xploretv.bg"
 
 SESSION_ERROR = "0x02000000"
 CONCURRENCY_ERROR = "0x02000704"
@@ -75,6 +70,8 @@ class A1Client:
     def __init__(self, settings, state):
         self.settings = settings
         self.state = state
+        self.operator = operators.get_operator(settings)
+        self.operator_config = operators.OPERATORS[self.operator]
         self.session = requests.Session()
         self.session.headers.update({
             "User-Agent": "Kodi A1 PVR/0.1",
@@ -103,7 +100,7 @@ class A1Client:
         stored = self.state.get("auth_cookies")
         cookies = dict(stored) if isinstance(stored, dict) else {}
         for cookie in self.session.cookies:
-            if (cookie.domain or "").lstrip(".").endswith(COOKIE_SUFFIX):
+            if (cookie.domain or "").lstrip(".").endswith(self.operator_config["cookie_suffix"]):
                 cookies[cookie.name] = cookie.value
         if cookies and cookies != stored:
             self.state.set("auth_cookies", cookies)
@@ -113,7 +110,10 @@ class A1Client:
         if not isinstance(cookies, dict):
             return
         for name, value in cookies.items():
-            self.session.cookies.set(str(name), str(value), domain=COOKIE_DOMAIN, path="/")
+            self.session.cookies.set(
+                str(name), str(value),
+                domain=self.operator_config["cookie_domain"], path="/",
+            )
 
     def _has_login_cookie(self):
         cookies = self.state.get("auth_cookies")
@@ -125,7 +125,7 @@ class A1Client:
 
     def _rest(self, action, params, method="POST"):
         self._load_cookies()
-        url = AUTH_BASE + "/" + action
+        url = self.operator_config["auth_base"] + "/" + action
         headers = {"Content-Type": "application/json"}
         if method == "GET":
             response = self.session.get(url, params=params, headers=headers, timeout=30)
@@ -251,7 +251,9 @@ class A1Client:
         self._load_cookies()
         headers = self._headers()
         body = json.dumps({"query": query, "variables": variables}).encode("utf-8")
-        response = self.session.post(GRAPHQL_URL, data=body, headers=headers, timeout=90)
+        response = self.session.post(
+            self.operator_config["graphql_url"], data=body, headers=headers, timeout=90
+        )
         try:
             payload = response.json()
         except ValueError:
@@ -304,7 +306,10 @@ class A1Client:
         except A1Error as exc:
             log("initialChannelList failed: %s" % exc)
             channel_list_id = None
-        channel_list_id = str(channel_list_id or "59-6")
+        fallback = self.operator_config.get("channel_list_fallback")
+        if not channel_list_id and not fallback:
+            raise A1Error(localized(30305))
+        channel_list_id = str(channel_list_id or fallback)
         self.state.set("channel_list_id", channel_list_id)
         return channel_list_id
 
@@ -472,7 +477,7 @@ class A1Client:
     def license_url(self):
         device_id = str(self.state.get("device_id") or "")
         device_hash = base64.b64encode(device_id.encode("utf-8")).decode("ascii")
-        return LICENSE_URL.format(device_id=device_hash)
+        return self.operator_config["license_url"].format(device_id=device_hash)
 
     def logout(self):
         try:
