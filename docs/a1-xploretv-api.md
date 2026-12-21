@@ -50,7 +50,8 @@
 | `profile_id` | `getSetupSteps` → `me.household.profiles.items[0].id` | `100000` |
 | `playback_session_id` | информация за възпроизвеждане от `playChannel` / `catchupEvent` | `EXAMPLE_SESSION_ID` |
 
-Тази добавка ги запазва в `state.json` в профилната директория на Kodi:
+Тази добавка ги запазва във файла за състояние на активния оператор (`state.json`
+за `bg`, `state-rs.json` за `rs`) в профилната директория на Kodi:
 `user_id`, `session_id`, `device_id`, `profile_id`, `channel_list_id`, `timeout`,
 `playback_session_id`, `playback_kind`, `playback_start_offset` и `auth_cookies`.
 
@@ -550,8 +551,8 @@ mutation playChannel($input: PlayChannelInput!) {
 
 Heartbeat крайна точка се удостоверява с бисквитките от `Login` и
 `playChannel` (`webfw-1-auth` и `BearerToken`), а не само с `SDSEVO_*`
-заглавки. Добавката пази тези бисквитки в `state.json`, за да може отделният
-процес на фоновата услуга да изпраща heartbeat.
+заглавки. Добавката пази тези бисквитки във файла за състояние на активния
+оператор, за да може отделният процес на фоновата услуга да изпраща heartbeat.
 
 ### 5.7 Стартиране на възпроизвеждане от архив / отначало
 
@@ -625,7 +626,7 @@ mutation stopPlayback($input: StopPlaybackInput!) {
 
 Тази добавка извиква това (като игнорира грешки) преди стартиране на нов поток, когато
 `stop_previous_session` е включена, както и при спиране на възпроизвеждането или изход от Kodi, използвайки
-`playback_session_id`, запазен в `state.json`.
+`playback_session_id`, запазен във файла за състояние на активния оператор.
 
 ### 5.9 Моята библиотека / любими / продължаване на гледането
 
@@ -928,7 +929,7 @@ li.setProperty('inputstream.adaptive.license_key', license_url + '||R{SSM}|')
    е включена `stop_previous_session` (грешките се игнорират).
 2. Извикайте `playChannel` / `catchupEvent`.
 3. Запазете `playbackInfo.sessionId`, URL-а/интервала за heartbeat, вида възпроизвеждане и
-   `startOverTVBeforeTime` в `state.json`.
+   `startOverTVBeforeTime` във файла за състояние на активния оператор.
 4. Подайте URL-а на манифеста на Kodi чрез `xbmcplugin.setResolvedUrl`.
 5. Докато Kodi възпроизвежда, фоновата услуга изпраща heartbeat на интервала,
    върнат от A1, с хедърите за удостоверяване, когато `includeAuthHeaders` е true.

@@ -70,8 +70,7 @@ class A1Client:
     def __init__(self, settings, state):
         self.settings = settings
         self.state = state
-        self.operator = operators.get_operator(settings)
-        self.operator_config = operators.OPERATORS[self.operator]
+        self.operator_config = operators.OPERATORS[operators.get_operator(settings)]
         self.session = requests.Session()
         self.session.headers.update({
             "User-Agent": "Kodi A1 PVR/0.1",
@@ -95,7 +94,7 @@ class A1Client:
 
         The heartbeat endpoint requires the cookies set by Login and playChannel
         (``webfw-1-auth`` and ``BearerToken``). The plugin logs in and plays in
-        another process, so they have to travel through state.json.
+        another process, so they have to travel through the operator state file.
         """
         stored = self.state.get("auth_cookies")
         cookies = dict(stored) if isinstance(stored, dict) else {}

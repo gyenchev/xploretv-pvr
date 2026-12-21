@@ -51,7 +51,8 @@ server header `Comms-Server/1.0`).
 | `profile_id` | `getSetupSteps` → `me.household.profiles.items[0].id` | `100000` |
 | `playback_session_id` | `playChannel` / `catchupEvent` playback info | `EXAMPLE_SESSION_ID` |
 
-This add-on persists these in `state.json` in its Kodi profile directory:
+This add-on persists these in the active operator's state file (`state.json` for
+`bg`, `state-rs.json` for `rs`) in its Kodi profile directory:
 `user_id`, `session_id`, `device_id`, `profile_id`, `channel_list_id`, `timeout`,
 `playback_session_id`, `playback_kind`, `playback_start_offset` and `auth_cookies`.
 
@@ -551,8 +552,8 @@ returned by A1 while Kodi is playing.
 
 The heartbeat endpoint authenticates with the cookies set by `Login` and
 `playChannel` (`webfw-1-auth` and `BearerToken`), not with the `SDSEVO_*`
-headers alone. The plugin stores those cookies in `state.json` so the separate
-background service process can send the heartbeat.
+headers alone. The plugin stores those cookies in the active operator's state
+file so the separate background service process can send the heartbeat.
 
 ### 5.7 Start catch-up / restart playback
 
@@ -626,7 +627,7 @@ mutation stopPlayback($input: StopPlaybackInput!) {
 
 This add-on calls this (ignoring errors) before starting a new stream when
 `stop_previous_session` is enabled, and when playback stops or Kodi exits, using the
-`playback_session_id` stored in `state.json`.
+`playback_session_id` stored in the active operator's state file.
 
 ### 5.9 My Library / favourites / continue watching
 
@@ -929,7 +930,7 @@ Playback session lifecycle in this add-on:
    `stop_previous_session` is enabled (errors ignored).
 2. Call `playChannel` / `catchupEvent`.
 3. Store `playbackInfo.sessionId`, the heartbeat URL/interval, the playback kind and
-   `startOverTVBeforeTime` in `state.json`.
+   `startOverTVBeforeTime` in the active operator's state file.
 4. Hand the manifest URL to Kodi via `xbmcplugin.setResolvedUrl`.
 5. While Kodi is playing, the background service sends the heartbeat at the interval
    returned by A1, with the authentication headers when `includeAuthHeaders` is true.

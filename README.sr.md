@@ -125,8 +125,14 @@ za ceo tok rada.
 
 ## Bezbednost
 
-`.env`, `state.json`, generisane plejliste i release arhivi su ignorisani od
-strane git-a. Ne komitujte akreditive, session tokene ili stanje uređaja.
+`.env`, fajlovi stanja operatora (`state.json` / `state-rs.json`), generisane
+plejliste i release arhivi su ignorisani od strane git-a. Ne komitujte
+akreditive, session tokene ili stanje uređaja.
+
+## Saradnici
+
+- [@pedja19213962](https://github.com/pedja19213962) — podrška za A1 Xplore TV
+  u Srbiji i srpski prevod.
 
 ## Licenca
 

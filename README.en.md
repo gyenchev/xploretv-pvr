@@ -123,8 +123,14 @@ The add-on itself reads credentials from Kodi settings, not from `.env`.
 
 ## Security
 
-`.env`, `state.json`, generated playlists and release archives are git-ignored.
-Do not commit credentials, session tokens or device state.
+`.env`, operator state files (`state.json` / `state-rs.json`), generated
+playlists and release archives are git-ignored. Do not commit credentials,
+session tokens or device state.
+
+## Contributors
+
+- [@pedja19213962](https://github.com/pedja19213962) — Serbian A1 Xplore TV
+  support and Serbian translation.
 
 ## License
 

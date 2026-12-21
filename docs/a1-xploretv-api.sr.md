@@ -50,7 +50,8 @@ server header `Comms-Server/1.0`).
 | `profile_id` | `getSetupSteps` → `me.household.profiles.items[0].id` | `100000` |
 | `playback_session_id` | informacije o reprodukciji iz `playChannel` / `catchupEvent` | `EXAMPLE_SESSION_ID` |
 
-Ovaj dodatak ih čuva u `state.json` u svom Kodi direktorijumu profila:
+Ovaj dodatak ih čuva u fajlu stanja aktivnog operatora (`state.json` za `bg`,
+`state-rs.json` za `rs`) u svom Kodi direktorijumu profila:
 `user_id`, `session_id`, `device_id`, `profile_id`, `channel_list_id`, `timeout`,
 `playback_session_id`, `playback_kind`, `playback_start_offset` i `auth_cookies`.
 
@@ -551,8 +552,8 @@ vraća A1 dok Kodi reprodukuje sadržaj.
 
 Heartbeat endpoint se autentifikuje kolačićima koje postavljaju `Login` i
 `playChannel` (`webfw-1-auth` i `BearerToken`), a ne samo pomoću `SDSEVO_*`
-zaglavlja. Dodatak čuva te kolačiće u `state.json` da bi zasebni proces uslužnog
-servisa u pozadini mogao da šalje heartbeat.
+zaglavlja. Dodatak čuva te kolačiće u fajlu stanja aktivnog operatora da bi
+zasebni proces uslužnog servisa u pozadini mogao da šalje heartbeat.
 
 ### 5.7 Pokretanje reprodukcije unazad / od početka
 
@@ -626,7 +627,7 @@ mutation stopPlayback($input: StopPlaybackInput!) {
 
 Ovaj dodatak ovo poziva (zanemarujući greške) pre pokretanja novog strima kada
 je `stop_previous_session` omogućen, i kada se reprodukcija zaustavi ili Kodi izađe, koristeći
-`playback_session_id` sačuvan u `state.json`.
+`playback_session_id` sačuvan u fajlu stanja aktivnog operatora.
 
 ### 5.9 Moja biblioteka / omiljeni sadržaji / nastavak gledanja
 
@@ -929,7 +930,7 @@ Dakle, Widevine licence proxy očekuje:
    `stop_previous_session` omogućen (greške se ignorišu).
 2. Pozovi `playChannel` / `catchupEvent`.
 3. Sačuvaj `playbackInfo.sessionId`, URL/interval heartbeat-a, vrstu reprodukcije i
-   `startOverTVBeforeTime` u `state.json`.
+   `startOverTVBeforeTime` u fajlu stanja aktivnog operatora.
 4. Predaj manifest URL Kodi-ju pomoću `xbmcplugin.setResolvedUrl`.
 5. Dok Kodi reprodukuje sadržaj, uslužni servis u pozadini šalje heartbeat u intervalu
    koji vraća A1, sa zaglavljima autentifikacije kada je `includeAuthHeaders` true.

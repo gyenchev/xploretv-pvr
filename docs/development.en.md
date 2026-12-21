@@ -21,6 +21,7 @@ The reverse-engineered A1 API reference is in
 | `tools/package.py` | Build an installable add-on zip. |
 | `tools/repo.py` | Build the Kodi repository tree for GitHub Pages. |
 | `tools/i18n.py` | Check the translations against the strings the code uses. |
+| `tests/` | Standard-library unit tests for operator config and EPG output. |
 | `requirements.txt` | Python dependencies for development tools. |
 | `.env.example` | Development environment template. |
 | `dist/` | Generated release archives (git-ignored). |
@@ -91,8 +92,8 @@ tools in `tools/`) the same function returns the English text.
 | `30200–30299` | PVR channel groups. |
 | `30300–30399` | Errors shown in a dialog. |
 
-`python3 tools/i18n.py` verifies that every used id exists in both files; CI runs
-the same check. To add a language, copy `resource.language.en_gb` to
+`python3 tools/i18n.py` verifies that every used id exists in all language files;
+CI runs the same check. To add a language, copy `resource.language.en_gb` to
 `resource.language.<lang>` and translate the `msgstr` values.
 
 ## Tools
@@ -205,6 +206,7 @@ python3 -m py_compile plugin.video.a1xploretv/default.py \
     plugin.video.a1xploretv/service.py \
     plugin.video.a1xploretv/lib/*.py \
     tools/*.py
+python3 -m unittest discover -s tests -v
 python3 - <<'PY'
 import xml.etree.ElementTree as ET
 ET.parse("plugin.video.a1xploretv/resources/settings.xml")
@@ -270,7 +272,7 @@ To redo a release, run the workflow with `overwrite=true`. It reuses the tag at
   guide once per channel per EPG window; it does not poll per programme.
 - Do not add VOD, recordings, reminders or other A1 features to this add-on.
   Its scope is live TV, catch-up and EPG.
-- Generated files (`playlist.m3u`, `epg.xml`, `state.json`) and `.env` are
+- Generated files (`playlist.m3u`, `epg.xml`, `state.json` / `state-rs.json`) and `.env` are
   git-ignored. Never commit credentials, session tokens, device state or
   release archives.
 - Device registration is effectively permanent. Reuse
