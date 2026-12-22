@@ -30,6 +30,23 @@ msgid "IPTV Simple Client"
 msgstr ""
 
 # Settings: entries
+
+msgctxt "#30006"
+msgid "Expert"
+msgstr ""
+
+msgctxt "#30038"
+msgid "Show expert settings"
+msgstr ""
+
+msgctxt "#30039"
+msgid "GO / mobile user agent"
+msgstr ""
+
+msgctxt "#30040"
+msgid "Smart TV user agent"
+msgstr ""
+
 msgctxt "#30037"
 msgid "Operator (bg/bg-tv = Bulgaria, rs = Serbia, hr/hr-tv = Croatia, si = Slovenia, mk = North Macedonia, at = Austria)"
 msgstr ""

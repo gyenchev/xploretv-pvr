@@ -17,7 +17,9 @@ from lib.operators import (  # noqa: E402
     get_operator,
     new_device_id,
     normalize_operator,
+    service_defaults,
     state_file,
+    user_agent_headers,
 )
 
 
@@ -100,6 +102,27 @@ class OperatorsTest(unittest.TestCase):
         )
         self.assertIn("vipottvmxdrmwv.vip.hr", format_license_url("hr", device_id))
         self.assertIn("widevine.xploretv.at", format_license_url("at", device_id))
+        self.assertEqual(service_defaults("bg")["license_device_id_format"], "base64")
+        self.assertEqual(service_defaults("bg-tv")["license_device_id_format"], "raw")
+
+    def test_user_agent_defaults_per_service_type(self):
+        go = user_agent_headers("bg", "")
+        self.assertEqual(go["User-Agent"], "android_phone")
+        self.assertIn("Nexx 4.0 Android Phone", go["Zappware-User-Agent"])
+        tablet = user_agent_headers("hr", "android_tablet")
+        self.assertEqual(tablet["User-Agent"], "android_tablet")
+        self.assertIn("Nexx 4.0 Android Tablet", tablet["Zappware-User-Agent"])
+        self.assertEqual(
+            user_agent_headers("bg", "kodi"),
+            {"User-Agent": "Kodi A1 PVR/0.1"},
+        )
+        tv = user_agent_headers("hr-tv", "")
+        self.assertEqual(tv["User-Agent"], "SMART_TV_ANDROID_TV/9")
+        self.assertEqual(tv["Zappware-User-Agent"], "SMART_TV_ANDROID_TV/9")
+        self.assertEqual(
+            user_agent_headers("bg-tv", "kodi"),
+            {"User-Agent": "Kodi A1 PVR/0.1"},
+        )
 
     def test_channel_group_overrides_apply_only_to_bulgaria(self):
         self.assertIsNotNone(channel_group_override("231", "bg"))

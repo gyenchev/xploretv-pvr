@@ -12,13 +12,53 @@ import uuid
 
 DEFAULT_OPERATOR = "bg"
 
+# The real device id is generated at runtime (``new_device_id``) and stored in
+# the operator state file. These settings only select how it is encoded in the
+# Widevine licence URL and which app user-agent preset is used by default.
+SERVICE_DEFAULTS = {
+    "go": {
+        "license_device_id_format": "base64",
+        "default_user_agent": "android_phone",
+    },
+    "tv": {
+        "license_device_id_format": "raw",
+        "default_user_agent": "SMART_TV_ANDROID_TV/9",
+    },
+}
+
+USER_AGENT_PRESETS = {
+    "go": {
+        "android_phone": {
+            "User-Agent": "android_phone",
+            "Zappware-User-Agent": (
+                "android_phone/37.1.8(474) (Nexx 4.0 Android Phone; "
+                "Android 15; 15) Google (Pixel 9a)"
+            ),
+        },
+        "android_tablet": {
+            "User-Agent": "android_tablet",
+            "Zappware-User-Agent": (
+                "android_tablet/37.1.8(474) (Nexx 4.0 Android Tablet; "
+                "Android 15; 15) Google (Pixel Tablet)"
+            ),
+        },
+        "kodi": {"User-Agent": "Kodi A1 PVR/0.1"},
+    },
+    "tv": {
+        "SMART_TV_ANDROID_TV/9": {
+            "User-Agent": "SMART_TV_ANDROID_TV/9",
+            "Zappware-User-Agent": "SMART_TV_ANDROID_TV/9",
+        },
+        "kodi": {"User-Agent": "Kodi A1 PVR/0.1"},
+    },
+}
+
 OPERATORS = {
     "bg": {
         "service": "go",
         "auth_base": "https://web.a1xploretv.bg:8843/ext_dev_facade/auth",
         "graphql_url": "https://web.a1xploretv.bg:8443/sdsmiddleware/Mtel/graphql/4.0",
         "license_url": "https://wvps.a1xploretv.bg:8063/?deviceId={device_id}",
-        "license_device_id": "base64",
         "cookie_domain": "web.a1xploretv.bg",
         "cookie_suffix": "a1xploretv.bg",
         "channel_list_fallback": "59-6",
@@ -30,7 +70,6 @@ OPERATORS = {
         "auth_base": "https://web.xploretv.rs:8843/ext_dev_facade/auth",
         "graphql_url": "https://web.xploretv.rs:8443/sdsmiddleware/A1_Serbia/graphql/4.0",
         "license_url": "https://wvps.a1xploretv.bg:8063/?deviceId={device_id}",
-        "license_device_id": "base64",
         "cookie_domain": "web.xploretv.rs",
         "cookie_suffix": "xploretv.rs",
         # No known fallback id; always use initialChannelList from the API.
@@ -43,7 +82,6 @@ OPERATORS = {
         "auth_base": "https://sdsottprod.a1.hr:8843/ext_dev_facade/auth",
         "graphql_url": "https://sdsottprod.a1.hr:8443/sdsmiddleware/Vipnet/graphql/4.0",
         "license_url": "https://vipottvmxdrmwv.vip.hr?deviceId={device_id}",
-        "license_device_id": "base64",
         "cookie_domain": "sdsottprod.a1.hr",
         "cookie_suffix": "a1.hr",
         "channel_list_fallback": "",
@@ -55,7 +93,6 @@ OPERATORS = {
         "auth_base": "https://web.xploretv.si:8843/ext_dev_facade/auth",
         "graphql_url": "https://web.xploretv.si:8443/sdsmiddleware/A1_Slovenia/graphql/4.0",
         "license_url": "https://wvps.a1xploretv.bg:8063/?deviceId={device_id}",
-        "license_device_id": "base64",
         "cookie_domain": "web.xploretv.si",
         "cookie_suffix": "xploretv.si",
         "channel_list_fallback": "",
@@ -67,7 +104,6 @@ OPERATORS = {
         "auth_base": "https://xploretv.mk:8843/ext_dev_facade/auth",
         "graphql_url": "https://xploretv.mk:8443/sdsmiddleware/A1_Macedonia/graphql/4.0",
         "license_url": "https://vipottvmxdrmwv.vip.hr?deviceId={device_id}",
-        "license_device_id": "base64",
         "cookie_domain": "xploretv.mk",
         "cookie_suffix": "xploretv.mk",
         "channel_list_fallback": "",
@@ -79,7 +115,6 @@ OPERATORS = {
         "auth_base": "https://sdsevowebott.xploretv.at:8843/ext_dev_facade/auth",
         "graphql_url": "https://sdsevowebott.xploretv.at:8443/sdsmiddleware/A1/graphql/4.0",
         "license_url": "https://widevine.xploretv.at:8063?deviceId={device_id}",
-        "license_device_id": "base64",
         "cookie_domain": "sdsevowebott.xploretv.at",
         "cookie_suffix": "xploretv.at",
         "channel_list_fallback": "",
@@ -91,7 +126,6 @@ OPERATORS = {
         "auth_base": "https://stvweb.a1xploretv.bg:8843/ext_dev_facade/auth",
         "graphql_url": "https://stvweb.a1xploretv.bg:8443/sdsmiddleware/Mtel/graphql/4.0",
         "license_url": "https://wvps.a1xploretv.bg:8063/?deviceId={device_id}",
-        "license_device_id": "raw",
         "cookie_domain": "stvweb.a1xploretv.bg",
         "cookie_suffix": "a1xploretv.bg",
         "channel_list_fallback": "",
@@ -99,7 +133,6 @@ OPERATORS = {
         "state_file": "state-bg-tv.json",
         "device_type": "SMART_TV_ANDROID_TV",
         "device_id_style": "hex",
-        "headers": {"Zappware-User-Agent": "SMART_TV_ANDROID_TV/9"},
         "login_refresh": True,
         "restart_fallback": True,
         "profile_channel_list": True,
@@ -109,7 +142,6 @@ OPERATORS = {
         "auth_base": "https://stvweb.a1xploretv.hr:8843/ext_dev_facade/auth",
         "graphql_url": "https://stvweb.a1xploretv.hr:8443/sdsmiddleware/Vipnet/graphql/4.0",
         "license_url": "https://vipottvmxdrmwv.vip.hr/?deviceId={device_id}",
-        "license_device_id": "raw",
         "cookie_domain": "stvweb.a1xploretv.hr",
         "cookie_suffix": "a1xploretv.hr",
         "channel_list_fallback": "",
@@ -117,7 +149,6 @@ OPERATORS = {
         "state_file": "state-hr-tv.json",
         "device_type": "SMART_TV_ANDROID_TV",
         "device_id_style": "hex",
-        "headers": {"Zappware-User-Agent": "SMART_TV_ANDROID_TV/9"},
         "login_refresh": True,
         "restart_fallback": True,
         "profile_channel_list": True,
@@ -166,6 +197,22 @@ def state_file(settings):
     return OPERATORS[get_operator(settings)]["state_file"]
 
 
+def service_defaults(operator):
+    config = OPERATORS[normalize_operator(operator)]
+    return SERVICE_DEFAULTS.get(config.get("service"), SERVICE_DEFAULTS["go"])
+
+
+def user_agent_headers(operator, choice=""):
+    """Return the app headers for *operator* and the configured user agent."""
+    config = OPERATORS[normalize_operator(operator)]
+    service = config.get("service", "go")
+    presets = USER_AGENT_PRESETS.get(service, USER_AGENT_PRESETS["go"])
+    selected = str(choice or "").strip()
+    if selected not in presets:
+        selected = SERVICE_DEFAULTS.get(service, SERVICE_DEFAULTS["go"])["default_user_agent"]
+    return dict(presets.get(selected) or presets["kodi"])
+
+
 def new_device_id(operator):
     """Return a device id in the format the operator's service expects."""
     config = OPERATORS[normalize_operator(operator)]
@@ -187,7 +234,9 @@ def device_type(operator, configured=""):
 def format_license_url(operator, device_id):
     """Format the Widevine licence URL for *operator* and *device_id*."""
     config = OPERATORS[normalize_operator(operator)]
+    defaults = SERVICE_DEFAULTS.get(config.get("service"), SERVICE_DEFAULTS["go"])
+    encoding = config.get("license_device_id_format") or defaults["license_device_id_format"]
     value = str(device_id or "")
-    if config.get("license_device_id") != "raw":
+    if encoding != "raw":
         value = base64.b64encode(value.encode("utf-8")).decode("ascii")
     return config["license_url"].format(device_id=value)

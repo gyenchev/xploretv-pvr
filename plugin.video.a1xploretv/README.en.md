@@ -196,6 +196,16 @@ also skips generation while the player is active.
 | `device_name` | empty | Name shown for this device in A1 device management. Empty uses `KodiPVR (<hostname>)`, or `KodiPVR (<IP address>)` when no hostname is available. Only used when a new device is registered. |
 | `device_type` | `LINUX` | Device type sent during registration. Only used once. Leave it as `LINUX` unless you know that another type is required. For `bg-tv` / `hr-tv`, empty or `LINUX` uses `SMART_TV_ANDROID_TV`. |
 
+### Expert
+
+Enable **Show expert settings** to choose the user-agent presets. By default the add-on uses the app user agent for the selected subscription type: `android_phone` with a `Zappware-User-Agent` header for GO/mobile operators, and `SMART_TV_ANDROID_TV/9` for Smart TV operators.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `expert_mode` | off | Shows the expert settings. |
+| `user_agent_go` | `android_phone` | User-agent preset for GO/mobile operators: `android_phone`, `android_tablet` or `kodi`. |
+| `user_agent_tv` | `SMART_TV_ANDROID_TV/9` | User-agent preset for Smart TV operators: `SMART_TV_ANDROID_TV/9` or `kodi`. |
+
 ### Channels
 
 | Setting | Default | What it does |

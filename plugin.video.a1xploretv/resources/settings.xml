@@ -41,4 +41,9 @@
     <setting id="m3u_path_display" type="text" label="30035" default="" enable="false"/>
     <setting id="epg_path_display" type="text" label="30036" default="" enable="false"/>
   </category>
+  <category label="30006">
+    <setting id="expert_mode" type="bool" label="30038" default="false"/>
+    <setting id="user_agent_go" type="select" label="30039" values="android_phone|android_tablet|kodi" default="android_phone" visible="eq(-1,true)"/>
+    <setting id="user_agent_tv" type="select" label="30040" values="SMART_TV_ANDROID_TV/9|kodi" default="SMART_TV_ANDROID_TV/9" visible="eq(-2,true)"/>
+  </category>
 </settings>

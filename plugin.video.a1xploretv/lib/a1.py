@@ -71,11 +71,12 @@ class A1Client:
         self.operator = operators.get_operator(settings)
         self.operator_config = operators.OPERATORS[self.operator]
         self.session = requests.Session()
-        headers = {
-            "User-Agent": "Kodi A1 PVR/0.1",
-            "Accept": "application/json",
-        }
-        headers.update(self.operator_config.get("headers") or {})
+        service = self.operator_config.get("service", "go")
+        ua_setting = "user_agent_tv" if service == "tv" else "user_agent_go"
+        headers = {"Accept": "application/json"}
+        headers.update(operators.user_agent_headers(
+            self.operator, self.settings.get(ua_setting)
+        ))
         self.session.headers.update(headers)
         self._load_cookies()
 

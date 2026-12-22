@@ -193,6 +193,16 @@ takođe preskače generisanje dok je plejer aktivan.
 | `device_name` | prazno | Naziv prikazan za ovaj uređaj u A1 upravljanju uređajima. Prazno koristi `KodiPVR (<hostname>)`, ili `KodiPVR (<IP address>)` kada nije dostupno ime hosta. Koristi se samo kada se registruje novi uređaj. |
 | `device_type` | `LINUX` | Tip uređaja koji se šalje tokom registracije. Koristi se samo jednom. Ostavite ga na `LINUX` osim ako znate da je potreban drugi tip. Za `bg-tv` / `hr-tv` prazna vrednost ili `LINUX` koristi `SMART_TV_ANDROID_TV`. |
 
+### Ekspert
+
+Uključite **Prikaži ekspertna podešavanja** da biste izabrali unapred definisane user-agent vrednosti. Podrazumevano dodatak koristi user agent aplikacije za izabrani tip pretplate: `android_phone` sa `Zappware-User-Agent` zaglavljem za GO/mobilne operatere i `SMART_TV_ANDROID_TV/9` za Smart TV operatere.
+
+| Podešavanje | Podrazumevano | Šta radi |
+|---|---|---|
+| `expert_mode` | isključeno | Prikazuje ekspertna podešavanja. |
+| `user_agent_go` | `android_phone` | User-agent preset za GO/mobilne operatere: `android_phone`, `android_tablet` ili `kodi`. |
+| `user_agent_tv` | `SMART_TV_ANDROID_TV/9` | User-agent preset za Smart TV operatere: `SMART_TV_ANDROID_TV/9` ili `kodi`. |
+
 ### Kanali
 
 | Podešavanje | Podrazumevano | Šta radi |
