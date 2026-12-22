@@ -1,0 +1,5 @@
+query getInitialChannelList($profileId: ID) {
+  initialChannelList(profileId: $profileId) {
+    id
+  }
+}

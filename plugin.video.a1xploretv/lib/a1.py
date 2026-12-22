@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """A1 Xplore TV REST + GraphQL client."""
-import base64
 import json
 import socket
 import time
-import uuid
 
 import requests
 
@@ -70,12 +68,15 @@ class A1Client:
     def __init__(self, settings, state):
         self.settings = settings
         self.state = state
-        self.operator_config = operators.OPERATORS[operators.get_operator(settings)]
+        self.operator = operators.get_operator(settings)
+        self.operator_config = operators.OPERATORS[self.operator]
         self.session = requests.Session()
-        self.session.headers.update({
+        headers = {
             "User-Agent": "Kodi A1 PVR/0.1",
             "Accept": "application/json",
-        })
+        }
+        headers.update(self.operator_config.get("headers") or {})
+        self.session.headers.update(headers)
         self._load_cookies()
 
     # ------------------------------------------------------------------ auth
@@ -143,12 +144,15 @@ class A1Client:
         return payload
 
     def login(self, device_id):
-        payload = self._rest("Login", {
+        params = {
             "devId": device_id,
             "user": self.settings.get("username"),
             "pwd": self.settings.get("password"),
             "rqT": "true",
-        })
+        }
+        if self.operator_config.get("login_refresh"):
+            params["refr"] = "true"
+        payload = self._rest("Login", params)
         timeout = int(time.time()) + int(payload.get("exp_period") or 1800000) // 1000
         self.state.update({
             "user_id": str(payload.get("user_id")),
@@ -166,12 +170,15 @@ class A1Client:
         if not name or name == LEGACY_DEVICE_NAME:
             name = default_device_name()
         log("registering new A1 device %s as %s" % (self.state.get("device_id"), name))
-        registration = self._rest("Login", {
+        params = {
             "devId": "",
             "user": self.settings.get("username"),
             "pwd": self.settings.get("password"),
             "rqT": "true",
-        })
+        }
+        if self.operator_config.get("login_refresh"):
+            params["refr"] = "false"
+        registration = self._rest("Login", params)
         self.state.update({
             "user_id": str(registration.get("user_id")),
             "session_id": registration.get("token"),
@@ -181,7 +188,9 @@ class A1Client:
         query = read_query("createDevice.graphql")
         result = self._gql_raw(query, {"input": {
             "clientGeneratedDeviceId": device_id,
-            "deviceType": self.settings.get("device_type") or "LINUX",
+            "deviceType": operators.device_type(
+                self.operator, self.settings.get("device_type")
+            ),
             "name": name,
         }})
         created = (result.get("data") or {}).get("createDevice") or {}
@@ -202,7 +211,7 @@ class A1Client:
 
         device_id = self.state.get("device_id")
         if not device_id:
-            device_id = str(uuid.uuid4())
+            device_id = operators.new_device_id(self.operator)
             self.state.set("device_id", device_id)
 
         if self.state.get("session_id") and self.state.get("user_id"):
@@ -300,7 +309,14 @@ class A1Client:
         if channel_list_id:
             return str(channel_list_id)
         try:
-            result = self.graphql(read_query("getInitialChannelLists.graphql"))
+            if self.operator_config.get("profile_channel_list"):
+                profile_id = self.get_profile_id()
+                result = self.graphql(
+                    read_query("getInitialChannelList.graphql"),
+                    {"profileId": profile_id},
+                )
+            else:
+                result = self.graphql(read_query("getInitialChannelLists.graphql"))
             channel_list_id = ((result.get("data") or {}).get("initialChannelList") or {}).get("id")
         except A1Error as exc:
             log("initialChannelList failed: %s" % exc)
@@ -361,7 +377,12 @@ class A1Client:
         channel = (result.get("data") or {}).get("channel") or {}
         events = []
         seen = set()
-        for block in channel.get("events") or []:
+        blocks = channel.get("events") or []
+        if isinstance(blocks, dict):
+            blocks = [blocks]
+        for block in blocks:
+            if not isinstance(block, dict):
+                continue
             for item in block.get("items") or []:
                 event_id = str(item.get("id") or "")
                 if event_id and event_id not in seen:
@@ -413,10 +434,18 @@ class A1Client:
 
     def catchup_event(self, event_id):
         previous = self._stop_previous()
-        result = self._play("catchupEvent.graphql", {
+        payload = {
             "input": {"eventId": str(event_id), "replaceSessionId": None}
-        }, previous=previous)
-        info = (((result.get("data") or {}).get("catchupEvent") or {}).get("playbackInfo"))
+        }
+        try:
+            result = self._play("catchupEvent.graphql", payload, previous=previous)
+            info = ((result.get("data") or {}).get("catchupEvent") or {}).get("playbackInfo")
+        except A1Error as exc:
+            if not self.operator_config.get("restart_fallback"):
+                raise
+            log("catchupEvent failed (%s); trying restartEvent" % exc)
+            result = self._play("restartEvent.graphql", payload)
+            info = ((result.get("data") or {}).get("restartEvent") or {}).get("playbackInfo")
         if not info:
             raise A1Error(localized(30303) % event_id)
         self._remember_playback(info, "catchup", event_id)
@@ -475,8 +504,7 @@ class A1Client:
 
     def license_url(self):
         device_id = str(self.state.get("device_id") or "")
-        device_hash = base64.b64encode(device_id.encode("utf-8")).decode("ascii")
-        return self.operator_config["license_url"].format(device_id=device_hash)
+        return operators.format_license_url(self.operator, device_id)
 
     def logout(self):
         try:

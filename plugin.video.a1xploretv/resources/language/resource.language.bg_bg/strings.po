@@ -31,8 +31,8 @@ msgstr "IPTV Simple Client"
 
 # Settings: entries
 msgctxt "#30037"
-msgid "Operator (bg = Bulgaria, rs = Serbia)"
-msgstr "Оператор (bg = България, rs = Сърбия)"
+msgid "Operator (bg/bg-tv = Bulgaria, rs = Serbia, hr/hr-tv = Croatia, si = Slovenia, mk = North Macedonia, at = Austria)"
+msgstr "Оператор (bg/bg-tv = България, rs = Сърбия, hr/hr-tv = Хърватия, si = Словения, mk = Северна Македония, at = Австрия)"
 
 msgctxt "#30010"
 msgid "A1 username (e-mail)"

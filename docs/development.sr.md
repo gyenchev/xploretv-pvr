@@ -57,8 +57,8 @@ razvojnih alata. Kompletan spisak je u `.env.example`. Najkorisnije su:
 
 | Promenljiva | Podrazumevano | Namena |
 |---|---|---|
-| `A1_OPERATOR` | `bg` | A1 operator: `bg` = Bugarska, `rs` = Srbija. |
-| `A1_USERNAME` / `A1_PASSWORD` | prazno | A1 nalog. |
+| `A1_OPERATOR` | `bg` | A1 operator: `bg`, `bg-tv`, `rs`, `hr`, `hr-tv`, `si`, `mk`, `at`. |
+| `A1_USERNAME` / `A1_PASSWORD` | prazno | A1 Xplore TV GO / Xplore TV nalog za izabranog operatora ili A1 Xplore TV Smart TV nalog za `bg-tv` / `hr-tv`. |
 | `A1_DEV_PROFILE` | `.dev_state/` | Ponovo koristi Kodi profil dodatka. |
 | `A1_CHANNEL_FILTER` | prazno | ID-jevi A1 kanala razdvojeni zapetom. |
 | `A1_EPG_PAST_DAYS` / `A1_EPG_FUTURE_DAYS` | `7` / `2` | EPG prozor. |
@@ -71,6 +71,10 @@ razvojnih alata. Kompletan spisak je u `.env.example`. Najkorisnije su:
 | `A1_REQUEST_DELAY_MS` | `100` | Pauza između EPG zahteva. |
 | `A1_CATCHUP_TRIM_PREROLL` | `true` | Počni arhivu od početka programa. |
 | `A1_LOGO_WHITE` | `true` | Traži bele logotipe kanala; `false` koristi A1 crne. |
+
+Trenutno su testirani samo **A1 Xplore TV GO** u Bugarskoj i **Xplore TV** u
+Srbiji. Ostali operateri su bazirani na reverznom inženjeringu i nisu provereni sa
+stvarnim nalozima.
 
 ## Lokalizacija
 
@@ -129,7 +133,7 @@ Korisni argumenti:
 - `--raw` — koristi sirove A1 žanrove umesto širokih grupa.
 - `--min-share` — minimalni udeo dominantnog vremena emitovanja.
 - `--fallback-group` — grupa koja se koristi kada se grupa ne može odrediti.
-- `--operator` — A1 operator čija pravila za grupe važe (`bg` ili `rs`).
+- `--operator` — A1 operator čija pravila za grupe važe (`bg` ima poznata pravila; ostali operateri koriste opšte grupisanje).
 
 ### `tools/package.py`
 
@@ -268,7 +272,7 @@ tag na `HEAD`-u i zamenjuje njegov release i asset.
   jednom po kanalu za svaki EPG prozor; ne anketira po programu.
 - Ne dodajte VOD, snimanja, podsetnike ili druge A1 funkcije u ovaj dodatak.
   Njegov obim je TV uživo, arhiva i EPG.
-- Generisani fajlovi (`playlist.m3u`, `epg.xml`, `state.json` / `state-rs.json`) i `.env` su
+- Generisani fajlovi (`playlist.m3u`, `epg.xml`, `state*.json`) i `.env` su
   ignorisani od strane git-a. Nikada ne komitujte akreditive, session tokene,
   stanje uređaja ili release arhive.
 - Registracija uređaja je praktično trajna. Ponovo koristite `A1_DEV_PROFILE`

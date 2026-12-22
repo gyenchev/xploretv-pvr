@@ -2,8 +2,15 @@
 
 # A1 Xplore TV PVR za Kodi
 
-Neoficijalni Kodi dodatak koji pretvara pretplatu na **A1 Xplore TV** u Bugarskoj ili
-Srbiji u običan Kodi PVR izvor.
+Neoficijalni Kodi dodatak koji pretvara pretplatu na **A1 Xplore TV GO /
+Xplore TV** (Bugarska, Srbija, Hrvatska, Slovenija, Severna Makedonija ili
+Austrija) ili **A1 Xplore TV Smart TV** (Bugarska ili Hrvatska) u običan Kodi
+PVR izvor. Operateri `bg-tv` i `hr-tv` koriste Smart TV uslugu; ostali operateri
+koriste GO/mobilnu uslugu.
+
+Trenutno su testirani samo **A1 Xplore TV GO** u Bugarskoj i **Xplore TV** u
+Srbiji. Ostali operateri su bazirani na reverznom inženjeringu i nisu provereni sa
+stvarnim nalozima.
 
 On **ne** zamenjuje Kodi plejer i **ne** prekodira ništa. Prijavljuje se na A1,
 generiše M3U plejlistu i XMLTV program, omogućava **PVR IPTV Simple Client**-u da
@@ -93,7 +100,7 @@ slobodnom od strim URL-ova koji ističu.
 | `script.module.inputstreamhelper` | Koristi se za Widevine kada nije pronađen lokalni CDM |
 | `script.module.requests` | Koristi ga dodatak |
 | Widevine CDM | Instalira ga inputstreamhelper ili se kopira ručno |
-| A1 Xplore TV nalog | Potrebna je TV pretplata |
+| A1 Xplore TV nalog | A1 Xplore TV GO / Xplore TV nalog za vašeg operatora ili A1 Xplore TV Smart TV nalog za `bg-tv` / `hr-tv`. |
 
 A1 strimovi su DASH zaštićen Widevine DRM-om. Bez ispravnog Widevine CDM-a kanali i
 EPG će se pojaviti u Kodi-ju, ali reprodukcija neće uspeti.
@@ -136,13 +143,14 @@ Pri prvoj uspešnoj prijavi dodatak:
 1. traži od A1-a da kreira uređaj sa konfigurisanim `device_name`;
 2. ako je `device_name` prazno, koristi `KodiPVR (<hostname>)`, uz rezervu
    `KodiPVR (<IP address>)` kada nije dostupno ime hosta;
-3. čuva vraćeni ID uređaja u fajlu stanja aktivnog operatora (`state.json` za
-   `bg`, `state-rs.json` za `rs`);
+3. čuva vraćeni ID uređaja u fajlu stanja aktivnog operatora (`state*.json`,
+   na primer `state.json` za `bg` ili `state-bg-tv.json` za `bg-tv`);
 4. prijavljuje se sa tim ID-om uređaja.
 
 `device_type` se šalje samo tokom registracije. Podrazumevano je `LINUX` i ne treba
-ga menjati. Kasnija izmena `device_name` ili `device_type` nema uticaja na već
-registrovani uređaj.
+ga menjati. Za Smart TV operatere `bg-tv` i `hr-tv` prazna vrednost ili `LINUX`
+koristi `SMART_TV_ANDROID_TV`. Kasnija izmena `device_name` ili `device_type` nema
+uticaja na već registrovani uređaj.
 
 A1 ograničava broj uređaja po domaćinstvu. Ne brišite Kodi uređaj u A1-u osim ako
 nameravate da registrujete novi. Ako uređaj bude uklonjen, Kodi će registrovati novi
@@ -179,11 +187,11 @@ takođe preskače generisanje dok je plejer aktivan.
 
 | Podešavanje | Podrazumevano | Šta radi |
 |---|---|---|
-| `operator` | `bg` | A1 operater: `bg` = A1 Bulgaria, `rs` = A1 Serbia. Svaki operater čuva sopstvenu registraciju uređaja i stanje sesije. |
-| `username` | prazno | E-adresa A1 naloga. Koristi se za prijavu. |
+| `operator` | `bg` | A1 operater: `bg` = Bugarska GO, `bg-tv` = Bugarska Smart TV, `rs` = Srbija, `hr` = Hrvatska GO, `hr-tv` = Hrvatska Smart TV, `si` = Slovenija, `mk` = Severna Makedonija, `at` = Austrija. Svaki operater čuva sopstvenu registraciju uređaja i stanje sesije. |
+| `username` | prazno | E-adresa A1 naloga za izabranog operatora. Koristi se za prijavu. |
 | `password` | prazno | Lozinka A1 naloga. Kodi je čuva u podešavanjima dodatka. |
 | `device_name` | prazno | Naziv prikazan za ovaj uređaj u A1 upravljanju uređajima. Prazno koristi `KodiPVR (<hostname>)`, ili `KodiPVR (<IP address>)` kada nije dostupno ime hosta. Koristi se samo kada se registruje novi uređaj. |
-| `device_type` | `LINUX` | Tip uređaja koji se šalje tokom registracije. Koristi se samo jednom. Ostavite ga na `LINUX` osim ako znate da je potreban drugi tip. |
+| `device_type` | `LINUX` | Tip uređaja koji se šalje tokom registracije. Koristi se samo jednom. Ostavite ga na `LINUX` osim ako znate da je potreban drugi tip. Za `bg-tv` / `hr-tv` prazna vrednost ili `LINUX` koristi `SMART_TV_ANDROID_TV`. |
 
 ### Kanali
 
@@ -241,7 +249,7 @@ Sve se čuva u profilu dodatka:
 |---|---|
 | `playlist.m3u` | Lista kanala, logotipi, brojevi kanala, grupe i šabloni arhive. |
 | `epg.xml` | XMLTV vodič sa nazivima kanala, ikonama i metapodacima emisija. |
-| `state.json` / `state-rs.json` | ID uređaja, token sesije, A1 kolačići za prijavu, ID-ovi profila/liste kanala, sesija reprodukcije i brojači generisanja. Sadrže osetljive podatke sesije. `state.json` je za Bugarsku, a `state-rs.json` za Srbiju. |
+| `state*.json` | Po jedan fajl stanja za svakog operatora (na primer `state.json` za `bg`, `state-rs.json` za `rs`, `state-bg-tv.json` za `bg-tv`). Sadrži ID uređaja, token sesije, A1 kolačiće za prijavu, ID-ove profila/liste kanala, sesiju reprodukcije i brojače generisanja. Tretirajte ih kao osetljive. |
 | `generate.lock` | Sprečava istovremeno pokretanje dva generisanja. Zastareli fajlovi zaključavanja stariji od jednog sata se automatski uklanjaju. |
 
 Dodatak kreira sopstvenu IPTV Simple instancu pod nazivom `A1 Xplore TV`, obično
@@ -559,8 +567,8 @@ podešavanja, validacije i izdavanja.
 ## Bezbednost i privatnost
 
 - Akreditivi se čuvaju u Kodi podešavanjima dodatka.
-- `state.json` (Bugarska) i `state-rs.json` (Srbija) sadrže ID uređaja, token sesije, A1 kolačiće za prijavu i sesiju reprodukcije. Tretirajte ih kao osetljive.
+- Fajlovi stanja operatora (`state*.json`) sadrže ID uređaja, token sesije, A1 kolačiće za prijavu i sesiju reprodukcije. Tretirajte ih kao osetljive.
 - Dodatak komunicira samo sa A1 endpointima i ne šalje podatke drugde.
 - Generisani fajlovi sadrže nazive kanala, metapodatke emisija i URL-ove strimova sa
   kratkotrajnim tokenima.
-- `.env`, fajlovi stanja operatora (`state.json` / `state-rs.json`) i generisane plejliste git ignoriše u ovom repozitorijumu.
+- `.env`, fajlovi stanja operatora (`state*.json`) i generisane plejliste git ignoriše u ovom repozitorijumu.

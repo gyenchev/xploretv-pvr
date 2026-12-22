@@ -31,7 +31,7 @@ msgstr ""
 
 # Settings: entries
 msgctxt "#30037"
-msgid "Operator (bg = Bulgaria, rs = Serbia)"
+msgid "Operator (bg/bg-tv = Bulgaria, rs = Serbia, hr/hr-tv = Croatia, si = Slovenia, mk = North Macedonia, at = Austria)"
 msgstr ""
 
 msgctxt "#30010"

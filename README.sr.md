@@ -5,10 +5,12 @@
 > **Nije zvaničan A1 dodatak.** Ovo je nezvaničan projekat razvijen uz pomoć
 > veštačke inteligencije. Sva prava na sadržaj, kanale i program ostaju kod A1.
 > Dodatak ne obezbeđuje niti redistribuira sadržaj; potrebna vam je sopstvena
-> A1 Xplore TV pretplata.
+> A1 Xplore TV pretplata za operatora koji izaberete.
 
-Nezvaničan Kodi dodatak koji pretvara **A1 Xplore TV** pretplatu (Bugarska ili
-Srbija) u normalan PVR izvor preko **PVR IPTV Simple Client**.
+Nezvaničan Kodi dodatak koji pretvara **A1 Xplore TV GO / Xplore TV** pretplatu
+(Bugarska, Srbija, Hrvatska, Slovenija, Severna Makedonija ili Austrija) ili
+**A1 Xplore TV Smart TV** pretplatu (Bugarska ili Hrvatska) u normalan PVR izvor
+preko **PVR IPTV Simple Client**.
 
 Napravio sam ovaj dodatak za ličnu upotrebu. Objavljen je takav kakav jeste,
 bez podrške i garancije, u slučaju da nekome bude koristan.
@@ -95,7 +97,16 @@ za sva podešavanja.
 - `inputstream.adaptive` za vašu platformu;
 - `script.module.inputstreamhelper` za instalaciju Widevine CDM;
 - Python `requests` za dodatak i razvojne alate;
-- važeća A1 Xplore TV pretplata (Bugarska ili Srbija).
+- važeća A1 Xplore TV GO / Xplore TV pretplata za vašeg operatora ili
+  A1 Xplore TV Smart TV pretplata za operatore `bg-tv` / `hr-tv`.
+
+Operateri se biraju u podešavanjima dodatka: `bg` / `bg-tv` (Bugarska), `rs`
+(Srbija), `hr` / `hr-tv` (Hrvatska), `si` (Slovenija), `mk` (Severna Makedonija),
+`at` (Austrija). Varijante sa `-tv` koriste Smart TV uslugu.
+
+Trenutno su testirani samo **A1 Xplore TV GO** u Bugarskoj i **Xplore TV** u
+Srbiji. Ostali operateri su bazirani na reverznom inženjeringu i nisu provereni sa
+stvarnim nalozima.
 
 Dodatak registruje jedan A1 uređaj pri prvom pokretanju i zatim ga ponovo
 koristi. A1 ograničava broj uređaja po domaćinstvu, zato ne brišite uređaj
@@ -125,8 +136,8 @@ za ceo tok rada.
 
 ## Bezbednost
 
-`.env`, fajlovi stanja operatora (`state.json` / `state-rs.json`), generisane
-plejliste i release arhivi su ignorisani od strane git-a. Ne komitujte
+`.env`, fajlovi stanja operatora (`state*.json`), generisane plejliste i release
+arhivi su ignorisani od strane git-a. Ne komitujte
 akreditive, session tokene ili stanje uređaja.
 
 ## Saradnici

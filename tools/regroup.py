@@ -17,6 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "plugin.video.a1xploretv"))
 
 from lib.generator import _clean_m3u, channel_group_override, choose_group  # noqa: E402
+from lib.operators import OPERATORS  # noqa: E402
 
 
 def parse_xmltv_time(value):
@@ -123,7 +124,7 @@ def main():
     parser.add_argument("--raw", action="store_true", help="Use raw EPG genres instead of broad groups")
     parser.add_argument("--min-share", type=int, default=35,
                         help="Minimum dominant airtime share for broad grouping (default 35)")
-    parser.add_argument("--operator", choices=("bg", "rs"), default="bg",
+    parser.add_argument("--operator", choices=tuple(OPERATORS), default="bg",
                         help="A1 operator whose channel group overrides apply (default bg)")
     args = parser.parse_args()
     entries, counts = regroup(

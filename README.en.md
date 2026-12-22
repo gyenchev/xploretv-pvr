@@ -5,10 +5,12 @@
 > **Not an official A1 add-on.** This is an unofficial project, developed with
 > AI assistance. All content, channel and programme rights remain with A1
 > Bulgaria. The add-on does not provide or redistribute content; you need your
-> own A1 Xplore TV subscription.
+> own A1 Xplore TV subscription for the operator you select.
 
-Unofficial Kodi add-on that turns an **A1 Xplore TV** subscription (Bulgaria or
-Serbia) into a normal PVR source through **PVR IPTV Simple Client**.
+Unofficial Kodi add-on that turns an **A1 Xplore TV GO / Xplore TV**
+subscription (Bulgaria, Serbia, Croatia, Slovenia, North Macedonia or Austria)
+or an **A1 Xplore TV Smart TV** subscription (Bulgaria or Croatia) into a
+normal PVR source through **PVR IPTV Simple Client**.
 
 I created this add-on for my personal use. It is published as-is, without
 support or warranty, in case it is useful to others.
@@ -93,7 +95,16 @@ See the [add-on user guide](plugin.video.a1xploretv/README.en.md) for every sett
 - `inputstream.adaptive` for your platform;
 - `script.module.inputstreamhelper` for Widevine CDM installation;
 - Python `requests` for the add-on and development tools;
-- a valid A1 Xplore TV account (Bulgaria or Serbia).
+- a valid A1 Xplore TV GO / Xplore TV account for your operator, or an
+  A1 Xplore TV Smart TV account for the `bg-tv` / `hr-tv` operators.
+
+Supported operators are selected in the add-on settings: `bg` / `bg-tv`
+(Bulgaria), `rs` (Serbia), `hr` / `hr-tv` (Croatia), `si` (Slovenia), `mk`
+(North Macedonia), `at` (Austria). The `-tv` variants use the Smart TV service.
+
+Only **A1 Xplore TV GO** in Bulgaria and **Xplore TV** in Serbia are currently
+tested. Other operators are based on reverse engineering and have not been
+verified with live accounts.
 
 The add-on registers one A1 device on first run and reuses it afterwards. A1
 limits the number of devices per household, so do not delete the device unless
@@ -123,8 +134,8 @@ The add-on itself reads credentials from Kodi settings, not from `.env`.
 
 ## Security
 
-`.env`, operator state files (`state.json` / `state-rs.json`), generated
-playlists and release archives are git-ignored. Do not commit credentials,
+`.env`, operator state files (`state*.json`), generated playlists and release
+archives are git-ignored. Do not commit credentials,
 session tokens or device state.
 
 ## Contributors
