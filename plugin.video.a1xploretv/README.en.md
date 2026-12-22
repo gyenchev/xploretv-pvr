@@ -198,11 +198,10 @@ also skips generation while the player is active.
 
 ### Expert
 
-Enable **Show expert settings** to choose the user-agent presets. By default the add-on uses the app user agent for the selected subscription type: `android_phone` with a `Zappware-User-Agent` header for GO/mobile operators, and `SMART_TV_ANDROID_TV/9` for Smart TV operators.
+Switch Kodi's built-in settings level to **Expert** to show the user-agent settings. By default the add-on uses the app user agent for the selected subscription type: `android_phone` with a `Zappware-User-Agent` header for GO/mobile operators, and `SMART_TV_ANDROID_TV/9` for Smart TV operators.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `expert_mode` | off | Shows the expert settings. |
 | `user_agent_go` | `android_phone` | User-agent preset for GO/mobile operators: `android_phone`, `android_tablet` or `kodi`. |
 | `user_agent_tv` | `SMART_TV_ANDROID_TV/9` | User-agent preset for Smart TV operators: `SMART_TV_ANDROID_TV/9` or `kodi`. |
 

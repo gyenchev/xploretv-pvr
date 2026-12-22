@@ -31,12 +31,8 @@ msgstr ""
 
 # Settings: entries
 
-msgctxt "#30006"
-msgid "Expert"
-msgstr ""
-
-msgctxt "#30038"
-msgid "Show expert settings"
+msgctxt "#30037"
+msgid "Operator (country / service)"
 msgstr ""
 
 msgctxt "#30039"
@@ -47,8 +43,36 @@ msgctxt "#30040"
 msgid "Smart TV user agent"
 msgstr ""
 
-msgctxt "#30037"
-msgid "Operator (bg/bg-tv = Bulgaria, rs = Serbia, hr/hr-tv = Croatia, si = Slovenia, mk = North Macedonia, at = Austria)"
+msgctxt "#30041"
+msgid "Bulgaria — A1 Xplore TV GO"
+msgstr ""
+
+msgctxt "#30042"
+msgid "Bulgaria — A1 Xplore TV Smart TV"
+msgstr ""
+
+msgctxt "#30043"
+msgid "Serbia — Xplore TV"
+msgstr ""
+
+msgctxt "#30044"
+msgid "Croatia — A1 Xplore TV GO"
+msgstr ""
+
+msgctxt "#30045"
+msgid "Croatia — A1 Xplore TV Smart TV"
+msgstr ""
+
+msgctxt "#30046"
+msgid "Slovenia — A1 Xplore TV GO"
+msgstr ""
+
+msgctxt "#30047"
+msgid "North Macedonia — Xplore TV"
+msgstr ""
+
+msgctxt "#30048"
+msgid "Austria — Xplore TV"
 msgstr ""
 
 msgctxt "#30010"

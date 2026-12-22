@@ -30,7 +30,6 @@ _ENV_MAP = {
     "heartbeat": "A1_HEARTBEAT",
     "catchup_trim_preroll": "A1_CATCHUP_TRIM_PREROLL",
     "auto_configure_iptvsimple": "A1_AUTO_CONFIGURE_IPTVSIMPLE",
-    "expert_mode": "A1_EXPERT_MODE",
     "user_agent_go": "A1_USER_AGENT_GO",
     "user_agent_tv": "A1_USER_AGENT_TV",
 }
@@ -61,7 +60,6 @@ _DEFAULTS = {
     "heartbeat": "true",
     "catchup_trim_preroll": "true",
     "auto_configure_iptvsimple": "true",
-    "expert_mode": "false",
     "user_agent_go": "android_phone",
     "user_agent_tv": "SMART_TV_ANDROID_TV/9",
 }

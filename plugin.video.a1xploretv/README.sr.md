@@ -195,11 +195,10 @@ takođe preskače generisanje dok je plejer aktivan.
 
 ### Ekspert
 
-Uključite **Prikaži ekspertna podešavanja** da biste izabrali unapred definisane user-agent vrednosti. Podrazumevano dodatak koristi user agent aplikacije za izabrani tip pretplate: `android_phone` sa `Zappware-User-Agent` zaglavljem za GO/mobilne operatere i `SMART_TV_ANDROID_TV/9` za Smart TV operatere.
+Prebacite Kodi-jev ugrađeni nivo podešavanja na **Expert** da biste prikazali podešavanja user agenta. Podrazumevano dodatak koristi user agent aplikacije za izabrani tip pretplate: `android_phone` sa `Zappware-User-Agent` zaglavljem za GO/mobilne operatere i `SMART_TV_ANDROID_TV/9` za Smart TV operatere.
 
 | Podešavanje | Podrazumevano | Šta radi |
 |---|---|---|
-| `expert_mode` | isključeno | Prikazuje ekspertna podešavanja. |
 | `user_agent_go` | `android_phone` | User-agent preset za GO/mobilne operatere: `android_phone`, `android_tablet` ili `kodi`. |
 | `user_agent_tv` | `SMART_TV_ANDROID_TV/9` | User-agent preset za Smart TV operatere: `SMART_TV_ANDROID_TV/9` ili `kodi`. |
 

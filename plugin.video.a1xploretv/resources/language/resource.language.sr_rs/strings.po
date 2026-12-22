@@ -31,13 +31,9 @@ msgid "IPTV Simple Client"
 msgstr "IPTV Simple Client"
 
 
-msgctxt "#30006"
-msgid "Expert"
-msgstr "Ekspert"
-
-msgctxt "#30038"
-msgid "Show expert settings"
-msgstr "Prikaži ekspertna podešavanja"
+msgctxt "#30037"
+msgid "Operator (country / service)"
+msgstr "Operator (država / usluga)"
 
 msgctxt "#30039"
 msgid "GO / mobile user agent"
@@ -47,9 +43,37 @@ msgctxt "#30040"
 msgid "Smart TV user agent"
 msgstr "User agent za Smart TV"
 
-msgctxt "#30037"
-msgid "Operator (bg/bg-tv = Bulgaria, rs = Serbia, hr/hr-tv = Croatia, si = Slovenia, mk = North Macedonia, at = Austria)"
-msgstr "Operator (bg/bg-tv = Bugarska, rs = Srbija, hr/hr-tv = Hrvatska, si = Slovenija, mk = Severna Makedonija, at = Austrija)"
+msgctxt "#30041"
+msgid "Bulgaria — A1 Xplore TV GO"
+msgstr "Bugarska — A1 Xplore TV GO"
+
+msgctxt "#30042"
+msgid "Bulgaria — A1 Xplore TV Smart TV"
+msgstr "Bugarska — A1 Xplore TV Smart TV"
+
+msgctxt "#30043"
+msgid "Serbia — Xplore TV"
+msgstr "Srbija — Xplore TV"
+
+msgctxt "#30044"
+msgid "Croatia — A1 Xplore TV GO"
+msgstr "Hrvatska — A1 Xplore TV GO"
+
+msgctxt "#30045"
+msgid "Croatia — A1 Xplore TV Smart TV"
+msgstr "Hrvatska — A1 Xplore TV Smart TV"
+
+msgctxt "#30046"
+msgid "Slovenia — A1 Xplore TV GO"
+msgstr "Slovenija — A1 Xplore TV GO"
+
+msgctxt "#30047"
+msgid "North Macedonia — Xplore TV"
+msgstr "Severna Makedonija — Xplore TV"
+
+msgctxt "#30048"
+msgid "Austria — Xplore TV"
+msgstr "Austrija — Xplore TV"
 
 msgctxt "#30010"
 msgid "A1 username (e-mail)"

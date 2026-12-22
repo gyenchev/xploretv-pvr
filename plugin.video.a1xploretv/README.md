@@ -199,11 +199,10 @@ A1 ограничава броя устройства за едно домаки
 
 ### Експертни
 
-Включете **Покажи експертните настройки**, за да изберете шаблоните за user agent. По подразбиране добавката използва user agent на приложението за избрания тип абонамент: `android_phone` с хедър `Zappware-User-Agent` за GO/мобилните оператори и `SMART_TV_ANDROID_TV/9` за Smart TV операторите.
+Превключете вграденото ниво на настройките на Kodi на **Expert**, за да покажете настройките за user agent. По подразбиране добавката използва user agent на приложението за избрания тип абонамент: `android_phone` с хедър `Zappware-User-Agent` за GO/мобилните оператори и `SMART_TV_ANDROID_TV/9` за Smart TV операторите.
 
 | Настройка | По подразбиране | Какво прави |
 |---|---|---|
-| `expert_mode` | изключено | Показва експертните настройки. |
 | `user_agent_go` | `android_phone` | Шаблон за user agent за GO/мобилните оператори: `android_phone`, `android_tablet` или `kodi`. |
 | `user_agent_tv` | `SMART_TV_ANDROID_TV/9` | Шаблон за user agent за Smart TV операторите: `SMART_TV_ANDROID_TV/9` или `kodi`. |
 
