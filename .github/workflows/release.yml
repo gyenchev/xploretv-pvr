@@ -86,7 +86,7 @@ jobs:
 
   repository:
     needs: release
-    if: ${{ needs.release.outputs.released == 'true' }}
+    if: ${{ needs.release.outputs.released == 'true' && !inputs.prerelease }}
     permissions:
       contents: read
     secrets: inherit

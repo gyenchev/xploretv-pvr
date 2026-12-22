@@ -2,10 +2,11 @@
 """Build the add-on archive and publish a GitHub release.
 
 The release version is the next patch/minor/major after the latest reachable
-``v*`` tag, or the version in ``plugin.video.a1xploretv/addon.xml`` for the
-first release. The workflow tags the current commit and never commits to
+stable ``v*`` tag, or the version in ``plugin.video.a1xploretv/addon.xml`` for
+the first release. The workflow tags the current commit and never commits to
 ``main``; the manifest inside the zip is patched to the release version. The
-release body lists every commit added since the previous tag.
+release body lists every commit added since the previous tag. Pre-releases use
+a ``v<version>-pre`` tag and are ignored by the Kodi repository builder.
 
 In GitHub Actions most arguments come from the workflow environment:
 
@@ -110,20 +111,28 @@ def is_ancestor(tag):
     return result.returncode == 0
 
 
-def previous_tag(tag):
-    """Latest reachable version tag that is not the tag being released."""
+def stable_tags():
+    """Stable version tags only (prerelease tags end in ``-pre``)."""
     output = git("tag", "--list", "v*", "--sort=-v:refname")
-    for candidate in (line.strip() for line in output.splitlines()):
-        if candidate and candidate != tag and is_ancestor(candidate):
+    return [
+        line.strip()
+        for line in output.splitlines()
+        if line.strip() and VERSION_RE.match(line.strip().lstrip("v"))
+    ]
+
+
+def previous_tag(tag):
+    """Latest reachable stable version tag that is not the tag being released."""
+    for candidate in stable_tags():
+        if candidate != tag and is_ancestor(candidate):
             return candidate
     return None
 
 
 def latest_tag():
-    """Highest version tag reachable from HEAD."""
-    output = git("tag", "--list", "v*", "--sort=-v:refname")
-    for candidate in (line.strip() for line in output.splitlines()):
-        if candidate and is_ancestor(candidate):
+    """Highest stable version tag reachable from HEAD."""
+    for candidate in stable_tags():
+        if is_ancestor(candidate):
             return candidate
     return None
 
@@ -418,7 +427,7 @@ def main(argv=None):
     else:
         version = bump_version(base_version, args.bump)
 
-    tag = "v%s" % version
+    tag = "v%s%s" % (version, "-pre" if args.prerelease else "")
     auth = None
     existing = None
     if not args.dry_run:

@@ -17,8 +17,9 @@ repository lives at ``https://gyenchev.github.io/repo/``.
 
 The repository serves the last ``MAX_VERSIONS`` releases so Kodi's
 **Add-on information -> Versions** dialog can install older builds. Release
-versions come from ``v*`` tags: the tag at HEAD is built from the working tree,
-older ones are exported from their tags. Before the first tag the
+versions come from stable ``v<major>.<minor>.<patch>`` tags (pre-release tags
+such as ``v0.2.0-pre`` are ignored): the tag at HEAD is built from the working
+tree, older ones are exported from their tags. Before the first tag the
 ``addon.xml`` version is used. The repository add-on version is independent
 and comes from its own manifest.
 
