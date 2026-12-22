@@ -2,10 +2,15 @@
 
 # A1 Xplore TV API reference
 
-Reverse-engineered from the A1 Xplore TV service and verified by live calls
-against the production service. This document describes the A1 service; the
-implementation notes describe how the unofficial add-on in this repository uses
-it.
+Reverse-engineered from the **A1 Xplore TV GO** service in Bulgaria and its
+Serbian equivalent **Xplore TV**, verified by live calls against the production
+service. This document describes the A1 service; the implementation notes
+describe how the unofficial add-on in this repository uses it.
+
+> **Service names:** in Bulgaria the API belongs to **A1 Xplore TV GO** (the
+> online and mobile TV service), not the separate **A1 Xplore TV** Smart Box
+> service. In Serbia the equivalent service is A1's **Xplore TV**
+> (**Xplore TV Plus** is the larger tier of the same service).
 
 ## TL;DR
 

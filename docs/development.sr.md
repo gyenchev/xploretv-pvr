@@ -58,7 +58,7 @@ razvojnih alata. Kompletan spisak je u `.env.example`. Najkorisnije su:
 | Promenljiva | Podrazumevano | Namena |
 |---|---|---|
 | `A1_OPERATOR` | `bg` | A1 operator: `bg` = Bugarska, `rs` = Srbija. |
-| `A1_USERNAME` / `A1_PASSWORD` | prazno | A1 nalog. |
+| `A1_USERNAME` / `A1_PASSWORD` | prazno | Nalog za A1 Xplore TV GO (Bugarska) ili Xplore TV (Srbija). |
 | `A1_DEV_PROFILE` | `.dev_state/` | Ponovo koristi Kodi profil dodatka. |
 | `A1_CHANNEL_FILTER` | prazno | ID-jevi A1 kanala razdvojeni zapetom. |
 | `A1_EPG_PAST_DAYS` / `A1_EPG_FUTURE_DAYS` | `7` / `2` | EPG prozor. |
