@@ -2,8 +2,8 @@
 
 # A1 Xplore TV API reference
 
-Reverse-engineered from the A1 Xplore TV service and verified by live calls
-against the production service. This document describes the A1 service; the
+Reverse-engineered from the A1 Xplore TV GO / Xplore TV service and verified by
+live calls against the production service. This document describes the A1 service; the
 implementation notes describe how the unofficial add-on in this repository uses
 it.
 
@@ -34,9 +34,29 @@ it.
 TLS is used on all hosts. The service is a Zappware "SDS Evolution" middleware (`sdsmiddleware-Mtel`,
 server header `Comms-Server/1.0`).
 
-> **Serbia:** the same API is used with host `web.xploretv.rs` and middleware path
-> `/sdsmiddleware/A1_Serbia/graphql/4.0`; the Widevine proxy, mutation names and heartbeat
-> endpoint name are shared.
+> **Other operators:** the same API is used by the other A1 Xplore TV services with
+> different hosts and middleware paths:
+>
+> | Operator | Auth / heartbeat host | GraphQL middleware path | Widevine proxy |
+> |---|---|---|---|
+> | `bg` | `web.a1xploretv.bg` | `Mtel` | `wvps.a1xploretv.bg:8063` |
+> | `rs` | `web.xploretv.rs` | `A1_Serbia` | `wvps.a1xploretv.bg:8063` |
+> | `hr` | `sdsottprod.a1.hr` | `Vipnet` | `vipottvmxdrmwv.vip.hr` |
+> | `si` | `web.xploretv.si` | `A1_Slovenia` | `wvps.a1xploretv.bg:8063` |
+> | `mk` | `xploretv.mk` | `A1_Macedonia` | `vipottvmxdrmwv.vip.hr` |
+> | `at` | `sdsevowebott.xploretv.at` | `A1` | `widevine.xploretv.at:8063` |
+>
+> **A1 Xplore TV Smart TV (`bg-tv`, `hr-tv`):** the same auth and GraphQL API is
+> used on the `stvweb` hosts: `stvweb.a1xploretv.bg` (path `Mtel`, Widevine
+> `wvps.a1xploretv.bg:8063`) and `stvweb.a1xploretv.hr` (path `Vipnet`,
+> Widevine `vipottvmxdrmwv.vip.hr`). Smart TV login adds `refr=true` for device
+> login and `refr=false` for registration, registers with device type
+> `SMART_TV_ANDROID_TV`, sends `Zappware-User-Agent: SMART_TV_ANDROID_TV/9`, and
+> uses `restartEvent` for start-over playback in addition to `catchupEvent`.
+
+> **Verification status:** only **A1 Xplore TV GO** in Bulgaria and **Xplore TV**
+> in Serbia are currently tested. Other operators are based on reverse
+> engineering and have not been verified with live accounts.
 
 ---
 
@@ -51,8 +71,9 @@ server header `Comms-Server/1.0`).
 | `profile_id` | `getSetupSteps` → `me.household.profiles.items[0].id` | `100000` |
 | `playback_session_id` | `playChannel` / `catchupEvent` playback info | `EXAMPLE_SESSION_ID` |
 
-This add-on persists these in the active operator's state file (`state.json` for
-`bg`, `state-rs.json` for `rs`) in its Kodi profile directory:
+This add-on persists these in the active operator's state file (one
+`state*.json` file per operator, e.g. `state.json` for `bg` and `state-rs.json`
+for `rs`) in its Kodi profile directory:
 `user_id`, `session_id`, `device_id`, `profile_id`, `channel_list_id`, `timeout`,
 `playback_session_id`, `playback_kind`, `playback_start_offset` and `auth_cookies`.
 
@@ -1080,10 +1101,12 @@ in the query string.
 | `keepAlive.graphql` | mutation `keepSessionAlive` | session refresh |
 | `getSetupSteps.graphql` | query `me` → profiles | profile bootstrap |
 | `getInitialChannelLists.graphql` | query `initialChannelList` | channel list id |
+| `getInitialChannelList.graphql` | query `initialChannelList(profileId)` | Smart TV channel list id |
 | `channelList.graphql` | query `channelList` + EPG | channel and logo fetch |
 | `channelGuide.graphql` | query `channel.eventBlocks` | EPG per channel |
 | `playChannel.graphql` | mutation `playChannel` | live playback |
 | `catchupEvent.graphql` | mutation `catchupEvent` | catch-up/restart playback |
+| `restartEvent.graphql` | mutation `restartEvent` | Smart TV start-over playback |
 | `stopPlayback.graphql` | mutation `stopPlayback` | session cleanup |
 
 The API also exposes `liveTV`, `myLibrary`, `home`, folder browsing and favourite

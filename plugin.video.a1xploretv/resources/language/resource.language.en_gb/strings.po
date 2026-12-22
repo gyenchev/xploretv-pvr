@@ -30,8 +30,49 @@ msgid "IPTV Simple Client"
 msgstr ""
 
 # Settings: entries
+
 msgctxt "#30037"
-msgid "Operator (bg = Bulgaria, rs = Serbia)"
+msgid "Operator (country / service)"
+msgstr ""
+
+msgctxt "#30039"
+msgid "GO / mobile user agent"
+msgstr ""
+
+msgctxt "#30040"
+msgid "Smart TV user agent"
+msgstr ""
+
+msgctxt "#30041"
+msgid "Bulgaria — A1 Xplore TV GO"
+msgstr ""
+
+msgctxt "#30042"
+msgid "Bulgaria — A1 Xplore TV Smart TV"
+msgstr ""
+
+msgctxt "#30043"
+msgid "Serbia — Xplore TV"
+msgstr ""
+
+msgctxt "#30044"
+msgid "Croatia — A1 Xplore TV GO"
+msgstr ""
+
+msgctxt "#30045"
+msgid "Croatia — A1 Xplore TV Smart TV"
+msgstr ""
+
+msgctxt "#30046"
+msgid "Slovenia — A1 Xplore TV GO"
+msgstr ""
+
+msgctxt "#30047"
+msgid "North Macedonia — Xplore TV"
+msgstr ""
+
+msgctxt "#30048"
+msgid "Austria — Xplore TV"
 msgstr ""
 
 msgctxt "#30010"

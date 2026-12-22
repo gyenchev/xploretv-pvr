@@ -1,44 +1,270 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
-<settings>
-  <category label="30000">
-    <setting id="operator" type="select" label="30037" values="bg|rs" default="bg"/>
-    <setting id="username" type="text" label="30010" default=""/>
-    <setting id="password" type="text" option="hidden" label="30011" default=""/>
-    <setting id="device_name" type="text" label="30012" default=""/>
-    <setting id="device_type" type="text" label="30013" default="LINUX"/>
-  </category>
+<settings version="1">
+  <section id="plugin.video.a1xploretv" label="-1" help="-1">
+    <category id="account" label="30000" help="">
+      <group id="1" label="">
+        <setting id="operator" type="string" label="30037" help="">
+          <level>0</level>
+          <default>bg</default>
+          <constraints>
+            <options>
+              <option label="30041">bg</option>
+              <option label="30042">bg-tv</option>
+              <option label="30043">rs</option>
+              <option label="30044">hr</option>
+              <option label="30045">hr-tv</option>
+              <option label="30046">si</option>
+              <option label="30047">mk</option>
+              <option label="30048">at</option>
+            </options>
+          </constraints>
+          <control type="list" format="string" />
+        </setting>
+        <setting id="username" type="string" label="30010" help="">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string" />
+        </setting>
+        <setting id="password" type="string" label="30011" help="">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <hidden>true</hidden>
+          </control>
+        </setting>
+        <setting id="device_name" type="string" label="30012" help="">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string" />
+        </setting>
+        <setting id="device_type" type="string" label="30013" help="">
+          <level>0</level>
+          <default>LINUX</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string" />
+        </setting>
+        <setting id="user_agent_go" type="string" label="30039" help="">
+          <level>3</level>
+          <default>android_phone</default>
+          <constraints>
+            <options>
+              <option label="android_phone">android_phone</option>
+              <option label="android_tablet">android_tablet</option>
+              <option label="kodi">kodi</option>
+            </options>
+          </constraints>
+          <control type="list" format="string" />
+        </setting>
+        <setting id="user_agent_tv" type="string" label="30040" help="">
+          <level>3</level>
+          <default>SMART_TV_ANDROID_TV/9</default>
+          <constraints>
+            <options>
+              <option label="SMART_TV_ANDROID_TV/9">SMART_TV_ANDROID_TV/9</option>
+              <option label="kodi">kodi</option>
+            </options>
+          </constraints>
+          <control type="list" format="string" />
+        </setting>
+      </group>
+    </category>
 
-  <category label="30004">
-    <setting id="include_unsubscribed" type="bool" label="30020" default="false"/>
-    <setting id="include_radio" type="bool" label="30021" default="false"/>
-    <setting id="allow_adult" type="bool" label="30022" default="false"/>
-    <setting id="logo_white" type="bool" label="30019" default="true"/>
-    <setting id="group_by_genre" type="bool" label="30026" default="true"/>
-    <setting id="group_broad" type="bool" label="30027" default="true" visible="eq(-1,true)"/>
-    <setting id="group_min_share" type="number" label="30028" default="35" visible="eq(-2,true)"/>
-    <setting id="group_title" type="text" label="30025" default="A1 Xplore TV"/>
-    <setting id="channel_filter" type="text" label="30024" default=""/>
-  </category>
+    <category id="channels" label="30004" help="">
+      <group id="1" label="">
+        <setting id="include_unsubscribed" type="boolean" label="30020" help="">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="include_radio" type="boolean" label="30021" help="">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="allow_adult" type="boolean" label="30022" help="">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="logo_white" type="boolean" label="30019" help="">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="group_by_genre" type="boolean" label="30026" help="">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="group_broad" type="boolean" label="30027" help="">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="visible" setting="group_by_genre" operator="is">true</dependency>
+          </dependencies>
+          <control type="toggle" />
+        </setting>
+        <setting id="group_min_share" type="integer" label="30028" help="">
+          <level>0</level>
+          <default>35</default>
+          <constraints>
+            <minimum>0</minimum>
+            <step>1</step>
+            <maximum>100</maximum>
+          </constraints>
+          <dependencies>
+            <dependency type="visible" setting="group_broad" operator="is">true</dependency>
+          </dependencies>
+          <control type="edit" format="integer" />
+        </setting>
+        <setting id="group_title" type="string" label="30025" help="">
+          <level>0</level>
+          <default>A1 Xplore TV</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string" />
+        </setting>
+        <setting id="channel_filter" type="string" label="30024" help="">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string" />
+        </setting>
+      </group>
+    </category>
 
-  <category label="30005">
-    <setting id="auto_generate" type="bool" label="30014" default="true"/>
-    <setting id="refresh_hours" type="number" label="30015" default="12" visible="eq(-1,true)"/>
-    <setting id="epg_past_days" type="number" label="30016" default="7"/>
-    <setting id="epg_future_days" type="number" label="30017" default="2"/>
-    <setting id="catchup_days" type="number" label="30018" default="7" help="30023"/>
-    <setting id="request_delay_ms" type="number" label="30029" default="100"/>
-  </category>
+    <category id="guide" label="30005" help="">
+      <group id="1" label="">
+        <setting id="auto_generate" type="boolean" label="30014" help="">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="refresh_hours" type="integer" label="30015" help="">
+          <level>0</level>
+          <default>12</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>168</maximum>
+          </constraints>
+          <dependencies>
+            <dependency type="visible" setting="auto_generate" operator="is">true</dependency>
+          </dependencies>
+          <control type="edit" format="integer" />
+        </setting>
+        <setting id="epg_past_days" type="integer" label="30016" help="">
+          <level>0</level>
+          <default>7</default>
+          <constraints>
+            <minimum>0</minimum>
+            <step>1</step>
+            <maximum>14</maximum>
+          </constraints>
+          <control type="edit" format="integer" />
+        </setting>
+        <setting id="epg_future_days" type="integer" label="30017" help="">
+          <level>0</level>
+          <default>2</default>
+          <constraints>
+            <minimum>0</minimum>
+            <step>1</step>
+            <maximum>14</maximum>
+          </constraints>
+          <control type="edit" format="integer" />
+        </setting>
+        <setting id="catchup_days" type="integer" label="30018" help="30023">
+          <level>0</level>
+          <default>7</default>
+          <constraints>
+            <minimum>0</minimum>
+            <step>1</step>
+            <maximum>14</maximum>
+          </constraints>
+          <control type="edit" format="integer" />
+        </setting>
+        <setting id="request_delay_ms" type="integer" label="30029" help="">
+          <level>0</level>
+          <default>100</default>
+          <constraints>
+            <minimum>0</minimum>
+            <step>10</step>
+            <maximum>10000</maximum>
+          </constraints>
+          <control type="edit" format="integer" />
+        </setting>
+      </group>
+    </category>
 
-  <category label="30002">
-    <setting id="max_bandwidth" type="number" label="30030" default="0"/>
-    <setting id="stop_previous_session" type="bool" label="30031" default="true"/>
-    <setting id="heartbeat" type="bool" label="30032" default="true"/>
-    <setting id="catchup_trim_preroll" type="bool" label="30033" default="true"/>
-  </category>
+    <category id="playback" label="30002" help="">
+      <group id="1" label="">
+        <setting id="max_bandwidth" type="integer" label="30030" help="">
+          <level>0</level>
+          <default>0</default>
+          <constraints>
+            <minimum>0</minimum>
+            <step>1</step>
+            <maximum>1000000000</maximum>
+          </constraints>
+          <control type="edit" format="integer" />
+        </setting>
+        <setting id="stop_previous_session" type="boolean" label="30031" help="">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="heartbeat" type="boolean" label="30032" help="">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="catchup_trim_preroll" type="boolean" label="30033" help="">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
+      </group>
+    </category>
 
-  <category label="30003">
-    <setting id="auto_configure_iptvsimple" type="bool" label="30034" default="true"/>
-    <setting id="m3u_path_display" type="text" label="30035" default="" enable="false"/>
-    <setting id="epg_path_display" type="text" label="30036" default="" enable="false"/>
-  </category>
+    <category id="iptvsimple" label="30003" help="">
+      <group id="1" label="">
+        <setting id="auto_configure_iptvsimple" type="boolean" label="30034" help="">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="m3u_path_display" type="string" label="30035" help="">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string" />
+        </setting>
+        <setting id="epg_path_display" type="string" label="30036" help="">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string" />
+        </setting>
+      </group>
+    </category>
+
+  </section>
 </settings>

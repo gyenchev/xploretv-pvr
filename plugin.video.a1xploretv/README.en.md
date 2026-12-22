@@ -2,8 +2,15 @@
 
 # A1 Xplore TV PVR for Kodi
 
-Unofficial Kodi add-on that turns an **A1 Xplore TV** subscription in Bulgaria or
-Serbia into a normal Kodi PVR source.
+Unofficial Kodi add-on that turns an **A1 Xplore TV GO / Xplore TV**
+subscription (Bulgaria, Serbia, Croatia, Slovenia, North Macedonia or Austria)
+or an **A1 Xplore TV Smart TV** subscription (Bulgaria or Croatia) into a
+normal Kodi PVR source. The `bg-tv` and `hr-tv` operators use the Smart TV
+service; the other operators use the GO/mobile service.
+
+Only **A1 Xplore TV GO** in Bulgaria and **Xplore TV** in Serbia are currently
+tested. Other operators are based on reverse engineering and have not been
+verified with live accounts.
 
 It does **not** replace Kodi's player and it does **not** re-encode anything. It
 logs in to A1, generates an M3U playlist and an XMLTV guide, lets **PVR IPTV
@@ -93,7 +100,7 @@ the PVR database free of expiring stream URLs.
 | `script.module.inputstreamhelper` | Used for Widevine when no local CDM is found |
 | `script.module.requests` | Used by the add-on |
 | Widevine CDM | Installed by inputstreamhelper, or copied manually |
-| A1 Xplore TV account | TV subscription required |
+| A1 Xplore TV account | A1 Xplore TV GO / Xplore TV account for your operator, or A1 Xplore TV Smart TV account for `bg-tv` / `hr-tv`. |
 
 A1 streams are Widevine-protected DASH. Without a working Widevine CDM the
 channels and EPG will appear in Kodi, but playback will fail.
@@ -138,12 +145,14 @@ On the first successful login the add-on:
 2. if `device_name` is empty, uses `KodiPVR (<hostname>)`, falling back to
    `KodiPVR (<IP address>)` when no hostname is available;
 3. stores the returned device ID in the active operator's state file
-   (`state.json` for `bg`, `state-rs.json` for `rs`);
+   (`state*.json`, for example `state.json` for `bg` or `state-bg-tv.json` for
+   `bg-tv`);
 4. logs in with that device ID.
 
 `device_type` is sent only during registration. It defaults to `LINUX` and does
-not need to be changed. Changing `device_name` or `device_type` later has no
-effect on the already-registered device.
+not need to be changed. For the Smart TV operators `bg-tv` and `hr-tv`, an
+empty value or `LINUX` uses `SMART_TV_ANDROID_TV`. Changing `device_name` or
+`device_type` later has no effect on the already-registered device.
 
 A1 limits the number of devices per household. Do not
 delete the Kodi device in A1 unless you intend to register a new one. If the
@@ -181,11 +190,20 @@ also skips generation while the player is active.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `operator` | `bg` | A1 operator: `bg` = A1 Bulgaria, `rs` = A1 Serbia. Each operator keeps its own device registration and session state. |
-| `username` | empty | A1 account e-mail. Used for login. |
+| `operator` | `bg` | A1 operator: `bg` = Bulgaria GO, `bg-tv` = Bulgaria Smart TV, `rs` = Serbia, `hr` = Croatia GO, `hr-tv` = Croatia Smart TV, `si` = Slovenia, `mk` = North Macedonia, `at` = Austria. Each operator keeps its own device registration and session state. |
+| `username` | empty | A1 account e-mail for the selected operator. Used for login. |
 | `password` | empty | A1 account password. Stored by Kodi in the add-on settings. |
 | `device_name` | empty | Name shown for this device in A1 device management. Empty uses `KodiPVR (<hostname>)`, or `KodiPVR (<IP address>)` when no hostname is available. Only used when a new device is registered. |
-| `device_type` | `LINUX` | Device type sent during registration. Only used once. Leave it as `LINUX` unless you know that another type is required. |
+| `device_type` | `LINUX` | Device type sent during registration. Only used once. Leave it as `LINUX` unless you know that another type is required. For `bg-tv` / `hr-tv`, empty or `LINUX` uses `SMART_TV_ANDROID_TV`. |
+
+### Expert
+
+Switch Kodi's built-in settings level to **Expert** to show the user-agent settings. By default the add-on uses the app user agent for the selected subscription type: `android_phone` with a `Zappware-User-Agent` header for GO/mobile operators, and `SMART_TV_ANDROID_TV/9` for Smart TV operators.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `user_agent_go` | `android_phone` | User-agent preset for GO/mobile operators: `android_phone`, `android_tablet` or `kodi`. |
+| `user_agent_tv` | `SMART_TV_ANDROID_TV/9` | User-agent preset for Smart TV operators: `SMART_TV_ANDROID_TV/9` or `kodi`. |
 
 ### Channels
 
@@ -243,7 +261,7 @@ Everything is stored in the add-on profile:
 |---|---|
 | `playlist.m3u` | Channel list, logos, channel numbers, groups and catch-up templates. |
 | `epg.xml` | XMLTV guide with channel names, icons and programme metadata. |
-| `state.json` / `state-rs.json` | Device ID, session token, A1 login cookies, profile/channel-list IDs, playback session and generation counters. Contains sensitive session data. `state.json` is for Bulgaria and `state-rs.json` for Serbia. |
+| `state*.json` | One state file per operator (for example `state.json` for `bg`, `state-rs.json` for `rs`, `state-bg-tv.json` for `bg-tv`). Contains device ID, session token, A1 login cookies, profile/channel-list IDs, playback session and generation counters. Treat them as sensitive. |
 | `generate.lock` | Prevents two generations from running at the same time. Stale locks older than one hour are removed automatically. |
 
 The add-on creates its own IPTV Simple instance named `A1 Xplore TV`, usually
@@ -555,9 +573,9 @@ the full setup, validation and release process.
 ## Security and privacy
 
 - Credentials are stored in Kodi's add-on settings.
-- `state.json` (Bulgaria) and `state-rs.json` (Serbia) contain a device ID, session token, A1 login cookies and playback session. Treat them as sensitive.
+- Operator state files (`state*.json`) contain a device ID, session token, A1 login cookies and playback session. Treat them as sensitive.
 - The add-on talks only to A1 endpoints and does not send data elsewhere.
 - Generated files contain channel names, programme metadata and stream URLs
   with short-lived tokens.
-- `.env`, operator state files (`state.json` / `state-rs.json`) and generated
-  playlists are git-ignored in this repository.
+- `.env`, operator state files (`state*.json`) and generated playlists are
+  git-ignored in this repository.

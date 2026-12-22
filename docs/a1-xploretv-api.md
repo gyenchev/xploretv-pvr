@@ -2,7 +2,7 @@
 
 # Справочник за API на A1 Xplore TV
 
-Създаден чрез реверсивно инженерство на услугата A1 Xplore TV и проверен с реални заявки
+Създаден чрез реверсивно инженерство на услугата A1 Xplore TV GO / Xplore TV и проверен с реални заявки
 към продукционната услуга. Този документ описва услугата A1; бележките по
 реализацията описват как неофициалната добавка в това хранилище я използва.
 
@@ -33,9 +33,27 @@
 Всички хостове използват TLS. Услугата е middleware „SDS Evolution“ на Zappware (`sdsmiddleware-Mtel`,
 сървърен хедър `Comms-Server/1.0`).
 
-> **Сърбия:** същият API се използва с хост `web.xploretv.rs` и път на middleware
-> `/sdsmiddleware/A1_Serbia/graphql/4.0`; Widevine проксито, имената на мутациите и
-> крайната точка за heartbeat са общи.
+> **Други оператори:** същият API се използва от другите услуги A1 Xplore TV с различни хостове и пътища на middleware:
+>
+> | Оператор | Хост за auth / heartbeat | Път на GraphQL middleware | Widevine прокси |
+> |---|---|---|---|
+> | `bg` | `web.a1xploretv.bg` | `Mtel` | `wvps.a1xploretv.bg:8063` |
+> | `rs` | `web.xploretv.rs` | `A1_Serbia` | `wvps.a1xploretv.bg:8063` |
+> | `hr` | `sdsottprod.a1.hr` | `Vipnet` | `vipottvmxdrmwv.vip.hr` |
+> | `si` | `web.xploretv.si` | `A1_Slovenia` | `wvps.a1xploretv.bg:8063` |
+> | `mk` | `xploretv.mk` | `A1_Macedonia` | `vipottvmxdrmwv.vip.hr` |
+> | `at` | `sdsevowebott.xploretv.at` | `A1` | `widevine.xploretv.at:8063` |
+>
+> **A1 Xplore TV Smart TV (`bg-tv`, `hr-tv`):** същият auth и GraphQL API се използва на хостовете `stvweb`:
+> `stvweb.a1xploretv.bg` (път `Mtel`, Widevine `wvps.a1xploretv.bg:8063`) и
+> `stvweb.a1xploretv.hr` (път `Vipnet`, Widevine `vipottvmxdrmwv.vip.hr`). Smart TV входът добавя `refr=true` за
+> влизане с устройство и `refr=false` за регистрация, регистрира с тип устройство `SMART_TV_ANDROID_TV`,
+> изпраща `Zappware-User-Agent: SMART_TV_ANDROID_TV/9` и използва `restartEvent` за start-over
+> възпроизвеждане в допълнение към `catchupEvent`.
+
+> **Статус на проверка:** към момента са тествани само **A1 Xplore TV GO** в
+> България и **Xplore TV** в Сърбия. Останалите оператори са базирани на
+> реверсивно инженерство и не са проверени с реални акаунти.
 
 ---
 
@@ -50,8 +68,9 @@
 | `profile_id` | `getSetupSteps` → `me.household.profiles.items[0].id` | `100000` |
 | `playback_session_id` | информация за възпроизвеждане от `playChannel` / `catchupEvent` | `EXAMPLE_SESSION_ID` |
 
-Тази добавка ги запазва във файла за състояние на активния оператор (`state.json`
-за `bg`, `state-rs.json` за `rs`) в профилната директория на Kodi:
+Тази добавка ги запазва във файла за състояние на активния оператор (по един
+`state*.json` файл за оператор, например `state.json` за `bg` и `state-rs.json`
+за `rs`) в профилната директория на Kodi:
 `user_id`, `session_id`, `device_id`, `profile_id`, `channel_list_id`, `timeout`,
 `playback_session_id`, `playback_kind`, `playback_start_offset` и `auth_cookies`.
 
@@ -1079,10 +1098,12 @@ info = client.play_channel("231")
 | `keepAlive.graphql` | mutation `keepSessionAlive` | обновяване на сесията |
 | `getSetupSteps.graphql` | query `me` → profiles | първоначално зареждане на профил |
 | `getInitialChannelLists.graphql` | query `initialChannelList` | идентификатор на списъка с канали |
+| `getInitialChannelList.graphql` | query `initialChannelList(profileId)` | идентификатор на списъка с канали за Smart TV |
 | `channelList.graphql` | query `channelList` + EPG | извличане на канали и лога |
 | `channelGuide.graphql` | query `channel.eventBlocks` | EPG за канал |
 | `playChannel.graphql` | mutation `playChannel` | възпроизвеждане на живо |
 | `catchupEvent.graphql` | mutation `catchupEvent` | възпроизвеждане от архив/отначало |
+| `restartEvent.graphql` | mutation `restartEvent` | start-over възпроизвеждане за Smart TV |
 | `stopPlayback.graphql` | mutation `stopPlayback` | почистване на сесия |
 
 API предоставя също `liveTV`, `myLibrary`, `home`, разглеждане на папки и мутации за любими.

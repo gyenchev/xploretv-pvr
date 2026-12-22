@@ -58,8 +58,8 @@ ones are:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `A1_OPERATOR` | `bg` | A1 operator: `bg` = Bulgaria, `rs` = Serbia. |
-| `A1_USERNAME` / `A1_PASSWORD` | empty | A1 account. |
+| `A1_OPERATOR` | `bg` | A1 operator: `bg`, `bg-tv`, `rs`, `hr`, `hr-tv`, `si`, `mk`, `at`. |
+| `A1_USERNAME` / `A1_PASSWORD` | empty | A1 Xplore TV GO / Xplore TV account for the selected operator, or A1 Xplore TV Smart TV account for `bg-tv` / `hr-tv`. |
 | `A1_DEV_PROFILE` | `.dev_state/` | Reuse a Kodi add-on profile. |
 | `A1_CHANNEL_FILTER` | empty | Comma-separated A1 channel IDs. |
 | `A1_EPG_PAST_DAYS` / `A1_EPG_FUTURE_DAYS` | `7` / `2` | EPG window. |
@@ -72,6 +72,10 @@ ones are:
 | `A1_REQUEST_DELAY_MS` | `100` | Delay between EPG requests. |
 | `A1_CATCHUP_TRIM_PREROLL` | `true` | Start catch-up at programme start. |
 | `A1_LOGO_WHITE` | `true` | Request white channel logos; `false` uses A1's black ones. |
+
+Only **A1 Xplore TV GO** in Bulgaria and **Xplore TV** in Serbia are currently
+tested. Other operators are based on reverse engineering and have not been verified with
+live accounts.
 
 ## Localization
 
@@ -129,7 +133,7 @@ Useful flags:
 - `--raw` — use raw A1 genres instead of broad groups.
 - `--min-share` — minimum dominant airtime share.
 - `--fallback-group` — group used when no group can be chosen.
-- `--operator` — A1 operator whose channel group overrides apply (`bg` or `rs`).
+- `--operator` — A1 operator whose channel group overrides apply (`bg` has the known overrides; other operators use generic grouping).
 
 ### `tools/package.py`
 
@@ -272,7 +276,7 @@ To redo a release, run the workflow with `overwrite=true`. It reuses the tag at
   guide once per channel per EPG window; it does not poll per programme.
 - Do not add VOD, recordings, reminders or other A1 features to this add-on.
   Its scope is live TV, catch-up and EPG.
-- Generated files (`playlist.m3u`, `epg.xml`, `state.json` / `state-rs.json`) and `.env` are
+- Generated files (`playlist.m3u`, `epg.xml`, `state*.json`) and `.env` are
   git-ignored. Never commit credentials, session tokens, device state or
   release archives.
 - Device registration is effectively permanent. Reuse

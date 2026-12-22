@@ -1,0 +1,25 @@
+mutation restartEvent($input: RestartEventInput!) {
+  restartEvent(input: $input) {
+    playbackInfo {
+      url
+      streamStart
+      streamEnd
+      sessionId
+      event {
+        id
+        startOverTVBeforeTime
+        startOverTVAfterTime
+        channel {
+          id
+        }
+      }
+      heartbeat {
+        ... on HttpHeartbeat {
+          url
+          interval
+          includeAuthHeaders
+        }
+      }
+    }
+  }
+}
