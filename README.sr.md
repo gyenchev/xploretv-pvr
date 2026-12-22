@@ -5,10 +5,18 @@
 > **Nije zvaničan A1 dodatak.** Ovo je nezvaničan projekat razvijen uz pomoć
 > veštačke inteligencije. Sva prava na sadržaj, kanale i program ostaju kod A1.
 > Dodatak ne obezbeđuje niti redistribuira sadržaj; potrebna vam je sopstvena
-> A1 Xplore TV pretplata.
+> pretplata na **A1 Xplore TV GO** u Bugarskoj ili na A1 **Xplore TV** u Srbiji
+> (lokalni ekvivalent usluge Xplore TV GO).
 
-Nezvaničan Kodi dodatak koji pretvara **A1 Xplore TV** pretplatu (Bugarska ili
-Srbija) u normalan PVR izvor preko **PVR IPTV Simple Client**.
+Nezvaničan Kodi dodatak koji pretvara pretplatu na **A1 Xplore TV GO** u
+Bugarskoj ili na **Xplore TV** u Srbiji u normalan PVR izvor preko
+**PVR IPTV Simple Client**.
+
+> **Nazivi usluga:** u Bugarskoj su **A1 Xplore TV** (TV preko Smart Box-a) i
+> **A1 Xplore TV GO** (onlajn i mobilna televizija) dve različite usluge. Ovaj
+> dodatak radi samo sa **A1 Xplore TV GO**. U Srbiji je ekvivalentna usluga A1-ov
+> **Xplore TV** (paketi **Xplore TV** i **Xplore TV Plus**) i ne zove se
+> Xplore TV GO.
 
 Napravio sam ovaj dodatak za ličnu upotrebu. Objavljen je takav kakav jeste,
 bez podrške i garancije, u slučaju da nekome bude koristan.
@@ -95,7 +103,7 @@ za sva podešavanja.
 - `inputstream.adaptive` za vašu platformu;
 - `script.module.inputstreamhelper` za instalaciju Widevine CDM;
 - Python `requests` za dodatak i razvojne alate;
-- važeća A1 Xplore TV pretplata (Bugarska ili Srbija).
+- važeća pretplata na **A1 Xplore TV GO** (Bugarska) ili **Xplore TV** (Srbija).
 
 Dodatak registruje jedan A1 uređaj pri prvom pokretanju i zatim ga ponovo
 koristi. A1 ograničava broj uređaja po domaćinstvu, zato ne brišite uređaj

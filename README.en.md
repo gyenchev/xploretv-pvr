@@ -3,12 +3,20 @@
 # A1 Xplore TV for Kodi PVR
 
 > **Not an official A1 add-on.** This is an unofficial project, developed with
-> AI assistance. All content, channel and programme rights remain with A1
-> Bulgaria. The add-on does not provide or redistribute content; you need your
-> own A1 Xplore TV subscription.
+> AI assistance. All content, channel and programme rights remain with A1.
+> The add-on does not provide or redistribute content; you need your own
+> **A1 Xplore TV GO** subscription in Bulgaria, or an **Xplore TV**
+> subscription in Serbia (the local equivalent of Xplore TV GO).
 
-Unofficial Kodi add-on that turns an **A1 Xplore TV** subscription (Bulgaria or
-Serbia) into a normal PVR source through **PVR IPTV Simple Client**.
+Unofficial Kodi add-on that turns an **A1 Xplore TV GO** subscription in
+Bulgaria, or an **Xplore TV** subscription in Serbia, into a normal PVR source
+through **PVR IPTV Simple Client**.
+
+> **Service names:** in Bulgaria, **A1 Xplore TV** (the Smart Box / fixed TV
+> service) and **A1 Xplore TV GO** (the online and mobile TV service) are two
+> different services. This add-on only works with **A1 Xplore TV GO**. In
+> Serbia, the equivalent service is A1's **Xplore TV** (packages **Xplore TV**
+> and **Xplore TV Plus**); it is not called Xplore TV GO.
 
 I created this add-on for my personal use. It is published as-is, without
 support or warranty, in case it is useful to others.
@@ -93,7 +101,8 @@ See the [add-on user guide](plugin.video.a1xploretv/README.en.md) for every sett
 - `inputstream.adaptive` for your platform;
 - `script.module.inputstreamhelper` for Widevine CDM installation;
 - Python `requests` for the add-on and development tools;
-- a valid A1 Xplore TV account (Bulgaria or Serbia).
+- a valid **A1 Xplore TV GO** subscription in Bulgaria or **Xplore TV**
+  subscription in Serbia.
 
 The add-on registers one A1 device on first run and reuses it afterwards. A1
 limits the number of devices per household, so do not delete the device unless

@@ -59,7 +59,7 @@ ones are:
 | Variable | Default | Purpose |
 |---|---|---|
 | `A1_OPERATOR` | `bg` | A1 operator: `bg` = Bulgaria, `rs` = Serbia. |
-| `A1_USERNAME` / `A1_PASSWORD` | empty | A1 account. |
+| `A1_USERNAME` / `A1_PASSWORD` | empty | A1 Xplore TV GO (Bulgaria) or Xplore TV (Serbia) account. |
 | `A1_DEV_PROFILE` | `.dev_state/` | Reuse a Kodi add-on profile. |
 | `A1_CHANNEL_FILTER` | empty | Comma-separated A1 channel IDs. |
 | `A1_EPG_PAST_DAYS` / `A1_EPG_FUTURE_DAYS` | `7` / `2` | EPG window. |

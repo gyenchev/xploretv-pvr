@@ -2,8 +2,15 @@
 
 # A1 Xplore TV PVR for Kodi
 
-Unofficial Kodi add-on that turns an **A1 Xplore TV** subscription in Bulgaria or
-Serbia into a normal Kodi PVR source.
+Unofficial Kodi add-on that turns an **A1 Xplore TV GO** subscription in
+Bulgaria, or an **Xplore TV** subscription in Serbia, into a normal Kodi PVR
+source.
+
+> **Service names:** in Bulgaria, **A1 Xplore TV** (the Smart Box / fixed TV
+> service) and **A1 Xplore TV GO** (the online and mobile TV service) are two
+> different services. This add-on only works with **A1 Xplore TV GO**. In
+> Serbia, the equivalent service is A1's **Xplore TV** (packages **Xplore TV**
+> and **Xplore TV Plus**); it is not called Xplore TV GO.
 
 It does **not** replace Kodi's player and it does **not** re-encode anything. It
 logs in to A1, generates an M3U playlist and an XMLTV guide, lets **PVR IPTV
@@ -93,7 +100,7 @@ the PVR database free of expiring stream URLs.
 | `script.module.inputstreamhelper` | Used for Widevine when no local CDM is found |
 | `script.module.requests` | Used by the add-on |
 | Widevine CDM | Installed by inputstreamhelper, or copied manually |
-| A1 Xplore TV account | TV subscription required |
+| A1 Xplore TV GO / Xplore TV account | Bulgaria: **A1 Xplore TV GO** subscription (not the separate **A1 Xplore TV** Smart Box service). Serbia: A1 **Xplore TV** subscription (**Xplore TV** or **Xplore TV Plus**; not called Xplore TV GO). |
 
 A1 streams are Widevine-protected DASH. Without a working Widevine CDM the
 channels and EPG will appear in Kodi, but playback will fail.
@@ -182,7 +189,7 @@ also skips generation while the player is active.
 | Setting | Default | What it does |
 |---|---|---|
 | `operator` | `bg` | A1 operator: `bg` = A1 Bulgaria, `rs` = A1 Serbia. Each operator keeps its own device registration and session state. |
-| `username` | empty | A1 account e-mail. Used for login. |
+| `username` | empty | E-mail for your A1 Xplore TV GO (Bulgaria) or Xplore TV (Serbia) account. Used for login. |
 | `password` | empty | A1 account password. Stored by Kodi in the add-on settings. |
 | `device_name` | empty | Name shown for this device in A1 device management. Empty uses `KodiPVR (<hostname>)`, or `KodiPVR (<IP address>)` when no hostname is available. Only used when a new device is registered. |
 | `device_type` | `LINUX` | Device type sent during registration. Only used once. Leave it as `LINUX` unless you know that another type is required. |

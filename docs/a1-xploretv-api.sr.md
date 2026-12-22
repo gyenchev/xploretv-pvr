@@ -2,9 +2,15 @@
 
 # Referenca A1 Xplore TV API-ja
 
-Reverzno inženjerisano iz A1 Xplore TV servisa i verifikovano živim pozivima
-prema produkcionom servisu. Ovaj dokument opisuje A1 servis; napomene o
-implementaciji opisuju kako ga koristi nezvanični dodatak u ovom repozitorijumu.
+Reverzno inženjerisano iz usluge **A1 Xplore TV GO** u Bugarskoj i njenog
+srpskog ekvivalenta **Xplore TV**, verifikovano živim pozivima prema
+produkcionom servisu. Ovaj dokument opisuje A1 servis; napomene o implementaciji
+opisuju kako ga koristi nezvanični dodatak u ovom repozitorijumu.
+
+> **Nazivi usluga:** u Bugarskoj API pripada **A1 Xplore TV GO** (onlajn i
+> mobilna televizija), a ne odvojenoj **A1 Xplore TV** Smart Box usluzi. U
+> Srbiji je ekvivalentna usluga A1-ov **Xplore TV** (**Xplore TV Plus** je
+> veći paket iste usluge).
 
 ## TL;DR
 

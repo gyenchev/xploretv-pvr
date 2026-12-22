@@ -2,8 +2,14 @@
 
 # A1 Xplore TV PVR za Kodi
 
-Neoficijalni Kodi dodatak koji pretvara pretplatu na **A1 Xplore TV** u Bugarskoj ili
-Srbiji u običan Kodi PVR izvor.
+Neoficijalni Kodi dodatak koji pretvara pretplatu na **A1 Xplore TV GO** u
+Bugarskoj ili na **Xplore TV** u Srbiji u običan Kodi PVR izvor.
+
+> **Nazivi usluga:** u Bugarskoj su **A1 Xplore TV** (TV preko Smart Box-a) i
+> **A1 Xplore TV GO** (onlajn i mobilna televizija) dve različite usluge. Ovaj
+> dodatak radi samo sa **A1 Xplore TV GO**. U Srbiji je ekvivalentna usluga A1-ov
+> **Xplore TV** (paketi **Xplore TV** i **Xplore TV Plus**) i ne zove se
+> Xplore TV GO.
 
 On **ne** zamenjuje Kodi plejer i **ne** prekodira ništa. Prijavljuje se na A1,
 generiše M3U plejlistu i XMLTV program, omogućava **PVR IPTV Simple Client**-u da
@@ -93,7 +99,7 @@ slobodnom od strim URL-ova koji ističu.
 | `script.module.inputstreamhelper` | Koristi se za Widevine kada nije pronađen lokalni CDM |
 | `script.module.requests` | Koristi ga dodatak |
 | Widevine CDM | Instalira ga inputstreamhelper ili se kopira ručno |
-| A1 Xplore TV nalog | Potrebna je TV pretplata |
+| A1 Xplore TV GO / Xplore TV nalog | Bugarska: pretplata na **A1 Xplore TV GO** (ne odvojenu **A1 Xplore TV** Smart Box uslugu). Srbija: pretplata na A1 **Xplore TV** (**Xplore TV** ili **Xplore TV Plus**; ne zove se Xplore TV GO). |
 
 A1 strimovi su DASH zaštićen Widevine DRM-om. Bez ispravnog Widevine CDM-a kanali i
 EPG će se pojaviti u Kodi-ju, ali reprodukcija neće uspeti.
@@ -180,7 +186,7 @@ takođe preskače generisanje dok je plejer aktivan.
 | Podešavanje | Podrazumevano | Šta radi |
 |---|---|---|
 | `operator` | `bg` | A1 operater: `bg` = A1 Bulgaria, `rs` = A1 Serbia. Svaki operater čuva sopstvenu registraciju uređaja i stanje sesije. |
-| `username` | prazno | E-adresa A1 naloga. Koristi se za prijavu. |
+| `username` | prazno | E-adresa naloga za A1 Xplore TV GO (Bugarska) ili Xplore TV (Srbija). Koristi se za prijavu. |
 | `password` | prazno | Lozinka A1 naloga. Kodi je čuva u podešavanjima dodatka. |
 | `device_name` | prazno | Naziv prikazan za ovaj uređaj u A1 upravljanju uređajima. Prazno koristi `KodiPVR (<hostname>)`, ili `KodiPVR (<IP address>)` kada nije dostupno ime hosta. Koristi se samo kada se registruje novi uređaj. |
 | `device_type` | `LINUX` | Tip uređaja koji se šalje tokom registracije. Koristi se samo jednom. Ostavite ga na `LINUX` osim ako znate da je potreban drugi tip. |

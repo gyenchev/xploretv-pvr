@@ -60,7 +60,7 @@ export A1_DEV_PROFILE="$HOME/Library/Application Support/Kodi/userdata/addon_dat
 | Променлива | По подразбиране | Предназначение |
 |---|---|---|
 | `A1_OPERATOR` | `bg` | A1 оператор: `bg` = България, `rs` = Сърбия. |
-| `A1_USERNAME` / `A1_PASSWORD` | празно | A1 акаунт. |
+| `A1_USERNAME` / `A1_PASSWORD` | празно | Акаунт за A1 Xplore TV GO (България) или Xplore TV (Сърбия). |
 | `A1_DEV_PROFILE` | `.dev_state/` | Повторно използване на профил на добавката в Kodi. |
 | `A1_CHANNEL_FILTER` | празно | A1 channel ID-та, разделени със запетая. |
 | `A1_EPG_PAST_DAYS` / `A1_EPG_FUTURE_DAYS` | `7` / `2` | Прозорец на електронната програма. |
